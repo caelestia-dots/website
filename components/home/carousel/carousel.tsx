@@ -9,6 +9,7 @@ import { useDrag } from './use-drag';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const INITIAL_FOCUS = 1;
+const FADE_END = RADIUS / 4;
 const LOOPS = 11;
 const HOME_LOOP = 5;
 const CURVE_START_SLOPE = 1.21 / 0.38;
@@ -73,7 +74,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       const item = items.current[i]!;
       item.style.width = `${visible}px`;
       item.style.translate = `${x}px`;
-      item.style.opacity = `${Math.max(0, Math.min(1, (2 * visible) / RADIUS - 1))}`;
+      item.style.opacity = `${Math.max(0, Math.min(1, (visible - FADE_END) / (RADIUS - FADE_END)))}`;
       item.style.visibility = visible < 1 ? 'hidden' : 'visible';
       videos.current[i]!.style.translate =
         `${mediaShift(layout, visible, x + visible / 2, width)}px`;
