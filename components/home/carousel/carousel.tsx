@@ -33,6 +33,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   const control = useRef<HTMLButtonElement>(null);
   const step = useRef(1);
   const focusRef = useRef(INITIAL_FOCUS);
+  const target = useRef(INITIAL_FOCUS);
 
   const [focus, setFocus] = useState(INITIAL_FOCUS);
   const [onScreen, setOnScreen] = useState(false);
@@ -71,6 +72,9 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(render);
     };
+    const onScrollEnd = () => {
+      target.current = focusRef.current;
+    };
     const resize = new ResizeObserver(() => {
       const { clientWidth, clientHeight } = stage.current!;
       step.current = arrange(clientWidth, clientHeight, count).large + GAP;
@@ -83,11 +87,13 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     });
 
     element.addEventListener('scroll', onScroll, { passive: true });
+    element.addEventListener('scrollend', onScrollEnd);
     resize.observe(stage.current!);
     visibility.observe(element);
     return () => {
       cancelAnimationFrame(frame);
       element.removeEventListener('scroll', onScroll);
+      element.removeEventListener('scrollend', onScrollEnd);
       resize.disconnect();
       visibility.disconnect();
     };
@@ -100,17 +106,21 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     });
   }, [focus, playing, onScreen]);
 
-  const goTo = (index: number) =>
+  const goTo = (index: number) => {
+    target.current = Math.max(0, Math.min(index, count - 1));
     scroller.current!.scrollTo({
-      left: Math.max(0, Math.min(index, count - 1)) * step.current,
+      left: target.current * step.current,
       behavior: reducedMotion ? 'auto' : 'smooth',
     });
+  };
 
   const onKeyDown = (event: KeyboardEvent) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!direction) return;
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    goTo(focus + direction);
+    if (items.current.some((item) => item === event.target))
+      scroller.current!.focus({ preventScroll: true });
+    goTo(target.current + direction);
   };
 
   return (
