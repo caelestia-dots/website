@@ -73,7 +73,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       const item = items.current[i]!;
       item.style.width = `${visible}px`;
       item.style.translate = `${x}px`;
-      item.style.opacity = `${Math.max(0, Math.min(1, visible / RADIUS - 1))}`;
+      item.style.opacity = `${Math.max(0, Math.min(1, (2 * visible) / RADIUS - 1))}`;
       item.style.visibility = visible < 1 ? 'hidden' : 'visible';
       videos.current[i]!.style.translate =
         `${mediaShift(layout, visible, x + visible / 2, width)}px`;

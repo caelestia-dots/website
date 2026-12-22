@@ -299,6 +299,6 @@ test('clips narrower than their corners fade', async ({ page }) => {
     });
     await expect.poll(async () => (await opacityByWidth()).length).toBe(6);
     for (const { width, opacity } of await opacityByWidth()) {
-        expect(opacity).toBeCloseTo(Math.max(0, Math.min(1, width / 28 - 1)), 1);
+        expect(opacity).toBeCloseTo(Math.max(0, Math.min(1, width / 14 - 1)), 1);
     }
 });

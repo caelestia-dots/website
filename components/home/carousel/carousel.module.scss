@@ -37,7 +37,7 @@
 }
 
 .scroller {
-    --reserved: 128px;
+    --reserved: 96px;
     --large: min(var(--tallest), 100cqw - 32px - var(--reserved));
 
     overflow: auto hidden;
@@ -138,7 +138,7 @@
 
 @container (width < 632px) {
     .scroller {
-        --reserved: 64px;
+        --reserved: 48px;
     }
 
     .item[aria-current='true'] {
