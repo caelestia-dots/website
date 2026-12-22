@@ -41,7 +41,7 @@
     top: 8px;
     width: 45px;
     height: 36px;
-    color: var(--m3surface);
+    background-color: var(--m3surface);
 }
 
 .cornerLeft {
@@ -127,7 +127,7 @@
 .discordShape {
     width: 40px;
     height: 40px;
-    color: var(--m3secondaryContainer);
+    background-color: var(--m3secondaryContainer);
     transition: rotate var(--motion-default-spatial);
 }
 
@@ -145,7 +145,7 @@
     display: none;
     width: 30px;
     height: 24px;
-    color: var(--m3surface);
+    background-color: var(--m3surface);
 }
 
 @media (width < 900px) {

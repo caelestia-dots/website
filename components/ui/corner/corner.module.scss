@@ -1,7 +1,6 @@
 @layer components {
     .corner {
         position: absolute;
-        background-color: currentColor;
         mask: url('/shapes/corner.svg') center / 100% 100% no-repeat;
         pointer-events: none;
     }

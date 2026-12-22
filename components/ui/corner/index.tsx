@@ -8,6 +8,7 @@ interface CornerProps {
 export const Corner = ({ fill, className = '' }: CornerProps) => (
   <span
     aria-hidden
+    data-corner
     className={`${styles.corner} ${styles[fill]} ${className}`}
   />
 );

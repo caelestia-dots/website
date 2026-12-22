@@ -17,3 +17,18 @@ test('body uses Google Sans Flex', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('body')).toHaveCSS('font-family', /Google Sans/);
 });
+
+test('shapes keep their fill when text colours are overridden', async ({ page }) => {
+    await page.goto('/');
+    await page.addStyleTag({ content: '* { color: white !important; }' });
+    const fills = (selector: string) =>
+        page
+            .locator(selector)
+            .evaluateAll((shapes) => [
+                ...new Set(shapes.map((shape) => getComputedStyle(shape).backgroundColor)),
+            ]);
+    expect(await fills('header [style*="shapes/"], article [style*="shapes/"]')).not.toContain(
+        'rgb(255, 255, 255)'
+    );
+    expect(await fills('[data-corner]')).toEqual(['rgb(10, 15, 15)', 'rgb(19, 27, 26)']);
+});
