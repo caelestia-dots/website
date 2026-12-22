@@ -118,3 +118,111 @@ test('leaves browser shortcuts alone', async ({ page }) => {
     );
     expect(allowed).toBe(true);
 });
+
+test('both sides mirror around the active clip', async ({ page }) => {
+    const boxes = await items(page)
+        .filter({ visible: true })
+        .evaluateAll((clips) =>
+            clips
+                .map((clip) => clip.getBoundingClientRect())
+                .sort((a, b) => a.x - b.x)
+                .map(({ x, width }) => ({ x, width }))
+        );
+    expect(boxes).toHaveLength(5);
+    for (const i of [0, 1]) {
+        const [left, right] = [boxes[i], boxes[4 - i]];
+        expect(left.width).toBeCloseTo(right.width, 0);
+        expect(left.x + right.x + right.width).toBeCloseTo(1920, 0);
+    }
+    const active = (await items(page).nth(1).boundingBox())!;
+    expect(active.x + active.width / 2).toBeCloseTo(960, 0);
+});
+
+test('loops in both directions', async ({ page }) => {
+    await page.getByRole('region', { name: 'Shell showcase' }).focus();
+    for (const index of [0, 5, 4]) {
+        await page.keyboard.press('ArrowLeft');
+        await expect(items(page).nth(index)).toHaveAttribute('aria-current', 'true');
+    }
+    for (const index of [5, 0, 1]) {
+        await page.keyboard.press('ArrowRight');
+        await expect(items(page).nth(index)).toHaveAttribute('aria-current', 'true');
+    }
+});
+
+test('never runs out of track', async ({ page }) => {
+    await page.getByRole('region', { name: 'Shell showcase' }).focus();
+    for (let i = 0; i < 70; i++) await page.keyboard.press('ArrowRight');
+    await expect(items(page).nth(5)).toHaveAttribute('aria-current', 'true');
+    await expect(items(page).filter({ visible: true })).toHaveCount(5);
+});
+
+test('clicking across the seam takes the short way', async ({ page }) => {
+    await items(page).nth(0).click();
+    await expect(items(page).nth(0)).toHaveAttribute('aria-current', 'true');
+    await page.waitForTimeout(600);
+    const passed = page.evaluate(async () => {
+        const seen = new Set<number>();
+        const clips = [...document.querySelectorAll('[data-testid=showcase-item]')];
+        const end = performance.now() + 700;
+        while (performance.now() < end) {
+            await new Promise(requestAnimationFrame);
+            seen.add(clips.findIndex((clip) => clip.ariaCurrent === 'true'));
+        }
+        return [...seen];
+    });
+    await items(page).nth(5).click();
+    expect(await passed).toEqual([0, 5]);
+});
+
+test('width follows the viewport height', async ({ page }) => {
+    const width = async (height: number) => {
+        await page.setViewportSize({ width: 3440, height });
+        return (await page.getByRole('region', { name: 'Shell showcase' }).boundingBox())!.width;
+    };
+    const [short, tall] = [await width(900), await width(1440)];
+    expect(short).toBeLessThan(1700);
+    expect(tall).toBeGreaterThan(2500);
+});
+
+test('the active clip sits on the left when only two fit', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect(items(page).filter({ visible: true })).toHaveCount(2);
+    const active = (await items(page).nth(1).boundingBox())!;
+    const next = (await items(page).nth(2).boundingBox())!;
+    expect(active.width).toBeGreaterThan(next.width);
+    expect(active.x + active.width).toBeLessThan(next.x);
+});
+
+const drag = async (page: Page, clip: number, distance: number) => {
+    const box = (await items(page).nth(clip).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + distance, y, { steps: 8 });
+    await page.mouse.up();
+};
+
+test('dragging moves through the clips', async ({ page }) => {
+    await drag(page, 1, -400);
+    await expect(items(page).nth(2)).toHaveAttribute('aria-current', 'true');
+    await page.waitForTimeout(600);
+    await drag(page, 2, 400);
+    await expect(items(page).nth(1)).toHaveAttribute('aria-current', 'true');
+});
+
+test('dragging from a side clip does not click it', async ({ page }) => {
+    await drag(page, 2, 300);
+    await page.waitForTimeout(700);
+    await expect(items(page).nth(0)).toHaveAttribute('aria-current', 'true');
+});
+
+test('a tiny drag still counts as a click', async ({ page }) => {
+    await drag(page, 2, 2);
+    await expect(items(page).nth(2)).toHaveAttribute('aria-current', 'true');
+});
+
+test('keeps a minimum height on a short viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 420 });
+    await expect.poll(async () => (await items(page).nth(1).boundingBox())!.height).toBe(400);
+});

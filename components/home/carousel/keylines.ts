@@ -1,44 +1,47 @@
 export const GAP = 8;
 const SMALL = 56;
-const MIN_SMALL = 40;
+const MIN_SIDE = 40 + GAP;
 
 export interface Layout {
     large: number;
-    slots: number;
-    others: number[];
+    slots: number[];
+    active: number;
 }
 
-export function arrange(width: number, maxHeight: number, count: number): Layout {
-    const compact = width < 600;
-    const reserved = (compact ? 1 : 2) * (MIN_SMALL + GAP);
-    const large = Math.min((maxHeight * 16) / 9, width - reserved);
-    const rest = width - large;
-    if (compact) return { large, slots: Math.min(2, count), others: [rest] };
+export function arrange(width: number, maxHeight: number): Layout {
+    const tallest = (maxHeight * 16) / 9;
+    if (width < 600) {
+        const large = Math.min(tallest, width - MIN_SIDE);
+        return { large, slots: [large + GAP, width - large], active: 0 };
+    }
 
-    const side = rest / 2;
-    if (side < 184) return { large, slots: 3, others: [side, side] };
+    const large = Math.min(tallest, width - 2 * MIN_SIDE);
+    const side = (width - large) / 2;
+    if (side < 184) return { large, slots: [side, large + GAP, side], active: 1 };
     const small = SMALL + GAP;
     const medium = side - small;
-    return { large, slots: 5, others: [medium, medium, small, small] };
+    return { large, slots: [small, medium, large + GAP, medium, small], active: 2 };
 }
 
-function restingWidths({ large, slots, others }: Layout, count: number, focus: number) {
-    const before = slots === 2 ? 0 : (slots - 1) / 2;
-    const start = Math.max(0, Math.min(focus - before, count - slots));
-    const widths = Array<number>(count).fill(0);
-    widths[focus] = large + GAP;
-    Array.from({ length: slots }, (_, i) => start + i)
-        .filter((i) => i !== focus)
-        .sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus))
-        .forEach((i, rank) => (widths[i] = others[rank]));
-    return widths;
+export const wrap = (index: number, count: number) => ((index % count) + count) % count;
+
+export const offsetFrom = (position: number, index: number, count: number) =>
+    wrap(index - position + count / 2, count) - count / 2;
+
+function widthAt({ slots, active }: Layout, offset: number) {
+    const place = offset + active;
+    const from = Math.floor(place);
+    const [a, b] = [slots[from] ?? 0, slots[from + 1] ?? 0];
+    return a + (b - a) * (place - from);
 }
 
-export function widthsAt(layout: Layout, count: number, position: number) {
-    const from = Math.floor(position);
-    const a = restingWidths(layout, count, from);
-    const b = restingWidths(layout, count, Math.min(from + 1, count - 1));
-    return a.map((w, i) => w + (b[i] - w) * (position - from));
+export function slotsAt(layout: Layout, count: number, position: number) {
+    return Array.from({ length: count }, (_, index) => ({
+        index,
+        offset: offsetFrom(position, index, count),
+    }))
+        .sort((a, b) => a.offset - b.offset)
+        .map(({ index, offset }) => ({ index, width: widthAt(layout, offset) }));
 }
 
 export function mediaShift({ large }: Layout, visible: number, centre: number, width: number) {

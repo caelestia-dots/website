@@ -4,10 +4,14 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import type { KeyboardEvent } from 'react';
 import styles from './carousel.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
-import { arrange, GAP, mediaShift, widthsAt } from './keylines';
+import { arrange, GAP, mediaShift, offsetFrom, slotsAt, wrap } from './keylines';
+import { useDrag } from './use-drag';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const INITIAL_FOCUS = 1;
+const LOOPS = 11;
+const HOME_LOOP = 5;
+const FLICK = 0.1;
 const DEFAULT_SPATIAL = { duration: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' };
 
 const subscribeToMotion = (onChange: () => void) => {
@@ -27,15 +31,17 @@ interface CarouselProps {
 
 export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps) => {
   const count = clips.length;
+  const start = HOME_LOOP * count + INITIAL_FOCUS;
   const scroller = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const control = useRef<HTMLButtonElement>(null);
   const step = useRef(1);
-  const focusRef = useRef(INITIAL_FOCUS);
-  const target = useRef(INITIAL_FOCUS);
+  const focusRef = useRef(start);
+  const target = useRef(start);
   const glide = useRef<Animation | null>(null);
+  const dragOrigin = useRef<number | null>(null);
 
   const [focus, setFocus] = useState(INITIAL_FOCUS);
   const [onScreen, setOnScreen] = useState(false);
@@ -45,12 +51,12 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
 
   const render = useCallback(() => {
     const { clientWidth: width, clientHeight: height } = stage.current!;
-    const layout = arrange(width, height, count);
-    const position = Math.max(0, Math.min(scroller.current!.scrollLeft / step.current, count - 1));
+    const layout = arrange(width, height);
+    const position = scroller.current!.scrollLeft / step.current;
     const nearest = Math.round(position);
     let x = 0;
 
-    widthsAt(layout, count, position).forEach((slot, i) => {
+    slotsAt(layout, count, position).forEach(({ index: i, width: slot }) => {
       const visible = Math.max(0, slot - GAP);
       const item = items.current[i]!;
       item.style.width = `${visible}px`;
@@ -58,13 +64,21 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       item.style.visibility = visible < 1 ? 'hidden' : 'visible';
       videos.current[i]!.style.translate =
         `${mediaShift(layout, visible, x + visible / 2, width)}px`;
-      if (i === nearest) control.current!.style.translate = `${x + visible}px`;
+      if (i === wrap(nearest, count)) control.current!.style.translate = `${x + visible}px`;
       x += slot;
     });
 
     control.current!.style.opacity = `${Math.max(0, 1 - 4 * Math.abs(position - nearest))}`;
     focusRef.current = nearest;
-    setFocus(nearest);
+    setFocus(wrap(nearest, count));
+  }, [count]);
+
+  const recentre = useCallback(() => {
+    const shift = (Math.floor(target.current / count) - HOME_LOOP) * count;
+    if (!shift) return;
+    target.current -= shift;
+    focusRef.current -= shift;
+    scroller.current!.scrollLeft -= shift * step.current;
   }, [count]);
 
   const stopGlide = useCallback(() => {
@@ -81,12 +95,14 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       frame = requestAnimationFrame(render);
     };
     const onScrollEnd = () => {
-      if (!glide.current) target.current = Math.round(element.scrollLeft / step.current);
+      if (glide.current || dragOrigin.current !== null) return;
+      target.current = Math.round(element.scrollLeft / step.current);
+      recentre();
     };
     const resize = new ResizeObserver(() => {
       stopGlide();
       const { clientWidth, clientHeight } = stage.current!;
-      step.current = arrange(clientWidth, clientHeight, count).large + GAP;
+      step.current = arrange(clientWidth, clientHeight).large + GAP;
       element.style.setProperty('--step', `${step.current}px`);
       element.scrollLeft = focusRef.current * step.current;
       render();
@@ -111,7 +127,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       resize.disconnect();
       visibility.disconnect();
     };
-  }, [count, render, stopGlide]);
+  }, [recentre, render, stopGlide]);
 
   useEffect(() => {
     videos.current.forEach((video, i) => {
@@ -122,16 +138,18 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
 
   const goTo = (index: number) => {
     const element = scroller.current!;
-    target.current = Math.max(0, Math.min(index, count - 1));
+    glide.current?.cancel();
+    element.style.scrollSnapType = 'none';
+    target.current = index;
+    recentre();
     const from = element.scrollLeft;
     const to = target.current * step.current;
-    stopGlide();
     if (reducedMotion) {
       element.scrollLeft = to;
+      stopGlide();
       return;
     }
 
-    element.style.scrollSnapType = 'none';
     const animation = element.animate([], DEFAULT_SPATIAL);
     glide.current = animation;
     const tick = () => {
@@ -143,6 +161,29 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     };
     requestAnimationFrame(tick);
   };
+
+  const dragHandlers = useDrag({
+    onStart: () => {
+      const element = scroller.current!;
+      glide.current?.cancel();
+      glide.current = null;
+      element.style.scrollSnapType = 'none';
+      element.dataset.dragging = '';
+      dragOrigin.current = element.scrollLeft;
+    },
+    onMove: (distance) => {
+      scroller.current!.scrollLeft = dragOrigin.current! - distance;
+    },
+    onEnd: () => {
+      const element = scroller.current!;
+      const from = Math.round(dragOrigin.current! / step.current);
+      const moved = element.scrollLeft / step.current - from;
+      delete element.dataset.dragging;
+      dragOrigin.current = null;
+      const isFlick = Math.abs(moved) > FLICK && Math.abs(moved) < 0.5;
+      goTo(from + (isFlick ? Math.sign(moved) : Math.round(moved)));
+    },
+  });
 
   const onKeyDown = (event: KeyboardEvent) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -163,14 +204,15 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
         aria-label={label}
         tabIndex={0}
         onKeyDown={onKeyDown}
+        {...dragHandlers}
       >
         <div
           className={styles.track}
-          style={{ width: `calc(100% + ${count - 1} * var(--step, 0px))` }}
+          style={{ width: `calc(100% + ${LOOPS * count - 1} * var(--step, 0px))` }}
         >
-          {clips.map(({ id }, i) => (
+          {Array.from({ length: LOOPS * count }, (_, i) => (
             <span
-              key={id}
+              key={i}
               className={styles.snap}
               style={{ left: `calc(${i} * var(--step, 0px))` }}
             />
@@ -190,7 +232,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
                 data-testid="showcase-item"
                 aria-label={clipLabel}
                 aria-current={i === focus}
-                onClick={() => goTo(i)}
+                onClick={() => goTo(focusRef.current + offsetFrom(focusRef.current, i, count))}
               >
                 <video
                   ref={(element) => {

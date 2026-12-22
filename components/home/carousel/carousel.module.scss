@@ -29,14 +29,16 @@
 }
 
 .carousel {
+    --tallest: calc(max(100svh - 322px, 400px) * 16 / 9);
+
     container-type: inline-size;
     width: 100%;
-    max-width: 1840px;
+    max-width: calc(var(--tallest) * 1.5 + 32px);
 }
 
 .scroller {
     --reserved: 96px;
-    --large: min(max(100svh - 322px, 240px) * 16 / 9, 100cqw - 32px - var(--reserved));
+    --large: min(var(--tallest), 100cqw - 32px - var(--reserved));
 
     overflow: auto hidden;
     scroll-snap-type: x mandatory;
@@ -47,6 +49,10 @@
     &:focus-visible {
         outline: 3px solid var(--m3secondary);
     }
+}
+
+[data-dragging] :is(.item, .control) {
+    cursor: grabbing;
 }
 
 .track {
@@ -80,7 +86,8 @@
 
     &[aria-current='true'] {
         width: var(--large);
-        cursor: default;
+        translate: calc((100cqw - 32px - var(--large)) / 2);
+        cursor: grab;
     }
 
     &:focus-visible::after {
@@ -143,6 +150,10 @@
 @container (width < 632px) {
     .scroller {
         --reserved: 48px;
+    }
+
+    .item[aria-current='true'] {
+        translate: none;
     }
 }
 
