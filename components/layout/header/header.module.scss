@@ -1,14 +1,24 @@
 @use '../../../app/controls';
 
-.header {
-    --edge: 8px;
+@property --edge {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 8px;
+}
 
+.header {
     position: sticky;
     top: -8px;
     z-index: 10;
     height: 0;
+    overflow-x: clip;
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
     clip-path: inset(8px var(--edge) -600px var(--edge));
+    transition: --edge var(--motion-emphasized);
+
+    &:has([data-past-hero='true']) {
+        --edge: 0px;
+    }
 }
 
 .nav {
@@ -129,6 +139,15 @@
     color: var(--m3onSecondaryContainer);
 }
 
+.cornerBelow {
+    top: 76px;
+    left: var(--edge);
+    display: none;
+    width: 30px;
+    height: 24px;
+    color: var(--m3surface);
+}
+
 @media (width < 900px) {
     .nav {
         width: 100%;
@@ -139,6 +158,10 @@
     .cornerLeft,
     .cornerRight {
         display: none;
+    }
+
+    .cornerBelow {
+        display: block;
     }
 }
 

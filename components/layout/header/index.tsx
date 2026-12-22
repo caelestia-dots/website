@@ -1,5 +1,6 @@
 import styles from './header.module.scss';
 import { getTranslations } from 'next-intl/server';
+import { SchemePicker } from '@/components/layout/scheme-picker';
 import { Brand } from '@/components/ui/brand';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
@@ -76,6 +77,11 @@ export const Header = async () => {
           className={styles.cornerRight}
         />
       </nav>
+      <Corner
+        fill="tl"
+        className={styles.cornerBelow}
+      />
+      <SchemePicker />
     </header>
   );
 };

@@ -1,0 +1,158 @@
+@use '../../../app/controls';
+
+.tab {
+    position: absolute;
+    top: 8px;
+    right: var(--edge);
+    z-index: 1;
+    padding: 10px 10px 18px 18px;
+    border-bottom-left-radius: 30px;
+    background-color: var(--m3surface);
+    transition: border-radius var(--motion-default-effects);
+
+    &[data-open='true'] {
+        border-bottom-left-radius: 0;
+    }
+}
+
+.toggle {
+    @include controls.state-layer;
+
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+    cursor: pointer;
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active,
+    &[aria-expanded='true'] {
+        border-radius: 12px;
+    }
+}
+
+.tabLeft,
+.tabBelow,
+.drawerBelow {
+    width: 30px;
+    height: 24px;
+    color: var(--m3surface);
+}
+
+.tabLeft {
+    top: 0;
+    right: 100%;
+}
+
+.tabBelow,
+.drawerBelow {
+    top: 100%;
+    right: 0;
+}
+
+.drawer {
+    position: absolute;
+    top: 76px;
+    right: var(--edge);
+    width: 208px;
+    padding: 8px 10px 18px 18px;
+    border-radius: 24px 0 0 30px;
+    background-color: var(--m3surface);
+    translate: 216px 0;
+    transition: translate var(--motion-fast-spatial);
+
+    &[data-open='true'] {
+        translate: 0 0;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0 -30px -24px 100%;
+        background-color: var(--m3surface);
+    }
+}
+
+.drawerAbove {
+    bottom: 100%;
+    left: 116px;
+    width: 24px;
+    height: 24px;
+    color: var(--m3surface);
+}
+
+.modes {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 8px;
+}
+
+.mode {
+    @include controls.state-layer;
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    border-radius: 20px 8px 8px 20px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        border-radius var(--motion-fast-spatial),
+        background-color var(--motion-default-effects),
+        color var(--motion-default-effects);
+
+    &:last-child {
+        border-radius: 8px 20px 20px 8px;
+    }
+
+    &[aria-pressed='true'] {
+        border-radius: 20px;
+        background-color: var(--m3primary);
+        color: var(--m3onPrimary);
+    }
+}
+
+.modeIcon,
+.check {
+    width: 20px;
+    height: 20px;
+}
+
+.scheme {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 14px 0 10px;
+    border-radius: 24px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+    font-size: 16px;
+}
+
+.swatch {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--m3outlineVariant);
+    border-radius: 14px;
+    background: linear-gradient(90deg, var(--m3surface) 50%, var(--m3primary) 50%);
+}
+
+.check {
+    margin-left: auto;
+}
+
+@media (width < 900px) {
+    .tabLeft {
+        display: none;
+    }
+}
