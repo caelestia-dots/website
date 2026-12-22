@@ -3,15 +3,15 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #fff;
+        fill: var(--m3onSurface, #ebf4ff);
       }
 
       .cls-2 {
-        fill: #6ae5e1;
+        fill: var(--m3primary, #6ae5e1);
       }
 
       .cls-3 {
-        fill: #ebf4ff;
+        fill: var(--m3onSurface, #ebf4ff);
       }
     </style>
   </defs>
