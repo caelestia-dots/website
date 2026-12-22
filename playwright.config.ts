@@ -5,6 +5,7 @@ const PORT = 3002;
 export default defineConfig({
     testDir: 'e2e',
     fullyParallel: true,
+    timeout: 10_000,
     use: {
         baseURL: `http://localhost:${PORT}`,
         viewport: { width: 1920, height: 1080 },

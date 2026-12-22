@@ -1,0 +1,163 @@
+@use '../../../app/controls';
+
+.hero {
+    position: relative;
+    height: 100svh;
+    min-height: 420px;
+    padding: 8px 8px 0;
+    background-color: var(--m3surface);
+}
+
+.window {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 45px / 36px;
+    overflow: hidden;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 15px color-mix(in srgb, var(--m3shadow) 70%, transparent);
+        pointer-events: none;
+    }
+}
+
+.artwork {
+    --art-ink: var(--m3primaryPaletteKeyColor);
+    --art-base: 14%;
+    --art-gain: 1.9%;
+
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+:global([data-theme='light']) .artwork {
+    --art-ink: var(--m3primary);
+    --art-base: 0%;
+    --art-gain: 1%;
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 60px 24px;
+    text-align: center;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -60px -15%;
+        background: radial-gradient(
+            closest-side,
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 65%, transparent),
+            transparent
+        );
+    }
+
+    > * {
+        position: relative;
+    }
+}
+
+.title {
+    font-size: clamp(48px, 14vw, 96px);
+    font-weight: 800;
+    line-height: 1.04;
+    font-variation-settings:
+        'ROND' 25,
+        'wdth' 110;
+    color: var(--m3onSurface);
+}
+
+.tagline {
+    font-size: clamp(18px, 5vw, 24px);
+    line-height: 1.25;
+    color: var(--m3onSurfaceVariant);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding-top: 20px;
+}
+
+.button {
+    @include controls.state-layer;
+
+    display: flex;
+    align-items: center;
+    height: 61px;
+    border-radius: 31px;
+    font-size: 17px;
+    font-weight: 500;
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active {
+        border-radius: 16px;
+    }
+}
+
+.primary {
+    gap: 6px;
+    padding: 0 18px 0 30px;
+    background-color: var(--m3primary);
+    color: var(--m3onPrimary);
+}
+
+.secondary {
+    gap: 10px;
+    padding: 0 30px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+}
+
+.arrow {
+    width: 22px;
+    height: 22px;
+}
+
+.article {
+    width: 18px;
+    height: 18px;
+}
+
+.prompt {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    padding: 4px 60px;
+    border-radius: 10px 10px 0 0;
+    background-color: var(--m3surface);
+    color: var(--m3outline);
+    font-size: 12px;
+    line-height: 15px;
+    white-space: nowrap;
+}
+
+.promptLeft,
+.promptRight {
+    bottom: 0;
+    width: 12px;
+    height: 10px;
+    color: var(--m3surface);
+}
+
+.promptLeft {
+    right: 100%;
+}
+
+.promptRight {
+    left: 100%;
+}

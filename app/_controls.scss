@@ -1,0 +1,28 @@
+@mixin state-layer {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--motion-default-effects);
+    }
+
+    &:hover::after {
+        opacity: 0.08;
+    }
+
+    &:focus-visible::after,
+    &:active::after {
+        opacity: 0.1;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+        outline-offset: 2px;
+    }
+}
