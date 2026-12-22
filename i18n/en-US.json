@@ -14,5 +14,86 @@
     "content": "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.",
     "oops": "Oops!",
     "pageNotFound": "404 - Page not found"
+  },
+  "Nav": {
+    "label": "Main",
+    "install": "Install",
+    "docs": "Docs",
+    "github": "GitHub",
+    "discord": "Discord"
+  },
+  "Hero": {
+    "tagline": "A fluid, morphing interface for your Linux desktop",
+    "getStarted": "Get started",
+    "documentation": "Documentation",
+    "scroll": "Scroll to explore"
+  },
+  "Showcase": {
+    "title": "A peek at the shell in motion",
+    "subtitle": "Transforms, morphs, slides and other smooth animations",
+    "label": "Shell showcase",
+    "play": "Play",
+    "pause": "Pause",
+    "clips": {
+      "dashboard": "Dashboard and media controls",
+      "wallpaper": "Colours following the wallpaper",
+      "nexus": "Sidebar and settings",
+      "media": "Media player with lyrics",
+      "schemes": "Switching between wallpapers",
+      "notifications": "Notifications expanding"
+    }
+  },
+  "Modules": {
+    "title": "Some highlighted modules",
+    "subtitle": "Launcher and its action UIs, workspaces, quick utilities",
+    "nexus": {
+      "title": "Nexus",
+      "description": "Wallpaper, colours, network, audio and every setting in one place"
+    },
+    "launcher": {
+      "title": "Launcher",
+      "description": "Launch applications, search files, run commands, use action widgets & more"
+    },
+    "utilities": {
+      "title": "Utilities",
+      "description": "Keep awake, screen recording and quick toggles"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Calendar, media controls, system performance and weather at a glance"
+    },
+    "lock": {
+      "title": "Lock screen",
+      "description": "Clock, weather, media and notifications, right on the lock screen"
+    },
+    "screenshot": {
+      "title": "Screenshot",
+      "description": "Capture a region, window or screen, then annotate it before saving"
+    },
+    "session": {
+      "title": "Session & OSD",
+      "description": "Power controls, volume and brightness sliders"
+    },
+    "all": {
+      "title": "All modules",
+      "description": "Bar, sidebar, notifications, OSD and more"
+    }
+  },
+  "Scheme": {
+    "toggle": "Colour scheme",
+    "mode": "Mode",
+    "light": "Light",
+    "dark": "Dark",
+    "caelestia": "Caelestia"
+  },
+  "Footer": {
+    "install": "Install",
+    "docs": "Docs",
+    "contributing": "Contributing",
+    "contributors": "Contributors",
+    "support": "Support",
+    "github": "GitHub",
+    "discord": "Discord",
+    "kofi": "Ko-fi"
   }
 }

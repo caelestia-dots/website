@@ -1,0 +1,10 @@
+@layer components {
+    .icon {
+        display: block;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        background-color: currentColor;
+        mask: var(--src) center / contain no-repeat;
+    }
+}

@@ -14,6 +14,7 @@
     "spellcheck": "cspell \"**/*.md\" \"app/**/*.tsx\" \"i18n/**/*.{json}\""
   },
   "cspell": {
+    "language": "en,en-GB",
     "dictionaryDefinitions": [
       {
         "name": "caelestia",

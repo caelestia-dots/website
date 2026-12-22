@@ -1,0 +1,20 @@
+@layer components {
+    .corner {
+        position: absolute;
+        background-color: currentColor;
+        mask: url('/shapes/corner.svg') center / 100% 100% no-repeat;
+        pointer-events: none;
+    }
+
+    .tl {
+        scale: -1 -1;
+    }
+
+    .tr {
+        scale: 1 -1;
+    }
+
+    .bl {
+        scale: -1 1;
+    }
+}
