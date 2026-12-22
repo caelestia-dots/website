@@ -4,14 +4,26 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import type { KeyboardEvent } from 'react';
 import styles from './carousel.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
-import { arrange, GAP, mediaShift, offsetFrom, slotsAt, wrap } from './keylines';
+import { arrange, GAP, mediaShift, offsetFrom, RADIUS, slotsAt, wrap } from './keylines';
 import { useDrag } from './use-drag';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const INITIAL_FOCUS = 1;
 const LOOPS = 11;
 const HOME_LOOP = 5;
-const FLICK = 0.1;
+const CURVE_START_SLOPE = 1.21 / 0.38;
+const MOMENTUM = 400;
+const MAX_FLING = 1400;
+const MAX_VELOCITY = 8;
+const MIN_FLICK_VELOCITY = 0.3;
+
+const flingDuration = (distance: number, velocity: number) =>
+  distance * velocity > 0
+    ? Math.max(
+        DEFAULT_SPATIAL.duration,
+        Math.min((CURVE_START_SLOPE * distance) / velocity, MAX_FLING)
+      )
+    : DEFAULT_SPATIAL.duration;
 const DEFAULT_SPATIAL = { duration: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' };
 
 const subscribeToMotion = (onChange: () => void) => {
@@ -61,6 +73,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       const item = items.current[i]!;
       item.style.width = `${visible}px`;
       item.style.translate = `${x}px`;
+      item.style.opacity = `${Math.min(1, visible / RADIUS)}`;
       item.style.visibility = visible < 1 ? 'hidden' : 'visible';
       videos.current[i]!.style.translate =
         `${mediaShift(layout, visible, x + visible / 2, width)}px`;
@@ -136,7 +149,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     });
   }, [focus, playing, onScreen]);
 
-  const goTo = (index: number) => {
+  const goTo = (index: number, velocity = 0) => {
     const element = scroller.current!;
     glide.current?.cancel();
     element.style.scrollSnapType = 'none';
@@ -150,7 +163,10 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       return;
     }
 
-    const animation = element.animate([], DEFAULT_SPATIAL);
+    const animation = element.animate([], {
+      ...DEFAULT_SPATIAL,
+      duration: flingDuration(to - from, velocity),
+    });
     glide.current = animation;
     const tick = () => {
       if (glide.current !== animation) return;
@@ -174,14 +190,17 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     onMove: (distance) => {
       scroller.current!.scrollLeft = dragOrigin.current! - distance;
     },
-    onEnd: () => {
+    onEnd: (pointerVelocity) => {
       const element = scroller.current!;
+      const velocity = Math.max(-MAX_VELOCITY, Math.min(-pointerVelocity, MAX_VELOCITY));
       const from = Math.round(dragOrigin.current! / step.current);
-      const moved = element.scrollLeft / step.current - from;
+      const moved = element.scrollLeft - dragOrigin.current!;
+      const landing = Math.round((element.scrollLeft + velocity * MOMENTUM) / step.current);
+      const isShortFlick =
+        landing === from && Math.abs(velocity) > MIN_FLICK_VELOCITY && moved * velocity > 0;
       delete element.dataset.dragging;
       dragOrigin.current = null;
-      const isFlick = Math.abs(moved) > FLICK && Math.abs(moved) < 0.5;
-      goTo(from + (isFlick ? Math.sign(moved) : Math.round(moved)));
+      goTo(isShortFlick ? from + Math.sign(velocity) : landing, velocity);
     },
   });
 

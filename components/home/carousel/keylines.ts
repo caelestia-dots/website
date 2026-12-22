@@ -1,5 +1,6 @@
 export const GAP = 8;
-const SMALL = 56;
+export const RADIUS = 28;
+const SMALL = 56 + GAP;
 const MIN_SIDE = 40 + GAP;
 
 export interface Layout {
@@ -18,9 +19,8 @@ export function arrange(width: number, maxHeight: number): Layout {
     const large = Math.min(tallest, width - 2 * MIN_SIDE);
     const side = (width - large) / 2;
     if (side < 184) return { large, slots: [side, large + GAP, side], active: 1 };
-    const small = SMALL + GAP;
-    const medium = side - small;
-    return { large, slots: [small, medium, large + GAP, medium, small], active: 2 };
+    const medium = side - SMALL;
+    return { large, slots: [SMALL, medium, large + GAP, medium, SMALL], active: 2 };
 }
 
 export const wrap = (index: number, count: number) => ((index % count) + count) % count;

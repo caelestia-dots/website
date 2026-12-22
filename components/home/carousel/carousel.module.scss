@@ -29,7 +29,7 @@
 }
 
 .carousel {
-    --tallest: calc(max(100svh - 322px, 400px) * 16 / 9);
+    --tallest: calc(max(100svh - 322px, 600px) * 16 / 9);
 
     container-type: inline-size;
     width: 100%;
