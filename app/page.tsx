@@ -1,6 +1,7 @@
 import { Showcase } from '@/components/home/carousel';
 import { Hero } from '@/components/home/hero';
 import { Modules } from '@/components/home/modules';
+import { Header } from '@/components/layout/header';
 
 export default function Home() {
   const jsonLd = {
@@ -18,6 +19,7 @@ export default function Home() {
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
         }}
       />
+      <Header />
       <main>
         <Hero />
         <Showcase />

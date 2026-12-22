@@ -1,44 +1,154 @@
+@use '../../../app/controls';
+
 .header {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 20px 0 20px;
+    --edge: 8px;
+
+    position: sticky;
+    top: -8px;
+    z-index: 10;
+    height: 0;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+    clip-path: inset(8px var(--edge) -600px var(--edge));
 }
 
-.logo {
+.nav {
+    position: absolute;
+    top: 0;
+    left: 50%;
     display: flex;
     align-items: center;
-    font-family: var(--font-caskaydia-cove);
-    font-weight: 700;
-    gap: 12px;
-    color: var(--m3onSurface);
+    justify-content: space-between;
+    width: min(80%, 1440px, 100% - 290px);
+    height: 76px;
+    padding: 8px 20px;
+    border-radius: 0 0 30px 30px;
+    background-color: var(--m3surface);
+    translate: -50% 0;
+}
 
-    & span::before {
-        display: none;
-    }
+.cornerLeft,
+.cornerRight {
+    top: 8px;
+    width: 45px;
+    height: 36px;
+    color: var(--m3surface);
+}
 
-    & svg {
-        width: 30px;
+.cornerLeft {
+    right: 100%;
+}
 
-        & path {
-            fill: var(--m3onSurface);
-        }
-    }
+.cornerRight {
+    left: 100%;
 }
 
 .actions {
     display: flex;
-    background-color: var(--m3surfaceContainerLow);
-    border-radius: calc(infinity * 1px);
-    padding: 0 10px;
+    align-items: center;
+    gap: 20px;
+}
 
-    a {
-        background: var(--m3onSurface);
-        border-radius: calc(infinity * 1px);
-        padding: 3px 5px;
-        color: var(--m3surface);
-        font-weight: 700;
-        font-size: 12px;
+.buttons {
+    display: flex;
+    gap: 2px;
+}
+
+.button {
+    @include controls.state-layer;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 20px 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active {
+        border-radius: 8px;
     }
 }
 
-// get started, docs, news, discord, githhub
+.install {
+    border-radius: 20px;
+    background-color: var(--m3primary);
+    color: var(--m3onPrimary);
+}
+
+.docs {
+    border-radius: 8px 20px 20px 8px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+}
+
+.socials {
+    display: flex;
+    gap: 10px;
+}
+
+.social {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+
+    > * {
+        grid-area: 1 / 1;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+    }
+}
+
+.github {
+    @include controls.state-layer;
+
+    color: var(--m3onSurface);
+}
+
+.discordShape {
+    width: 40px;
+    height: 40px;
+    color: var(--m3secondaryContainer);
+    transition: rotate var(--motion-default-spatial);
+}
+
+.social:hover .discordShape {
+    rotate: 30deg;
+}
+
+.discordIcon {
+    color: var(--m3onSecondaryContainer);
+}
+
+@media (width < 900px) {
+    .nav {
+        width: 100%;
+        padding-right: 88px;
+        border-radius: 0;
+    }
+
+    .cornerLeft,
+    .cornerRight {
+        display: none;
+    }
+}
+
+@media (width < 640px) {
+    .socials,
+    .label {
+        display: none;
+    }
+
+    .button {
+        padding: 0 16px;
+    }
+}

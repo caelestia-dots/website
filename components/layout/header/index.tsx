@@ -1,23 +1,81 @@
-import Link from 'next/link';
 import styles from './header.module.scss';
 import { getTranslations } from 'next-intl/server';
-import SVG from 'react-inlinesvg';
+import { Brand } from '@/components/ui/brand';
+import { Corner } from '@/components/ui/corner';
+import { MaskIcon } from '@/components/ui/mask-icon';
+import { LINKS } from '@/lib/links';
 
 export const Header = async () => {
-  const t = await getTranslations();
+  const t = await getTranslations('Nav');
 
   return (
     <header className={styles.header}>
-      <Link
-        className={styles.logo}
-        href="/"
+      <nav
+        className={styles.nav}
+        aria-label={t('label')}
       >
-        <SVG src="/logo.svg" />
-        <span>Caelestia</span>
-      </Link>
-      <div className={styles.actions}>
-        <Link href="/get-started">{t('Common.getStarted')}</Link>
-      </div>
+        <Corner
+          fill="tr"
+          className={styles.cornerLeft}
+        />
+        <Brand />
+        <div className={styles.actions}>
+          <div className={styles.buttons}>
+            <a
+              href={LINKS.install}
+              className={`${styles.button} ${styles.install}`}
+              aria-label={t('install')}
+            >
+              <MaskIcon
+                src="/icons/download_2-fill.svg"
+                className={styles.icon}
+              />
+              <span className={styles.label}>{t('install')}</span>
+            </a>
+            <a
+              href={LINKS.docs}
+              className={`${styles.button} ${styles.docs}`}
+              aria-label={t('docs')}
+            >
+              <MaskIcon
+                src="/icons/description.svg"
+                className={styles.icon}
+              />
+              <span className={styles.label}>{t('docs')}</span>
+            </a>
+          </div>
+          <div className={styles.socials}>
+            <a
+              href={LINKS.github}
+              className={`${styles.social} ${styles.github}`}
+              aria-label={t('github')}
+            >
+              <MaskIcon
+                src="/icons/github.svg"
+                className={styles.icon}
+              />
+            </a>
+            <a
+              href={LINKS.discord}
+              className={styles.social}
+              aria-label={t('discord')}
+            >
+              <MaskIcon
+                src="/shapes/discord.svg"
+                className={styles.discordShape}
+              />
+              <MaskIcon
+                src="/icons/discord.svg"
+                className={`${styles.icon} ${styles.discordIcon}`}
+              />
+            </a>
+          </div>
+        </div>
+        <Corner
+          fill="tl"
+          className={styles.cornerRight}
+        />
+      </nav>
     </header>
   );
 };
