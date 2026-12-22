@@ -1,0 +1,181 @@
+@use '../../../app/type';
+@use './shapes';
+
+.modules {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    padding: 60px 40px;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.title {
+    @include type.display-medium;
+}
+
+.subtitle {
+    @include type.body-large;
+}
+
+.grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 1840px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.card {
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    min-width: min(360px, 100%);
+    height: 455px;
+    overflow: hidden;
+    background-color: var(--m3surfaceContainer);
+}
+
+.preview {
+    position: relative;
+    flex: 1;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.image {
+    object-fit: cover;
+    transition: scale var(--motion-emphasized);
+}
+
+.card:hover .image {
+    scale: 1.1;
+}
+
+.info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+}
+
+.badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+
+    > * {
+        grid-area: 1 / 1;
+    }
+}
+
+.badgeShape {
+    width: 56px;
+    height: 56px;
+    color: var(--m3primaryContainer);
+}
+
+.badgeIcon {
+    width: 28px;
+    height: 28px;
+    color: var(--m3onPrimaryContainer);
+}
+
+.cardTitle {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: var(--m3onSurface);
+}
+
+.cardText {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    color: var(--m3onSurfaceVariant);
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 240px;
+    height: 455px;
+    padding: 24px;
+    border-radius: 36px;
+    background-color: var(--m3surfaceContainer);
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+        outline-offset: -3px;
+    }
+}
+
+.stage {
+    display: grid;
+    flex: 1;
+    place-items: center;
+
+    > * {
+        grid-area: 1 / 1;
+    }
+}
+
+.tileShape {
+    width: 176px;
+    height: 176px;
+    background-color: var(--m3primaryContainer);
+    clip-path: shapes.$tile-rest;
+    rotate: 0deg;
+    transition:
+        clip-path var(--motion-emphasized),
+        rotate var(--motion-emphasized);
+}
+
+.tileArrow {
+    width: 72px;
+    height: 72px;
+    color: var(--m3onPrimaryContainer);
+    transition: translate var(--motion-emphasized);
+}
+
+.tile:is(:hover, :focus-visible) {
+    .tileShape {
+        clip-path: shapes.$tile-hover;
+        rotate: -30deg;
+    }
+
+    .tileArrow {
+        translate: 10px 0;
+    }
+}
+
+@media (width < 800px) {
+    .tile {
+        width: 100%;
+        height: 300px;
+    }
+}
+
+@media (width < 640px) {
+    .modules {
+        padding-inline: 16px;
+    }
+
+    .card {
+        max-width: none !important;
+    }
+}

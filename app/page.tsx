@@ -1,5 +1,6 @@
 import { Showcase } from '@/components/home/carousel';
 import { Hero } from '@/components/home/hero';
+import { Modules } from '@/components/home/modules';
 
 export default function Home() {
   const jsonLd = {
@@ -20,6 +21,7 @@ export default function Home() {
       <main>
         <Hero />
         <Showcase />
+        <Modules />
       </main>
     </>
   );
