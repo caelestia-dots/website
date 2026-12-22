@@ -1,0 +1,58 @@
+import styles from './footer.module.scss';
+import { getTranslations } from 'next-intl/server';
+import { Brand } from '@/components/ui/brand';
+import { Corner } from '@/components/ui/corner';
+import { MaskIcon } from '@/components/ui/mask-icon';
+import { LINKS } from '@/lib/links';
+
+const PAGES = ['install', 'docs', 'contributing', 'contributors', 'support'] as const;
+const SOCIALS = [
+  { id: 'github', icon: 'github' },
+  { id: 'discord', icon: 'discord' },
+  { id: 'kofi', icon: 'local_cafe' },
+] as const;
+
+export const Footer = async () => {
+  const t = await getTranslations('Footer');
+
+  return (
+    <footer className={styles.footer}>
+      <Corner
+        fill="bl"
+        className={styles.cornerLeft}
+      />
+      <Corner
+        fill="br"
+        className={styles.cornerRight}
+      />
+      <div className={styles.content}>
+        <div className={styles.brand}>
+          <Brand />
+        </div>
+        <div className={styles.pages}>
+          {PAGES.map((id) => (
+            <a
+              key={id}
+              href={LINKS[id]}
+              className={styles.link}
+            >
+              {t(id)}
+            </a>
+          ))}
+        </div>
+        <div className={styles.socials}>
+          {SOCIALS.map(({ id, icon }) => (
+            <a
+              key={id}
+              href={LINKS[id]}
+              className={styles.link}
+              aria-label={t(id)}
+            >
+              <MaskIcon src={`/icons/${icon}.svg`} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+};

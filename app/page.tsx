@@ -1,6 +1,7 @@
 import { Showcase } from '@/components/home/carousel';
 import { Hero } from '@/components/home/hero';
 import { Modules } from '@/components/home/modules';
+import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 
 export default function Home() {
@@ -25,6 +26,7 @@ export default function Home() {
         <Showcase />
         <Modules />
       </main>
+      <Footer />
     </>
   );
 }
