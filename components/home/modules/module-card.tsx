@@ -8,6 +8,7 @@ export interface Module {
   icon: string;
   radius: number;
   maxWidth?: number;
+  anchor?: 'left' | 'right';
 }
 
 interface ModuleCardProps extends Module {
@@ -21,6 +22,7 @@ export const ModuleCard = ({
   icon,
   radius,
   maxWidth,
+  anchor,
   title,
   description,
 }: ModuleCardProps) => (
@@ -36,6 +38,7 @@ export const ModuleCard = ({
         fill
         sizes={`(width < 800px) 100vw, ${maxWidth ?? 1050}px`}
         className={styles.image}
+        style={{ objectPosition: anchor }}
       />
     </div>
     <div className={styles.info}>

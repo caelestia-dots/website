@@ -37,3 +37,10 @@ test('reduced motion skips transitions', async ({ page }) => {
         '0s'
     );
 });
+
+test('the session preview keeps its controls in view on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    const card = page.getByTestId('module-card').filter({ hasText: 'Session & OSD' });
+    await expect(card.locator('img')).toHaveCSS('object-position', '100% 50%');
+});

@@ -5,7 +5,7 @@ import { ModuleCard } from './module-card';
 
 const ROWS = [
   [
-    { id: 'nexus', shape: 'cookie-9', icon: 'nexus', radius: 32 },
+    { id: 'nexus', shape: 'cookie-9', icon: 'nexus', radius: 32, anchor: 'left' },
     { id: 'launcher', shape: 'cookie-12', icon: 'launcher', radius: 24, maxWidth: 600 },
     { id: 'utilities', shape: 'cookie-12', icon: 'tune', radius: 24, maxWidth: 500 },
   ],
@@ -15,7 +15,14 @@ const ROWS = [
   ],
   [
     { id: 'screenshot', shape: 'cookie-12', icon: 'screenshot_region', radius: 36 },
-    { id: 'session', shape: 'cookie-12', icon: 'power_settings_new', radius: 24, maxWidth: 700 },
+    {
+      id: 'session',
+      shape: 'cookie-12',
+      icon: 'power_settings_new',
+      radius: 24,
+      maxWidth: 700,
+      anchor: 'right',
+    },
   ],
 ] as const;
 
