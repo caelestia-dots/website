@@ -302,3 +302,11 @@ test('clips narrower than their corners fade', async ({ page }) => {
         expect(opacity).toBeCloseTo(Math.max(0, Math.min(1, (width - 7) / 21)), 1);
     }
 });
+
+test('clips dim with distance from the active one', async ({ page }) => {
+    const dims = await items(page).evaluateAll((clips) =>
+        clips.map((clip) => Number(getComputedStyle(clip, '::before').opacity))
+    );
+    [0.2, 0, 0.2, 0.4].forEach((dim, i) => expect(dims[i]).toBeCloseTo(dim, 2));
+    expect(dims[5]).toBeCloseTo(0.4, 2);
+});

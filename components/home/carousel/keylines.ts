@@ -41,7 +41,7 @@ export function slotsAt(layout: Layout, count: number, position: number) {
         offset: offsetFrom(position, index, count),
     }))
         .sort((a, b) => a.offset - b.offset)
-        .map(({ index, offset }) => ({ index, width: widthAt(layout, offset) }));
+        .map(({ index, offset }) => ({ index, offset, width: widthAt(layout, offset) }));
 }
 
 export function mediaShift({ large }: Layout, visible: number, centre: number, width: number) {
