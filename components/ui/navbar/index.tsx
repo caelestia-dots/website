@@ -9,4 +9,3 @@ interface NavItemProps {
   navItems: NavItemData[];
   isMobile?: boolean;
 }
-

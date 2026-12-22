@@ -1,14 +1,17 @@
-import { getTranslations } from 'next-intl/server';
-import styles from './header.module.scss';
-import SVG from 'react-inlinesvg';
 import Link from 'next/link';
+import styles from './header.module.scss';
+import { getTranslations } from 'next-intl/server';
+import SVG from 'react-inlinesvg';
 
 export const Header = async () => {
   const t = await getTranslations();
 
   return (
     <header className={styles.header}>
-      <Link className={styles.logo} href="/">
+      <Link
+        className={styles.logo}
+        href="/"
+      >
         <SVG src="/logo.svg" />
         <span>Caelestia</span>
       </Link>
@@ -16,5 +19,5 @@ export const Header = async () => {
         <Link href="/get-started">{t('Common.getStarted')}</Link>
       </div>
     </header>
-  )
-}
+  );
+};
