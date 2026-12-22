@@ -115,36 +115,25 @@
 
     position: absolute;
     bottom: 16px;
-    overflow: visible;
-    left: -48px;
+    left: -64px;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 16px;
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
     background-color: var(--m3primaryContainer);
     color: var(--m3onPrimaryContainer);
     cursor: pointer;
     transition: border-radius var(--motion-fast-spatial);
 
-    &::before {
-        content: '';
-        position: absolute;
-        inset: -8px;
-    }
-
-    &::after {
-        border-radius: inherit;
-    }
-
     &:active {
-        border-radius: 10px;
+        border-radius: 16px;
     }
 }
 
 .controlIcon {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
 }
 
 @container (width < 632px) {
