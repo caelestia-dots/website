@@ -1,5 +1,6 @@
 @use 'tailwindcss';
 @use './motion';
+@use './palette';
 
 :root {
     --m3background: #0a0f0f;
@@ -229,7 +230,6 @@
 
 @layer base {
     a {
-        transition: all 0.3s cubic-bezier(0.42, 0.01, 0.58, 1);
         color: var(--m3onSurfaceVariant);
     }
 

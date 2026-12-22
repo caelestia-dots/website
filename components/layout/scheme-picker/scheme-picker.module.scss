@@ -8,7 +8,7 @@
     padding: 10px 10px 18px 18px;
     border-bottom-left-radius: 30px;
     background-color: var(--m3surface);
-    transition: border-radius var(--motion-default-effects);
+    transition: border-radius var(--motion-fast-spatial);
 
     &[data-open='true'] {
         border-bottom-left-radius: 0;
@@ -100,24 +100,23 @@
     gap: 8px;
     height: 40px;
     border-radius: 20px 8px 8px 20px;
-    background-color: var(--m3secondaryContainer);
-    color: var(--m3onSecondaryContainer);
+    background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3secondaryContainer));
+    color: color-mix(in srgb, var(--m3onPrimary) var(--mix), var(--m3onSecondaryContainer));
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     transition:
         border-radius var(--motion-fast-spatial),
-        background-color var(--motion-default-effects),
-        color var(--motion-default-effects);
+        --mix var(--motion-slow-effects);
 
     &:last-child {
         border-radius: 8px 20px 20px 8px;
     }
 
     &[aria-pressed='true'] {
+        --mix: 100%;
+
         border-radius: 20px;
-        background-color: var(--m3primary);
-        color: var(--m3onPrimary);
     }
 }
 

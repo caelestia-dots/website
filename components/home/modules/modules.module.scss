@@ -58,11 +58,12 @@
 
 .image {
     object-fit: cover;
-    transition: scale var(--motion-emphasized);
+    transition: scale var(--motion-slow-effects);
 }
 
 .card:hover .image {
     scale: 1.1;
+    transition: scale var(--motion-default-spatial);
 }
 
 .info {
@@ -142,15 +143,15 @@
     clip-path: shapes.$tile-rest;
     rotate: 0deg;
     transition:
-        clip-path var(--motion-emphasized),
-        rotate var(--motion-emphasized);
+        clip-path var(--motion-default-spatial),
+        rotate var(--motion-default-spatial);
 }
 
 .tileArrow {
     width: 72px;
     height: 72px;
     color: var(--m3onPrimaryContainer);
-    transition: translate var(--motion-emphasized);
+    transition: translate var(--motion-default-spatial);
 }
 
 .tile:is(:hover, :focus-visible) {

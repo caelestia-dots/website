@@ -1,8 +1,31 @@
+@property --mix {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
 :root {
     --motion-fast-spatial: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
     --motion-default-spatial: 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
-    --motion-default-effects: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
-    --motion-emphasized: 400ms cubic-bezier(0.05, 0.7, 0.1, 1);
+    --motion-slow-effects: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
+
+    transition:
+        --m3primary var(--motion-slow-effects),
+        --m3onPrimary var(--motion-slow-effects),
+        --m3primaryContainer var(--motion-slow-effects),
+        --m3onPrimaryContainer var(--motion-slow-effects),
+        --m3primaryPaletteKeyColor var(--motion-slow-effects),
+        --m3secondary var(--motion-slow-effects),
+        --m3secondaryContainer var(--motion-slow-effects),
+        --m3onSecondaryContainer var(--motion-slow-effects),
+        --m3surface var(--motion-slow-effects),
+        --m3surfaceContainer var(--motion-slow-effects),
+        --m3surfaceContainerLowest var(--motion-slow-effects),
+        --m3onSurface var(--motion-slow-effects),
+        --m3onSurfaceVariant var(--motion-slow-effects),
+        --m3outline var(--motion-slow-effects),
+        --m3outlineVariant var(--motion-slow-effects),
+        --m3shadow var(--motion-slow-effects);
 }
 
 @media (prefers-reduced-motion: reduce) {

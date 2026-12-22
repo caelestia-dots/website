@@ -27,20 +27,19 @@
 }
 
 .artwork {
-    --art-ink: var(--m3primaryPaletteKeyColor);
-    --art-base: 14%;
-    --art-gain: 1.9%;
+    --art-ink: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3primaryPaletteKeyColor));
+    --art-base: calc(14% - 0.14 * var(--mix));
+    --art-gain: calc(1.9% - 0.009 * var(--mix));
 
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    transition: --mix var(--motion-slow-effects);
 }
 
 :global([data-theme='light']) .artwork {
-    --art-ink: var(--m3primary);
-    --art-base: 0%;
-    --art-gain: 1%;
+    --mix: 100%;
 }
 
 .content {

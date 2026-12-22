@@ -8,6 +8,7 @@ import { arrange, GAP, mediaShift, widthsAt } from './keylines';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const INITIAL_FOCUS = 1;
+const DEFAULT_SPATIAL = { duration: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' };
 
 const subscribeToMotion = (onChange: () => void) => {
   const query = matchMedia(REDUCED_MOTION);
@@ -34,6 +35,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   const step = useRef(1);
   const focusRef = useRef(INITIAL_FOCUS);
   const target = useRef(INITIAL_FOCUS);
+  const glide = useRef<Animation | null>(null);
 
   const [focus, setFocus] = useState(INITIAL_FOCUS);
   const [onScreen, setOnScreen] = useState(false);
@@ -65,6 +67,12 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     setFocus(nearest);
   }, [count]);
 
+  const stopGlide = useCallback(() => {
+    glide.current?.cancel();
+    glide.current = null;
+    scroller.current!.style.scrollSnapType = '';
+  }, []);
+
   useEffect(() => {
     const element = scroller.current!;
     let frame = 0;
@@ -73,9 +81,10 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       frame = requestAnimationFrame(render);
     };
     const onScrollEnd = () => {
-      target.current = focusRef.current;
+      if (!glide.current) target.current = Math.round(element.scrollLeft / step.current);
     };
     const resize = new ResizeObserver(() => {
+      stopGlide();
       const { clientWidth, clientHeight } = stage.current!;
       step.current = arrange(clientWidth, clientHeight, count).large + GAP;
       element.style.setProperty('--step', `${step.current}px`);
@@ -88,16 +97,21 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
 
     element.addEventListener('scroll', onScroll, { passive: true });
     element.addEventListener('scrollend', onScrollEnd);
+    element.addEventListener('wheel', stopGlide, { passive: true });
+    element.addEventListener('touchstart', stopGlide, { passive: true });
     resize.observe(stage.current!);
     visibility.observe(element);
     return () => {
       cancelAnimationFrame(frame);
       element.removeEventListener('scroll', onScroll);
       element.removeEventListener('scrollend', onScrollEnd);
+      element.removeEventListener('wheel', stopGlide);
+      element.removeEventListener('touchstart', stopGlide);
+      glide.current?.cancel();
       resize.disconnect();
       visibility.disconnect();
     };
-  }, [count, render]);
+  }, [count, render, stopGlide]);
 
   useEffect(() => {
     videos.current.forEach((video, i) => {
@@ -107,11 +121,27 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   }, [focus, playing, onScreen]);
 
   const goTo = (index: number) => {
+    const element = scroller.current!;
     target.current = Math.max(0, Math.min(index, count - 1));
-    scroller.current!.scrollTo({
-      left: target.current * step.current,
-      behavior: reducedMotion ? 'auto' : 'smooth',
-    });
+    const from = element.scrollLeft;
+    const to = target.current * step.current;
+    stopGlide();
+    if (reducedMotion) {
+      element.scrollLeft = to;
+      return;
+    }
+
+    element.style.scrollSnapType = 'none';
+    const animation = element.animate([], DEFAULT_SPATIAL);
+    glide.current = animation;
+    const tick = () => {
+      if (glide.current !== animation) return;
+      const progress = animation.effect!.getComputedTiming().progress ?? null;
+      element.scrollLeft = progress === null ? to : from + (to - from) * progress;
+      if (progress === null) stopGlide();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {

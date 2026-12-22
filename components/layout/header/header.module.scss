@@ -14,7 +14,7 @@
     overflow-x: clip;
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
     clip-path: inset(8px var(--edge) -600px var(--edge));
-    transition: --edge var(--motion-emphasized);
+    transition: --edge var(--motion-slow-effects);
 
     &:has([data-past-hero='true']) {
         --edge: 0px;

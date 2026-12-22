@@ -57,13 +57,13 @@
 
 .link {
     border-radius: 4px;
-    color: var(--m3onSurfaceVariant);
+    color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3onSurfaceVariant));
     font-size: 16px;
     line-height: 24px;
-    transition: color var(--motion-default-effects);
+    transition: --mix var(--motion-slow-effects);
 
     &:hover {
-        color: var(--m3primary);
+        --mix: 100%;
     }
 
     &:focus-visible {

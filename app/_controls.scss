@@ -9,7 +9,7 @@
         background-color: currentColor;
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--motion-default-effects);
+        transition: opacity var(--motion-slow-effects);
     }
 
     &:hover::after {
