@@ -144,6 +144,8 @@
     font-size: 12px;
     line-height: 15px;
     white-space: nowrap;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+    clip-path: inset(-24px -36px 0);
 }
 
 .promptLeft,
@@ -155,9 +157,9 @@
 }
 
 .promptLeft {
-    right: 100%;
+    right: calc(100% - 1px);
 }
 
 .promptRight {
-    left: 100%;
+    left: calc(100% - 1px);
 }
