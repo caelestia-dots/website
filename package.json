@@ -10,6 +10,7 @@
     "format": "prettier --write --ignore-unknown \"**/*.{ts,tsx,scss}\"",
     "prettier:test": "prettier --check \"**/*.{ts,tsx,scss}\"",
     "prettier:write": "prettier --write \"**/*.{ts,tsx,scss}\"",
+    "test:e2e": "playwright test",
     "spellcheck": "cspell \"**/*.md\" \"app/**/*.tsx\" \"i18n/**/*.{json}\""
   },
   "cspell": {
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

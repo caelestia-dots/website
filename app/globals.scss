@@ -1,4 +1,5 @@
 @use 'tailwindcss';
+@use './motion';
 
 :root {
     --m3background: #0a0f0f;
@@ -319,7 +320,8 @@
 body {
     background: var(--m3surface);
     color: var(--m3onSurface);
-    font-family: var(--font-rubik), Arial, Helvetica, sans-serif;
+    font-family: var(--font-google-sans-flex), Arial, Helvetica, sans-serif;
+    font-variation-settings: 'ROND' 25;
     font-size: 14px;
     height: 100%;
     margin: 0;

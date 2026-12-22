@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Rubik } from 'next/font/google';
+import { Google_Sans_Flex } from 'next/font/google';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider } from 'next-themes';
@@ -9,9 +9,10 @@ import './globals.scss';
 
 // import { Theme } from 'shiki/textmate';
 
-const rubik = Rubik({
-  weight: ['400', '700'],
-  variable: '--font-rubik',
+const googleSansFlex = Google_Sans_Flex({
+  axes: ['ROND', 'wdth'],
+  subsets: ['latin'],
+  variable: '--font-google-sans-flex',
 });
 
 const caskaydiaCove = localFont({
@@ -57,7 +58,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
     >
-      <body className={`${caskaydiaCove.variable} ${rubik.variable} antialiased`}>
+      <body className={`${caskaydiaCove.variable} ${googleSansFlex.variable} antialiased`}>
         <ThemeProvider>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
         </ThemeProvider>

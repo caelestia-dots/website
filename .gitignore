@@ -330,3 +330,7 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://gitignore.guru/api?templates=linux,macos,nextjs,node,sublimetext,vim,visualstudiocode,windows
+
+# Playwright
+/test-results/
+/playwright-report/
