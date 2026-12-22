@@ -150,9 +150,12 @@
 .promptLeft,
 .promptRight {
     bottom: 0;
-    width: 12px;
+    width: 13px;
     height: 10px;
     background-color: var(--m3surface);
+    mask:
+        url('/shapes/corner.svg') left / 12px 100% no-repeat,
+        linear-gradient(#000 0 0) right / 1px 100% no-repeat;
 }
 
 .promptLeft {
