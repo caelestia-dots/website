@@ -10,6 +10,7 @@ export default defineConfig({
         baseURL: `http://localhost:${PORT}`,
         viewport: { width: 1920, height: 1080 },
         colorScheme: 'dark',
+        actionTimeout: 4_000,
         launchOptions: { executablePath: process.env.CHROMIUM_PATH },
     },
     webServer: {

@@ -1,0 +1,16 @@
+@mixin display-medium {
+    margin: 0;
+    font-size: clamp(32px, 6vw, 45px);
+    font-weight: 400;
+    line-height: 1.16;
+    text-align: center;
+    color: var(--m3onSurface);
+}
+
+@mixin body-large {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.5px;
+    text-align: center;
+    color: var(--m3onSurfaceVariant);
+}

@@ -4,6 +4,8 @@
     "rules": {
         "at-rule-no-unknown": null,
         "no-descending-specificity": null,
+        "nesting-selector-no-missing-scoping-root": null,
+        "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": ["global"] }],
         "scss/at-rule-no-unknown": [
             true,
             {

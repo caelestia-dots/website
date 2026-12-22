@@ -1,3 +1,4 @@
+import { Showcase } from '@/components/home/carousel';
 import { Hero } from '@/components/home/hero';
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
       />
       <main>
         <Hero />
+        <Showcase />
       </main>
     </>
   );
