@@ -156,19 +156,27 @@ test('loads part-way down the page', async ({ page }) => {
     expect(corner).toEqual(SURFACE);
 });
 
-test('canvas fades with the theme', async ({ page }) => {
+test('canvas fades in step with CSS', async ({ page }) => {
     await loadHeader(page);
     await openPicker(page);
+    await page.addStyleTag({
+        content: `:root { transition-duration: 3s !important }
+            main::after { content: ''; position: fixed; inset: 400px auto auto 400px; z-index: 99;
+                width: 20px; height: 20px; background: var(--m3surface) }`,
+    });
     await page.getByRole('button', { name: 'Light' }).click();
-    for (let i = 0; i < 4; i++) {
-        const [border, nav] = await pixels(page, [
-            [900, 3],
-            [900, 60],
-        ]);
-        border.forEach((channel, c) => expect(Math.abs(channel - nav[c])).toBeLessThanOrEqual(12));
-    }
-    const [settled] = await pixels(page, [[900, 60]]);
-    expect(settled).toEqual([246, 250, 249]);
+    await page.waitForTimeout(300);
+    const [nav, border, swatch] = await pixels(page, [
+        [900, 60],
+        [900, 1076],
+        [410, 410],
+    ]);
+    expect(swatch[0]).toBeGreaterThan(SURFACE[0] + 10);
+    expect(swatch[0]).toBeLessThan(236);
+    for (const canvas of [nav, border])
+        canvas.forEach((channel, c) =>
+            expect(Math.abs(channel - swatch[c])).toBeLessThanOrEqual(12)
+        );
 });
 
 const recordStretch = (page: Page) =>
@@ -217,7 +225,7 @@ test('rapid toggling settles', async ({ page }) => {
             const { x, width } = (await drawer.boundingBox())!;
             return x + width;
         })
-        .toBe(1912);
+        .toBe(1920);
 });
 
 test('settles after a stalled frame', async ({ page }) => {
@@ -301,7 +309,7 @@ test('falls back when WebGL is lost', async ({ page }) => {
 const parkPicker = async (page: Page, gap: number) => {
     await page.locator('#scheme-drawer').evaluate((drawer: HTMLElement, gap) => {
         drawer.style.transition = 'none';
-        drawer.style.setProperty('--slide', `${(208 + gap) / 232}`);
+        drawer.style.setProperty('--slide', `${(208 + gap) / 240}`);
         document.dispatchEvent(new Event('transitionrun'));
     }, gap);
     await page.waitForTimeout(1000);
@@ -338,3 +346,35 @@ for (const scroll of [0, 60]) {
         expect(filled).toBe(SURFACE[0]);
     });
 }
+
+for (const scroll of [0, 4, 200]) {
+    test(`corners follow the border's edge at scroll ${scroll}`, async ({ page }) => {
+        await loadHeader(page);
+        await page.evaluate((y) => scrollTo(0, y), scroll);
+        await page.waitForTimeout(500);
+        const edge = Math.max(8 - scroll, 0);
+        const { x } = (await page.getByRole('navigation').boundingBox())!;
+        const tab = (await page.getByTestId('scheme-tab').boundingBox())!;
+        const samples = await pixels(page, [
+            [x - 3, edge + 3],
+            [tab.x - 3, edge + 3],
+            [x - 12, edge + 12],
+            [tab.x - 12, edge + 12],
+            [x + 200, 1],
+            [tab.x + 20, 1],
+        ]);
+        const filled = samples.map((colour) => `${colour}` === `${SURFACE}`);
+        expect(filled).toEqual([true, true, false, false, true, true]);
+    });
+}
+
+test("the button's lower corner moves out past the hero", async ({ page }) => {
+    await loadHeader(page);
+    await page.addStyleTag({ content: 'main { visibility: hidden } body { background: white }' });
+    const { y, height } = (await page.getByTestId('scheme-tab').boundingBox())!;
+    const corner = async () =>
+        (await pixels(page, [[1905, y + height + 5]]))[0].map((channel) => channel < 40);
+    await page.evaluate(() => scrollTo(0, 1200));
+    await page.waitForTimeout(600);
+    expect(await corner()).toEqual([false, false, false]);
+});

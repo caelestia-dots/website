@@ -40,6 +40,10 @@ test('every transition uses an expressive curve', async ({ page }) => {
 });
 
 test('switching mode fades every kind of colour', async ({ page }) => {
+    // Software WebGL starves the frame sampling; blob.spec.ts covers the canvas's own fade.
+    await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+    });
     await page.goto('/');
     await page.getByRole('button', { name: 'Colour scheme' }).click();
     const samples = await page.evaluate(async () => {

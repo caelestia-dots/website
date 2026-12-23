@@ -2,11 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 const navBox = (page: Page) => page.getByRole('navigation').boundingBox();
 
-test('nav sticks after the border scrolls away', async ({ page }) => {
+test('nav holds still at full height as the border scrolls away', async ({ page }) => {
     await page.goto('/');
-    expect(await navBox(page)).toMatchObject({ x: 240, y: 0, width: 1440 });
-    await page.evaluate(() => scrollTo(0, 900));
-    await expect.poll(async () => (await navBox(page))!.y).toBe(-8);
+    const resting = { x: 240, y: 0, width: 1440, height: 76 };
+    expect(await navBox(page)).toEqual(resting);
+    for (const scroll of [4, 900, 1200]) {
+        await page.evaluate((y) => scrollTo(0, y), scroll);
+        await page.waitForTimeout(400);
+        expect(await navBox(page)).toEqual(resting);
+    }
 });
 
 test('nav fills the width when narrow', async ({ page }) => {

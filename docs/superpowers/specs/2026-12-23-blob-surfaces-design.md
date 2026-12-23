@@ -60,6 +60,13 @@ Picked: 1, so the border and prompt also share one shape and shadow.
 - While an inset is active, the hero canvas also draws the header's
   shapes, but only inside the border strip.
 
+### Holding still
+
+- The nav, scheme button and picker keep their position and full height
+  as the border scrolls away. Only the inverted corners follow it.
+- The header tracks how much of the top border is on screen, so this
+  also works in the CSS fallback.
+
 ### Shadow
 
 - Apply CSS `drop-shadow` to what each canvas draws, as the shell does

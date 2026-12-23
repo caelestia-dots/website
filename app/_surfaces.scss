@@ -1,0 +1,4 @@
+/* The strip a blob shares with the top border. CSS paints it so it cannot lag a scroll. */
+@mixin under-border {
+    background: linear-gradient(var(--m3surface), var(--m3surface)) top / 100% 8px no-repeat;
+}

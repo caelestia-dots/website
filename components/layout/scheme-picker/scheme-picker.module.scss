@@ -1,4 +1,5 @@
 @use '../../../app/controls';
+@use '../../../app/surfaces';
 
 @property --slide {
     syntax: '<number>';
@@ -8,16 +9,16 @@
 
 .tab,
 .drawer {
-    --inset: 10px;
+    --inset: 18px;
     --join: 24px;
 }
 
 .tab {
     position: absolute;
-    top: 8px;
-    right: var(--edge);
+    top: 0;
+    right: 0;
     z-index: 1;
-    padding: 10px var(--inset) 18px 18px;
+    padding: 18px var(--inset) 18px 18px;
     border-bottom-left-radius: 30px;
     background-color: var(--m3surface);
     transition: border-radius var(--motion-default-spatial);
@@ -67,14 +68,14 @@
 .tabLeft {
     --overlap: 2px;
 
-    top: 0;
+    top: var(--border-top);
     right: calc(100% - var(--overlap));
 }
 
 .tabBelow,
 .drawerBelow {
     top: 100%;
-    right: 0;
+    right: var(--edge);
 }
 
 /* Parked one join radius past the edge, where its blend with the border is flush.
@@ -86,7 +87,7 @@
 
     position: absolute;
     top: 76px;
-    right: var(--edge);
+    right: 0;
     width: calc(198px + var(--inset));
     padding: 8px var(--inset) 18px 18px;
     border-radius: 24px 0 0 30px;
@@ -181,7 +182,15 @@
 }
 
 :global([data-blob-ready]) {
-    .tab,
+    /* The picker slides out from behind the border. */
+    .picker {
+        clip-path: inset(0 var(--edge) -600px 0);
+    }
+
+    .tab {
+        @include surfaces.under-border;
+    }
+
     .drawer {
         background-color: transparent;
     }
@@ -202,7 +211,7 @@
 @media (width < 900px) {
     .tab,
     .drawer {
-        --inset: calc(20px - var(--edge));
+        --inset: 20px;
     }
 
     .tabLeft {

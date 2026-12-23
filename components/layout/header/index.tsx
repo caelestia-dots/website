@@ -7,6 +7,7 @@ import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
 import { LINKS } from '@/lib/links';
+import { BorderTracker } from './border-tracker';
 
 export const Header = async () => {
   const t = await getTranslations('Nav');
@@ -16,6 +17,7 @@ export const Header = async () => {
       className={styles.header}
       data-blob-root
     >
+      <BorderTracker />
       <BlobCanvas className={styles.canvas} />
       <span
         aria-hidden

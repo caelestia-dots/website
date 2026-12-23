@@ -6,9 +6,8 @@ interface Position {
     y: number;
 }
 
-/** Relative to the border's right edge, so resizing or closing the edge gap is not movement. */
-const position = ({ x, y, width, height }: Rect, frame: Rect): Position => ({
-    x: x + width / 2 - frame.x - frame.width,
+const centre = ({ x, y, width, height }: Rect): Position => ({
+    x: x + width / 2,
     y: y + height / 2,
 });
 
@@ -30,9 +29,9 @@ export const createStretcher = (root: Element) => {
     const positions = new Map<string, Position>();
     let lastTime = 0;
 
-    const advance = ({ name, rect, stretch }: Shape, frame: Rect, dt: number) => {
+    const advance = ({ name, rect, stretch }: Shape, dt: number) => {
         const spring = springs.get(name) ?? restingSpring();
-        const current = position(rect, frame);
+        const current = centre(rect);
         const previous = positions.get(name) ?? current;
         positions.set(name, current);
         const vx = (current.x - previous.x) / dt;
@@ -51,7 +50,7 @@ export const createStretcher = (root: Element) => {
             lastTime = now;
             const shapes = scene.shapes.map((shape) => {
                 if (!shape.stretch) return shape;
-                const stretched = { ...shape, deform: advance(shape, scene.frame, dt) };
+                const stretched = { ...shape, deform: advance(shape, dt) };
                 applyToContent(root, stretched);
                 return stretched;
             });

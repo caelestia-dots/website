@@ -1,4 +1,5 @@
 @use '../../../app/controls';
+@use '../../../app/surfaces';
 
 @property --edge {
     syntax: '<length>';
@@ -7,13 +8,15 @@
 }
 
 .header {
+    --border-top: 8px;
+
     position: sticky;
-    top: -8px;
+    top: 0;
     z-index: 10;
     height: 0;
     overflow-x: clip;
     filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
-    clip-path: inset(8px var(--edge) -600px var(--edge));
+    clip-path: inset(var(--border-top) var(--edge) -600px var(--edge));
     transition: --edge var(--motion-slow-effects);
 
     &:has([data-past-hero='true']) {
@@ -30,9 +33,9 @@
 
 .frame {
     position: absolute;
-    top: 8px;
+    top: var(--border-top);
     inset-inline: var(--edge);
-    height: 600px;
+    height: calc(600px - var(--border-top));
     pointer-events: none;
 }
 
@@ -58,7 +61,7 @@
     --radius: 24px;
     --overlap: 3px;
 
-    top: 8px;
+    top: var(--border-top);
     background-color: var(--m3surface);
 }
 
@@ -167,8 +170,16 @@
 }
 
 .header[data-blob-ready] {
+    clip-path: none;
+    filter: none;
+
+    .canvas {
+        clip-path: inset(var(--border-top) var(--edge) 0);
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+    }
+
     .nav {
-        background-color: transparent;
+        @include surfaces.under-border;
     }
 
     .cornerLeft,

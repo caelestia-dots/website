@@ -68,13 +68,20 @@ test('highlights the button while open', async ({ page }) => {
     );
 });
 
-test('closes the edge gap past the hero', async ({ page }) => {
+test('button and picker hold still past the hero', async ({ page }) => {
     await page.goto('/');
-    const right = async () => {
-        const box = await page.getByTestId('scheme-tab').boundingBox();
-        return box!.x + box!.width;
-    };
-    expect(await right()).toBe(1912);
+    await open(page);
+    await page.waitForTimeout(800);
+    await expect(page.locator('[data-blob-content]')).toHaveCSS('transform', 'none');
+    const boxes = async () => [
+        await page.getByRole('button', { name: 'Colour scheme' }).boundingBox(),
+        await page.getByTestId('scheme-tab').boundingBox(),
+        await page.getByRole('button', { name: 'Dark' }).boundingBox(),
+    ];
+    const resting = await boxes();
+    expect(resting[1]).toMatchObject({ y: 0, height: 76 });
     await page.evaluate(() => scrollTo(0, 1200));
-    await expect.poll(right).toBe(1920);
+    await expect(page.locator('[data-past-hero]')).toHaveAttribute('data-past-hero', 'true');
+    await page.waitForTimeout(600);
+    expect(await boxes()).toEqual(resting);
 });

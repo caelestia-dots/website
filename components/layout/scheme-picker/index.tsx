@@ -56,6 +56,7 @@ export const SchemePicker = () => {
   return (
     <div
       ref={root}
+      className={styles.picker}
       data-past-hero={pastHero}
     >
       <div
