@@ -1,5 +1,6 @@
 import styles from './modules.module.scss';
 import { getTranslations } from 'next-intl/server';
+import { ScrollFade } from '@/components/ui/scroll-fade';
 import { AllModulesTile } from './all-modules-tile';
 import { ModuleCard } from './module-card';
 
@@ -31,33 +32,38 @@ export const Modules = async () => {
 
   return (
     <section className={styles.modules}>
-      <div className={styles.text}>
-        <h2 className={styles.title}>{t('title')}</h2>
-        <p className={styles.subtitle}>{t('subtitle')}</p>
-      </div>
-      <div className={styles.grid}>
-        {ROWS.map((row, i) => (
-          <div
-            key={row[0].id}
-            className={styles.row}
-          >
-            {row.map((module) => (
-              <ModuleCard
-                key={module.id}
-                {...module}
-                title={t(`${module.id}.title`)}
-                description={t(`${module.id}.description`)}
-              />
-            ))}
-            {i === ROWS.length - 1 && (
-              <AllModulesTile
-                title={t('all.title')}
-                description={t('all.description')}
-              />
-            )}
-          </div>
-        ))}
-      </div>
+      <ScrollFade className={styles.content}>
+        <div
+          className={styles.text}
+          data-fade="heading"
+        >
+          <h2 className={styles.title}>{t('title')}</h2>
+          <p className={styles.subtitle}>{t('subtitle')}</p>
+        </div>
+        <div className={styles.grid}>
+          {ROWS.map((row, i) => (
+            <div
+              key={row[0].id}
+              className={styles.row}
+            >
+              {row.map((module) => (
+                <ModuleCard
+                  key={module.id}
+                  {...module}
+                  title={t(`${module.id}.title`)}
+                  description={t(`${module.id}.description`)}
+                />
+              ))}
+              {i === ROWS.length - 1 && (
+                <AllModulesTile
+                  title={t('all.title')}
+                  description={t('all.description')}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      </ScrollFade>
     </section>
   );
 };

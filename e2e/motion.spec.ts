@@ -8,9 +8,11 @@ const EXPRESSIVE = [
     '0.15s cubic-bezier(0.31, 0.94, 0.34, 1)',
     '0.2s cubic-bezier(0.34, 0.8, 0.34, 1)',
     '0.3s cubic-bezier(0.34, 0.88, 0.34, 1)',
+    '0.6s cubic-bezier(0.34, 0.88, 0.34, 1)',
 ];
 const DEFAULT_EFFECTS = EXPRESSIVE[4];
 const SLOW_EFFECTS = EXPRESSIVE[5];
+const EXTRA_SLOW_EFFECTS = EXPRESSIVE[6];
 
 test('every transition uses an expressive curve', async ({ page }) => {
     await page.goto('/');
@@ -34,7 +36,8 @@ test('every transition uses an expressive curve', async ({ page }) => {
     expect(used.length).toBeGreaterThan(0);
     for (const [property, motion] of used) {
         expect(EXPRESSIVE, property).toContain(motion);
-        if (property === 'opacity') expect(motion, property).toBe(DEFAULT_EFFECTS);
+        if (property === 'opacity')
+            expect([DEFAULT_EFFECTS, EXTRA_SLOW_EFFECTS], property).toContain(motion);
         if (/color|--m3|--mix/.test(property)) expect(motion, property).toBe(SLOW_EFFECTS);
     }
 });

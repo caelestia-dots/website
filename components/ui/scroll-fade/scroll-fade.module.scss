@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+    .group {
+        [data-fade] {
+            transition:
+                opacity var(--motion-extra-slow-effects),
+                translate var(--motion-extra-slow-effects);
+        }
+
+        [data-fade='content'] {
+            transition-delay: calc(100ms + var(--order, 0) * 80ms);
+        }
+
+        &[data-faded] [data-fade] {
+            opacity: 0;
+            translate: 0 24px;
+            transition-delay: 0s;
+        }
+    }
+}

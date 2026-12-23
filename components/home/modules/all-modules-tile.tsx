@@ -12,6 +12,7 @@ export const AllModulesTile = ({ title, description }: AllModulesTileProps) => (
   <a
     href={LINKS.modules}
     className={styles.tile}
+    data-fade="content"
   >
     <span className={styles.stage}>
       <span

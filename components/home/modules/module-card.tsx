@@ -31,6 +31,7 @@ export const ModuleCard = ({
     className={styles.card}
     style={{ borderRadius: radius, maxWidth }}
     data-testid="module-card"
+    data-fade="content"
   >
     <div className={styles.preview}>
       <Image

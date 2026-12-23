@@ -233,7 +233,10 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   };
 
   return (
-    <div className={styles.carousel}>
+    <div
+      className={styles.carousel}
+      data-fade="content"
+    >
       <div
         ref={scroller}
         className={styles.scroller}
