@@ -15,7 +15,7 @@ const LOOPS = 11;
 const HOME_LOOP = 5;
 const CURVE_START_SLOPE = 1.21 / 0.38;
 const MOMENTUM = 400;
-const MAX_FLING = 1400;
+const MAX_FLING = 900;
 const MAX_VELOCITY = 8;
 const MIN_FLICK_VELOCITY = 0.3;
 
