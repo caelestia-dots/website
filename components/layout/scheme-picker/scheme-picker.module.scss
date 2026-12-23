@@ -23,14 +23,24 @@
     width: 40px;
     height: 40px;
     border-radius: 20px;
-    background-color: var(--m3secondaryContainer);
-    color: var(--m3onSecondaryContainer);
+    background-color: color-mix(
+        in srgb,
+        var(--m3secondary) var(--mix),
+        var(--m3secondaryContainer)
+    );
+    color: color-mix(in srgb, var(--m3onSecondary) var(--mix), var(--m3onSecondaryContainer));
     cursor: pointer;
-    transition: border-radius var(--motion-fast-spatial);
+    transition:
+        border-radius var(--motion-fast-spatial),
+        --mix var(--motion-slow-effects);
 
     &:active,
     &[aria-expanded='true'] {
         border-radius: 12px;
+    }
+
+    &[aria-expanded='true'] {
+        --mix: 100%;
     }
 }
 

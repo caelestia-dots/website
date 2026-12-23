@@ -34,6 +34,12 @@
     initial-value: transparent;
 }
 
+@property --m3onSecondary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
 @property --m3secondaryContainer {
     syntax: '<color>';
     inherits: true;
