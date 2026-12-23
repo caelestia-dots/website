@@ -55,5 +55,5 @@ int main() {
     write_morph("components/home/modules", "tile",
         Morph(MaterialShapes::cookie9Sided(), MaterialShapes::arrow()), k_tile_size);
     write_morph("components/layout/header", "discord",
-        Morph(MaterialShapes::clamShell(), MaterialShapes::sunny()), k_discord_size);
+        Morph(MaterialShapes::clamShell(), MaterialShapes::pentagon()), k_discord_size);
 }

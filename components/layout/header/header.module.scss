@@ -159,11 +159,15 @@
     /* Fills the shape where the morph overshoots its box. */
     box-shadow: 0 0 0 4px var(--m3secondaryContainer);
     clip-path: shapes.$discord-rest;
-    transition: clip-path var(--motion-fast-spatial);
+    scale: 1.2;
+    transition:
+        clip-path var(--motion-fast-spatial),
+        scale var(--motion-fast-spatial);
 }
 
 .discord:is(:hover, :focus-visible) .discordShape {
     clip-path: shapes.$discord-hover;
+    scale: 1;
 }
 
 .discordIcon {
