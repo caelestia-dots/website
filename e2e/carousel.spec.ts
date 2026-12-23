@@ -340,3 +340,47 @@ test('clips dim with distance from the active one', async ({ page }) => {
     [0.2, 0, 0.2, 0.4].forEach((dim, i) => expect(dims[i]).toBeCloseTo(dim, 2));
     expect(dims[5]).toBeCloseTo(0.4, 2);
 });
+
+const position = (page: Page) =>
+    page
+        .getByRole('region', { name: 'Shell showcase' })
+        .evaluate(
+            (element) => element.scrollLeft / parseFloat(element.style.getPropertyValue('--step'))
+        );
+
+test('scrolling the page does not cut a glide short', async ({ page }) => {
+    const region = page.getByRole('region', { name: 'Shell showcase' });
+    const [x, y] = await centre(page, 1);
+    await page.mouse.move(x, y);
+    await region.focus();
+    const start = await position(page);
+    const furthest = region.evaluate(async (element) => {
+        let left = 0;
+        const end = performance.now() + 900;
+        while (performance.now() < end) {
+            await new Promise(requestAnimationFrame);
+            left = Math.max(left, element.scrollLeft);
+        }
+        return left / parseFloat(element.style.getPropertyValue('--step'));
+    });
+    await page.keyboard.press('ArrowRight');
+    await page.mouse.wheel(0, 20);
+    expect((await furthest) - start).toBeGreaterThan(1.005);
+    expect((await position(page)) - start).toBeCloseTo(1, 2);
+});
+
+test('a horizontal swipe snaps to the next clip before its momentum ends', async ({ page }) => {
+    const [x, y] = await centre(page, 1);
+    await page.mouse.move(x, y);
+    const start = await position(page);
+    const swipe = async (events: number, distance: number) => {
+        for (let i = 0; i < events; i++) {
+            await page.mouse.wheel(distance, 0);
+            await page.waitForTimeout(16);
+        }
+    };
+    await swipe(15, 30);
+    await swipe(50, 1);
+    expect((await position(page)) - start).toBeCloseTo(1, 1);
+    await expect.poll(async () => (await position(page)) - start).toBeCloseTo(1, 2);
+});

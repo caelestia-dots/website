@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, WheelEvent } from 'react';
 import styles from './carousel.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { arrange, GAP, mediaShift, offsetFrom, RADIUS, slotsAt, wrap } from './keylines';
@@ -18,6 +18,8 @@ const MOMENTUM = 400;
 const MAX_FLING = 900;
 const MAX_VELOCITY = 8;
 const MIN_FLICK_VELOCITY = 0.3;
+const WHEEL_SPEED = 4;
+const WHEEL_GESTURE_GAP = 150;
 
 const flingDuration = (distance: number, velocity: number) =>
   distance * velocity > 0
@@ -57,6 +59,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   const glide = useRef<Animation | null>(null);
   const heading = useRef(0);
   const dragOrigin = useRef<number | null>(null);
+  const wheel = useRef({ travel: 0, time: 0 });
 
   const [focus, setFocus] = useState(INITIAL_FOCUS);
   const [onScreen, setOnScreen] = useState(false);
@@ -132,7 +135,6 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
 
     element.addEventListener('scroll', onScroll, { passive: true });
     element.addEventListener('scrollend', onScrollEnd);
-    element.addEventListener('wheel', stopGlide, { passive: true });
     element.addEventListener('touchstart', stopGlide, { passive: true });
     resize.observe(stage.current!);
     visibility.observe(element);
@@ -140,7 +142,6 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       cancelAnimationFrame(frame);
       element.removeEventListener('scroll', onScroll);
       element.removeEventListener('scrollend', onScrollEnd);
-      element.removeEventListener('wheel', stopGlide);
       element.removeEventListener('touchstart', stopGlide);
       glide.current?.cancel();
       resize.disconnect();
@@ -211,6 +212,16 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     },
   });
 
+  const onWheel = ({ deltaX, deltaY, timeStamp }: WheelEvent) => {
+    if (dragOrigin.current !== null || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    const { travel, time } = wheel.current;
+    const carried = timeStamp - time > WHEEL_GESTURE_GAP ? 0 : travel;
+    const moved = carried + WHEEL_SPEED * deltaX;
+    const passed = Math.trunc(moved / step.current);
+    wheel.current = { travel: moved - passed * step.current, time: timeStamp };
+    if (passed) goTo(target.current + passed);
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -230,6 +241,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
         aria-label={label}
         tabIndex={0}
         onKeyDown={onKeyDown}
+        onWheel={onWheel}
         {...dragHandlers}
       >
         <div
