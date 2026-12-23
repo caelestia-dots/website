@@ -55,6 +55,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   const focusRef = useRef(start);
   const target = useRef(start);
   const glide = useRef<Animation | null>(null);
+  const heading = useRef(0);
   const dragOrigin = useRef<number | null>(null);
 
   const [focus, setFocus] = useState(INITIAL_FOCUS);
@@ -68,9 +69,11 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     const layout = arrange(width, height);
     const position = scroller.current!.scrollLeft / step.current;
     const nearest = Math.round(position);
+    const past = heading.current * (position - target.current);
+    const overshoot = glide.current && past > 0 ? heading.current * past : 0;
     let x = 0;
 
-    slotsAt(layout, count, position).forEach(({ index: i, offset, width: slot }) => {
+    slotsAt(layout, count, position, overshoot).forEach(({ index: i, offset, width: slot }) => {
       const visible = Math.max(0, slot - GAP);
       const item = items.current[i]!;
       item.style.width = `${visible}px`;
@@ -160,6 +163,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     recentre();
     const from = element.scrollLeft;
     const to = target.current * step.current;
+    heading.current = Math.sign(to - from);
     if (reducedMotion) {
       element.scrollLeft = to;
       stopGlide();

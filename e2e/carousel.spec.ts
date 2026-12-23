@@ -264,6 +264,36 @@ test('a flick keeps going after release', async ({ page }) => {
     expect((await position()) - start).toBeCloseTo(2, 1);
 });
 
+for (const [key, clip] of [
+    ['ArrowRight', 2],
+    ['ArrowLeft', 0],
+] as const) {
+    test(`the active clip keeps its width while settling after ${key}`, async ({ page }) => {
+        await page.getByRole('region', { name: 'Shell showcase' }).focus();
+        const sampling = items(page)
+            .nth(clip)
+            .evaluate(async (element) => {
+                const frames: { x: number; width: number }[] = [];
+                const end = performance.now() + 1500;
+                while (performance.now() < end) {
+                    await new Promise(requestAnimationFrame);
+                    const { x, width } = element.getBoundingClientRect();
+                    frames.push({ x, width });
+                }
+                return frames;
+            });
+        await page.keyboard.press(key);
+        const frames = await sampling;
+        const rest = frames[frames.length - 1];
+        const settling = frames.slice(frames.findIndex(({ width }) => width >= rest.width - 0.5));
+        const furthest = (value: (frame: { x: number; width: number }) => number) =>
+            Math.max(...settling.map((frame) => Math.abs(value(frame) - value(rest))));
+        expect(furthest(({ x }) => x)).toBeGreaterThan(6);
+        expect(furthest(({ x }) => x)).toBeLessThan(12);
+        expect(furthest(({ width }) => width)).toBeLessThan(1);
+    });
+}
+
 test('dragging from a side clip does not click it', async ({ page }) => {
     await flick(page, 2, 1.2);
     await expect(items(page).nth(2)).toHaveAttribute('aria-current', 'false');

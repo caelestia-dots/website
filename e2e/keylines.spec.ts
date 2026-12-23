@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { arrange, GAP, mediaShift, slotsAt } from '../components/home/carousel/keylines';
+import {
+    arrange,
+    BOUNCE,
+    GAP,
+    mediaShift,
+    slotsAt,
+    wrap,
+} from '../components/home/carousel/keylines';
 
 const COUNT = 6;
 const tracks = [
@@ -28,6 +35,33 @@ for (const { width, height, visible } of tracks) {
                 const shift = mediaShift(layout, seen, x + seen / 2, width);
                 expect(Math.abs(shift)).toBeLessThanOrEqual((layout.large - seen) / 2 + 1e-6);
                 x += slot.width;
+            }
+        }
+        const widthOf = (slots: ReturnType<typeof slotsAt>, index: number) =>
+            slots.find((slot) => slot.index === wrap(index, COUNT))!.width;
+        const leftOf = (slots: ReturnType<typeof slotsAt>, index: number) =>
+            slots
+                .slice(
+                    0,
+                    slots.findIndex((slot) => slot.index === index)
+                )
+                .reduce((sum, slot) => sum + slot.width, 0);
+        for (let focus = 0; focus < COUNT; focus++) {
+            const rest = slotsAt(layout, COUNT, focus);
+            for (const overshoot of [-0.04, 0.04]) {
+                const slots = slotsAt(layout, COUNT, focus + overshoot, overshoot);
+                const ahead = focus + Math.sign(overshoot);
+                if (visible > 2) {
+                    expect(widthOf(slots, focus)).toBeCloseTo(widthOf(rest, focus), 6);
+                    expect(leftOf(slots, focus) - leftOf(rest, focus)).toBeCloseTo(
+                        -overshoot * BOUNCE * layout.large,
+                        6
+                    );
+                } else expect(widthOf(slots, ahead)).toBeCloseTo(widthOf(rest, ahead), 6);
+                expect(slots.reduce((sum, slot) => sum + slot.width, 0)).toBeCloseTo(
+                    width + GAP,
+                    3
+                );
             }
         }
     });

@@ -1,5 +1,6 @@
 export const GAP = 8;
 export const RADIUS = 28;
+export const BOUNCE = 0.5;
 const SMALL = 56 + GAP;
 const MIN_SIDE = 40 + GAP;
 
@@ -35,13 +36,30 @@ function widthAt({ slots, active }: Layout, offset: number) {
     return a + (b - a) * (place - from);
 }
 
-export function slotsAt(layout: Layout, count: number, position: number) {
+export function slotsAt(layout: Layout, count: number, position: number, overshoot = 0) {
+    const direction = Math.sign(overshoot);
+    const rest = Math.round(position - overshoot);
+    const [behind, ahead] = [widthAt(layout, -direction), widthAt(layout, direction)];
+    const growth = widthAt(layout, direction - overshoot) - ahead;
+    const push =
+        behind && ahead ? Math.max(0, Math.abs(overshoot) * (BOUNCE * layout.large - behind)) : 0;
+    const settled = (index: number, width: number) => {
+        if (index === wrap(rest, count)) return width + growth;
+        if (index === wrap(rest + direction, count)) return width - growth + push;
+        if (index === wrap(rest - direction, count)) return width - push;
+        return width;
+    };
+
     return Array.from({ length: count }, (_, index) => ({
         index,
         offset: offsetFrom(position, index, count),
     }))
         .sort((a, b) => a.offset - b.offset)
-        .map(({ index, offset }) => ({ index, offset, width: widthAt(layout, offset) }));
+        .map(({ index, offset }) => ({
+            index,
+            offset,
+            width: settled(index, widthAt(layout, offset)),
+        }));
 }
 
 export function mediaShift({ large }: Layout, visible: number, centre: number, width: number) {
