@@ -367,3 +367,13 @@ test("the button's lower corner moves out past the hero", async ({ page }) => {
     await page.waitForTimeout(600);
     expect(await corner()).toEqual([false, false, false]);
 });
+
+test('border corners match the nav joins', async ({ page }) => {
+    await loadHeader(page);
+    const [filled, open] = await pixels(page, [
+        [12, 1068],
+        [16, 1064],
+    ]);
+    expect(filled).toEqual(SURFACE);
+    expect(open).not.toEqual(SURFACE);
+});
