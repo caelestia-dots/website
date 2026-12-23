@@ -294,6 +294,21 @@ for (const [key, clip] of [
     });
 }
 
+test('dragging shows the grabbing cursor on the active clip', async ({ page }) => {
+    const active = items(page).nth(1);
+    const scroller = page.getByRole('region', { name: 'Shell showcase' });
+    await expect(active).toHaveCSS('cursor', 'grab');
+    const { x, y, width, height } = (await active.boundingBox())!;
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 - 20, y + height / 2, { steps: 4 });
+    await expect(active).toHaveAttribute('aria-current', 'true');
+    await expect(active).toHaveCSS('cursor', 'grabbing');
+    await expect(scroller).toHaveCSS('cursor', 'grabbing');
+    await page.mouse.up();
+    await expect(active).toHaveCSS('cursor', 'grab');
+});
+
 test('dragging from a side clip does not click it', async ({ page }) => {
     await flick(page, 2, 1.2);
     await expect(items(page).nth(2)).toHaveAttribute('aria-current', 'false');

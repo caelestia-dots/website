@@ -51,7 +51,8 @@
     }
 }
 
-[data-dragging] :is(.item, .control) {
+.scroller[data-dragging],
+.scroller[data-dragging] :is(.item, .control) {
     cursor: grabbing;
 }
 
