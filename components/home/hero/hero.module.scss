@@ -4,7 +4,7 @@
     position: relative;
     height: 100svh;
     min-height: 420px;
-    padding: 8px 8px 0;
+    padding: 8px;
     background-color: var(--m3surface);
 }
 
@@ -133,11 +133,11 @@
 
 .prompt {
     position: absolute;
-    bottom: 0;
+    bottom: 8px;
     left: 50%;
     translate: -50% 0;
     padding: 4px 60px;
-    border-radius: 10px 10px 0 0;
+    border-radius: 11.5px 11.5px 0 0;
     background-color: var(--m3surface);
     color: var(--m3outline);
     font-size: 12px;
@@ -150,11 +150,11 @@
 .promptLeft,
 .promptRight {
     bottom: 0;
-    width: 13px;
-    height: 10px;
+    width: 15px;
+    height: 11.5px;
     background-color: var(--m3surface);
     mask:
-        url('/shapes/corner.svg') left / 12px 100% no-repeat,
+        url('/shapes/corner.svg') left / 14px 100% no-repeat,
         linear-gradient(#000 0 0) right / 1px 100% no-repeat;
 }
 
