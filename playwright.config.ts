@@ -11,7 +11,10 @@ export default defineConfig({
         viewport: { width: 1920, height: 1080 },
         colorScheme: 'dark',
         actionTimeout: 4_000,
-        launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+        launchOptions: {
+            executablePath: process.env.CHROMIUM_PATH,
+            args: ['--enable-unsafe-swiftshader'],
+        },
     },
     webServer: {
         command: `next build && next start -p ${PORT}`,

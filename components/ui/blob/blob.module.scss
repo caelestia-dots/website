@@ -1,0 +1,8 @@
+@layer components {
+    .canvas {
+        position: absolute;
+        max-width: none;
+        color: var(--m3surface);
+        pointer-events: none;
+    }
+}

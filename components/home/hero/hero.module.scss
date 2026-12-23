@@ -131,7 +131,25 @@
     height: 18px;
 }
 
+.surface {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+}
+
+.canvas {
+    --bleed: 24px;
+
+    inset: calc(-1 * var(--bleed));
+    width: calc(100% + 2 * var(--bleed));
+    height: calc(100% + 2 * var(--bleed));
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+}
+
 .prompt {
+    --join: 11.5px;
+
     position: absolute;
     bottom: 8px;
     inset-inline: 0;
@@ -163,4 +181,20 @@
 
 .promptRight {
     left: calc(100% - var(--overlap));
+}
+
+.hero[data-blob-ready] {
+    .window::after {
+        box-shadow: none;
+    }
+
+    .prompt {
+        background-color: transparent;
+        filter: none;
+    }
+
+    .promptLeft,
+    .promptRight {
+        visibility: hidden;
+    }
 }

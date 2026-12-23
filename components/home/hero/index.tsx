@@ -1,5 +1,6 @@
 import styles from './hero.module.scss';
 import { getTranslations } from 'next-intl/server';
+import { BlobCanvas } from '@/components/ui/blob';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
@@ -13,8 +14,12 @@ export const Hero = async () => {
     <section
       id="hero"
       className={styles.hero}
+      data-blob-root
     >
-      <div className={styles.window}>
+      <div
+        className={styles.window}
+        data-blob-frame
+      >
         <Artwork className={styles.artwork} />
         <div className={styles.content}>
           <h1 className={styles.title}>Caelestia</h1>
@@ -45,7 +50,16 @@ export const Hero = async () => {
           </div>
         </div>
       </div>
-      <div className={styles.prompt}>
+      <div className={styles.surface}>
+        <BlobCanvas
+          drawFrame
+          className={styles.canvas}
+        />
+      </div>
+      <div
+        className={styles.prompt}
+        data-blob-shape="prompt"
+      >
         <Corner
           fill="br"
           className={styles.promptLeft}
