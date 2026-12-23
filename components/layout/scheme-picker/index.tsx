@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 
 const NAV_HEIGHT = 76;
 const MODES = ['light', 'dark'] as const;
@@ -76,6 +77,7 @@ export const SchemePicker = () => {
           onClick={() => setOpen(!open)}
         >
           <MaskIcon src="/icons/palette.svg" />
+          <Ripple />
         </button>
         <Corner
           fill="tr"
@@ -110,6 +112,7 @@ export const SchemePicker = () => {
                 className={styles.modeIcon}
               />
               {t(mode)}
+              <Ripple />
             </button>
           ))}
         </div>

@@ -9,15 +9,14 @@
         background-color: currentColor;
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--motion-slow-effects);
+        transition: opacity var(--motion-default-effects);
     }
 
     &:hover::after {
         opacity: 0.08;
     }
 
-    &:focus-visible::after,
-    &:active::after {
+    &:focus-visible::after {
         opacity: 0.1;
     }
 

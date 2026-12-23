@@ -4,6 +4,7 @@ import { SchemePicker } from '@/components/layout/scheme-picker';
 import { Brand } from '@/components/ui/brand';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 import { LINKS } from '@/lib/links';
 
 export const Header = async () => {
@@ -32,6 +33,7 @@ export const Header = async () => {
                 className={styles.icon}
               />
               <span className={styles.label}>{t('install')}</span>
+              <Ripple />
             </a>
             <a
               href={LINKS.docs}
@@ -43,6 +45,7 @@ export const Header = async () => {
                 className={styles.icon}
               />
               <span className={styles.label}>{t('docs')}</span>
+              <Ripple />
             </a>
           </div>
           <div className={styles.socials}>
@@ -55,6 +58,7 @@ export const Header = async () => {
                 src="/icons/github.svg"
                 className={styles.icon}
               />
+              <Ripple />
             </a>
             <a
               href={LINKS.discord}

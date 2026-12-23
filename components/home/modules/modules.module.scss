@@ -39,6 +39,7 @@
 }
 
 .card {
+    position: relative;
     display: flex;
     flex: 1 0 0;
     flex-direction: column;
@@ -46,6 +47,7 @@
     height: 455px;
     overflow: hidden;
     background-color: var(--m3surfaceContainer);
+    color: var(--m3onSurface);
     cursor: pointer;
 }
 

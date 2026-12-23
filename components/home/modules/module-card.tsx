@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 
 export interface Module {
   id: string;
@@ -57,5 +58,6 @@ export const ModuleCard = ({
         <p className={styles.cardText}>{description}</p>
       </div>
     </div>
+    <Ripple />
   </article>
 );

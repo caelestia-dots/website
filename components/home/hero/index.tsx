@@ -2,6 +2,7 @@ import styles from './hero.module.scss';
 import { getTranslations } from 'next-intl/server';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 import { LINKS } from '@/lib/links';
 import { Artwork } from './artwork';
 
@@ -28,6 +29,7 @@ export const Hero = async () => {
                 src="/icons/arrow_forward-fill.svg"
                 className={styles.arrow}
               />
+              <Ripple />
             </a>
             <a
               href={LINKS.docs}
@@ -38,6 +40,7 @@ export const Hero = async () => {
                 className={styles.article}
               />
               {t('documentation')}
+              <Ripple />
             </a>
           </div>
         </div>
