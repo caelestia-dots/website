@@ -1,5 +1,6 @@
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 import { LINKS } from '@/lib/links';
 
 interface AllModulesTileProps {
@@ -24,5 +25,6 @@ export const AllModulesTile = ({ title, description }: AllModulesTileProps) => (
     </span>
     <span className={styles.cardTitle}>{title}</span>
     <span className={styles.cardText}>{description}</span>
+    <Ripple />
   </a>
 );

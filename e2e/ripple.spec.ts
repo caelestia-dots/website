@@ -19,6 +19,7 @@ const BUTTONS: Record<string, (page: Page) => Locator> = {
     'scheme toggle': (page) => page.getByRole('button', { name: 'Colour scheme' }),
     'light mode': (page) => page.getByRole('button', { name: 'Light' }),
     'dark mode': (page) => page.getByRole('button', { name: 'Dark' }),
+    'all modules': (page) => page.getByRole('link', { name: 'All modules' }),
     'carousel control': (page) => page.getByRole('button', { name: /^(play|pause)/i }),
 };
 
@@ -39,13 +40,20 @@ for (const [name, find] of Object.entries(BUTTONS)) {
     });
 }
 
-test('module cards ripple without a hover layer', async ({ page }) => {
+test('module cards ripple and have a hover layer under their content', async ({ page }) => {
     await page.goto('/');
     const cards = page.getByTestId('module-card');
     await expect(ripple(cards)).toHaveCount(await cards.count());
     const card = cards.first();
     await card.hover();
-    expect(await card.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+    const layer = (name: string) =>
+        card.evaluate(
+            (el, property) => getComputedStyle(el, '::after').getPropertyValue(property),
+            name
+        );
+    await expect.poll(() => layer('opacity')).toBe('0.08');
+    expect(await layer('z-index')).toBe('-1');
+    await expect(card).toHaveCSS('isolation', 'isolate');
     await page.mouse.down();
     await expect(ripple(card)).toHaveCSS('opacity', '0.1');
     const [cardBox, rippleBox] = [await card.boundingBox(), await ripple(card).boundingBox()];
@@ -54,16 +62,11 @@ test('module cards ripple without a hover layer', async ({ page }) => {
     await expect(ripple(card)).toHaveCSS('opacity', '0');
 });
 
-test('buttons that morph have no ripple', async ({ page }) => {
+test('the discord button has no ripple', async ({ page }) => {
     await page.goto('/');
-    const morphing = [
-        page.getByRole('navigation').getByRole('link', { name: 'Discord' }),
-        page.getByRole('link', { name: 'All modules' }),
-    ];
-    for (const button of morphing) {
-        await expect(button).toBeVisible();
-        await expect(ripple(button)).toHaveCount(0);
-    }
+    const discord = page.getByRole('navigation').getByRole('link', { name: 'Discord' });
+    await expect(discord).toBeVisible();
+    await expect(ripple(discord)).toHaveCount(0);
 });
 
 test('a ripple grows from the pointer and holds until release', async ({ page }) => {
