@@ -13,7 +13,7 @@
     display: grid;
     place-items: center;
     height: 100%;
-    border-radius: 45px / 36px;
+    border-radius: 36px;
     overflow: hidden;
 
     &::after {
@@ -150,17 +150,17 @@
 
 .promptLeft,
 .promptRight {
+    --radius: 11.5px;
+    --overlap: 1px;
+
     bottom: 0;
-    width: 15px;
-    height: 11.5px;
     background-color: var(--m3surface);
-    mask-image: url('/shapes/corner-overlap.svg');
 }
 
 .promptLeft {
-    right: calc(100% - 1px);
+    right: calc(100% - var(--overlap));
 }
 
 .promptRight {
-    left: calc(100% - 1px);
+    left: calc(100% - var(--overlap));
 }

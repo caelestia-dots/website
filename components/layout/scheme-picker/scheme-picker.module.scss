@@ -47,16 +47,16 @@
 .tabLeft,
 .tabBelow,
 .drawerBelow {
-    width: 30px;
-    height: 24px;
+    --radius: 24px;
+
     background-color: var(--m3surface);
 }
 
 .tabLeft {
+    --overlap: 2px;
+
     top: 0;
-    right: calc(100% - 2px);
-    width: 32px;
-    mask-image: url('/shapes/corner-overlap.svg');
+    right: calc(100% - var(--overlap));
 }
 
 .tabBelow,
@@ -89,10 +89,10 @@
 }
 
 .drawerAbove {
+    --radius: 24px;
+
     bottom: 100%;
     left: 116px;
-    width: 24px;
-    height: 24px;
     background-color: var(--m3surface);
 }
 

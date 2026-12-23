@@ -38,19 +38,19 @@
 
 .cornerLeft,
 .cornerRight {
+    --radius: 36px;
+    --overlap: 3px;
+
     top: 8px;
-    width: 48px;
-    height: 36px;
     background-color: var(--m3surface);
-    mask-image: url('/shapes/corner-overlap.svg');
 }
 
 .cornerLeft {
-    right: calc(100% - 3px);
+    right: calc(100% - var(--overlap));
 }
 
 .cornerRight {
-    left: calc(100% - 3px);
+    left: calc(100% - var(--overlap));
 }
 
 .actions {
@@ -141,11 +141,11 @@
 }
 
 .cornerBelow {
+    --radius: 24px;
+
     top: 76px;
     left: var(--edge);
     display: none;
-    width: 30px;
-    height: 24px;
     background-color: var(--m3surface);
 }
 

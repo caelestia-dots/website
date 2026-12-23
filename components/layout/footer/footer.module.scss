@@ -7,20 +7,18 @@
 
 .cornerLeft,
 .cornerRight {
+    --radius: 36px;
+
     bottom: 100%;
     background-color: var(--m3surfaceContainer);
 }
 
 .cornerLeft {
     left: 0;
-    width: 45px;
-    height: 35px;
 }
 
 .cornerRight {
     right: 0;
-    width: 36px;
-    height: 46px;
 }
 
 .content {
