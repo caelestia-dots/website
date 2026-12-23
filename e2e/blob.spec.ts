@@ -315,37 +315,26 @@ const parkPicker = async (page: Page, gap: number) => {
     await page.waitForTimeout(1000);
 };
 
-for (const scroll of [0, 60]) {
-    test(`border gives way to a picker just behind it at scroll ${scroll}`, async ({ page }) => {
-        await loadHeader(page);
-        await page.addStyleTag({
-            content:
-                '#hero svg { --art-background: white !important } #hero svg path { display: none }',
-        });
-        await page.evaluate((y) => scrollTo(0, y), scroll);
-        const brightness = async () => {
-            const row = await pixels(page, [
-                [1910, 141],
-                [1913, 141],
-                [1919, 141],
-            ]);
-            return row.map(([red]) => red);
-        };
-        const [inside, border] = await brightness();
-        expect(inside).toBeGreaterThan(100);
-        expect(border).toBe(SURFACE[0]);
-
-        await parkPicker(page, 16);
-        const [, dent, outer] = await brightness();
-        expect(dent).toBeGreaterThan(100);
-        expect(outer).toBe(SURFACE[0]);
-
-        await parkPicker(page, 4);
-        const [swell, filled] = await brightness();
-        expect(swell).toBe(SURFACE[0]);
-        expect(filled).toBe(SURFACE[0]);
+test('border stays flush until the picker is about to emerge', async ({ page }) => {
+    await loadHeader(page);
+    await page.addStyleTag({
+        content: '#hero svg { background: white !important } #hero svg path { display: none }',
     });
-}
+    const isBorder = async () => {
+        const row = await pixels(page, [
+            [1908, 141],
+            [1911, 141],
+            [1912, 141],
+        ]);
+        return row.map((colour) => `${colour}` === `${SURFACE}`);
+    };
+    for (const gap of [20, 14, 11]) {
+        await parkPicker(page, gap);
+        expect(await isBorder(), `${gap}px behind`).toEqual([false, false, true]);
+    }
+    await parkPicker(page, 2);
+    expect(await isBorder()).toEqual([true, true, true]);
+});
 
 for (const scroll of [0, 4, 200]) {
     test(`corners follow the border's edge at scroll ${scroll}`, async ({ page }) => {

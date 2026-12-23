@@ -1,8 +1,7 @@
 import {
-    borderInset,
     isExcluded,
     resolveScene,
-    stretchedHalfSize,
+    swellHoldBack,
     type Rect,
     type Scene,
     type Shape,
@@ -71,13 +70,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, drawFrame: boolean): R
         inverse: uniform('uInverse'),
         join: uniform('uJoin'),
         exclude: uniform('uExclude'),
-        inset: uniform('uInset'),
-        own: uniform('uOwn'),
+        holdBack: uniform('uHoldBack'),
     };
 
     return {
         draw: (scene, colour, dpr) => {
-            const { frame, frameRadius, guests, shapes: resolved } = resolveScene(scene);
+            const { frame, frameRadius, shapes: resolved } = resolveScene(scene);
             const shapes = resolved.slice(0, MAX_SHAPES);
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.useProgram(program);
@@ -88,10 +86,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, drawFrame: boolean): R
             gl.uniform4fv(uniforms.frame, centred(frame));
             gl.uniform1f(uniforms.frameRadius, frameRadius);
             gl.uniform1i(uniforms.count, shapes.length);
-            gl.uniform1i(uniforms.own, resolved.length - guests);
-            gl.uniform2fv(
-                uniforms.inset,
-                shapes.flatMap((shape) => [borderInset(shape, scene), stretchedHalfSize(shape).y])
+            gl.uniform1fv(
+                uniforms.holdBack,
+                shapes.map((shape) => swellHoldBack(shape, frame))
             );
             gl.uniform4fv(
                 uniforms.rect,
