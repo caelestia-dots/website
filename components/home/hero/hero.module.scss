@@ -1,10 +1,12 @@
 @use '../../../app/controls';
 
 .hero {
+    --height: max(100svh, 420px);
+    --padding: 8px;
+
     position: relative;
-    height: 100svh;
-    min-height: 420px;
-    padding: 8px;
+    height: var(--height);
+    padding: var(--padding);
     background-color: var(--m3surface);
 }
 
@@ -32,9 +34,10 @@
     --art-gain: calc(1.9% - 0.009 * var(--mix));
 
     position: absolute;
-    inset: 0;
+    top: calc(-1 * var(--padding));
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: calc(100% + var(--padding));
     transition: --mix var(--motion-slow-effects);
 }
 
@@ -198,5 +201,48 @@
     .promptLeft,
     .promptRight {
         visibility: hidden;
+    }
+}
+
+@supports (animation-timeline: view()) {
+    .hero {
+        view-timeline: --hero block;
+    }
+
+    .content {
+        animation: fade-out linear both;
+        animation-timeline: --hero;
+        animation-range: exit-crossing 0% exit-crossing 40%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .content {
+            --drift: 0.25;
+
+            animation-name: fade-out, parallax;
+            animation-range:
+                exit-crossing 0% exit-crossing 40%,
+                exit-crossing 0% exit-crossing 100%;
+        }
+
+        .artwork {
+            --drift: 0.5;
+
+            animation: parallax linear both;
+            animation-timeline: --hero;
+            animation-range: exit-crossing 0% exit-crossing 100%;
+        }
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes parallax {
+    to {
+        transform: translateY(calc(var(--height) * var(--drift)));
     }
 }
