@@ -24,32 +24,33 @@
 .nav {
     position: absolute;
     top: 0;
-    left: 50%;
+    inset-inline: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: min(80%, 1440px, 100% - 290px);
     height: 76px;
+    margin-inline: auto;
     padding: 8px 20px;
     border-radius: 0 0 30px 30px;
     background-color: var(--m3surface);
-    translate: -50% 0;
 }
 
 .cornerLeft,
 .cornerRight {
     top: 8px;
-    width: 45px;
+    width: 48px;
     height: 36px;
     background-color: var(--m3surface);
+    mask-image: url('/shapes/corner-overlap.svg');
 }
 
 .cornerLeft {
-    right: 100%;
+    right: calc(100% - 3px);
 }
 
 .cornerRight {
-    left: 100%;
+    left: calc(100% - 3px);
 }
 
 .actions {

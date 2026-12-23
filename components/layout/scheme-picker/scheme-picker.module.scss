@@ -54,7 +54,9 @@
 
 .tabLeft {
     top: 0;
-    right: 100%;
+    right: calc(100% - 2px);
+    width: 32px;
+    mask-image: url('/shapes/corner-overlap.svg');
 }
 
 .tabBelow,
