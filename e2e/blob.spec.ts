@@ -50,19 +50,28 @@ test('keeps the CSS surface without WebGL', async ({ page }) => {
 test('stops drawing when idle', async ({ page }) => {
     await page.addInitScript(() => {
         const draw = WebGL2RenderingContext.prototype.drawArrays;
-        const counts = Object.assign(window, { draws: 0 });
+        const counts = Object.assign(window, { draws: 0, frames: 0 });
         WebGL2RenderingContext.prototype.drawArrays = function (...args) {
             counts.draws++;
             draw.apply(this, args);
         };
+        const request = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (callback) => {
+            counts.frames++;
+            return request(callback);
+        };
     });
-    const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
+    const work = () =>
+        page.evaluate(() => {
+            const { draws, frames } = window as unknown as { draws: number; frames: number };
+            return { draws, frames };
+        });
     await load(page);
     await page.waitForTimeout(1000);
-    const before = await draws();
-    expect(before).toBeGreaterThan(0);
+    const before = await work();
+    expect(before.draws).toBeGreaterThan(0);
     await page.waitForTimeout(500);
-    expect(await draws()).toBe(before);
+    expect(await work()).toEqual(before);
 });
 
 test('nav joins the border with an arc', async ({ page }) => {
@@ -241,11 +250,30 @@ for (const [name, move] of stillMoves) {
 test('reduced motion joins without stretching', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await loadHeader(page);
+    await page.waitForTimeout(1000);
     await recordStretch(page);
+    const join = async () => (await pixels(page, [[1841, 73]]))[0];
     await openPicker(page);
+    expect(await join()).toEqual(SURFACE);
+    await page.getByRole('button', { name: 'Light' }).click();
+    await page.waitForTimeout(1000);
+    expect(await join()).toEqual([246, 250, 249]);
+    await togglePicker(page);
+    await page.waitForTimeout(1000);
+    expect(await join()).not.toEqual([246, 250, 249]);
     expect(new Set(await stretches(page))).toEqual(new Set(['none']));
-    const [join] = await pixels(page, [[1841, 73]]);
-    expect(join).toEqual(SURFACE);
+});
+
+test('leaves forced colours to CSS', async ({ page }) => {
+    const roots = page.locator('[data-blob-ready]');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(roots).toHaveCount(0);
+    await page.emulateMedia({ forcedColors: 'none' });
+    await expect(roots).toHaveCount(2);
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(roots).toHaveCount(0);
 });
 
 test('falls back when WebGL is lost', async ({ page }) => {
