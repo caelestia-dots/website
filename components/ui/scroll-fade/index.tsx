@@ -16,10 +16,6 @@ export const ScrollFade = ({ className, children }: ScrollFadeProps) => {
 
   useEffect(() => {
     const group = ref.current!;
-    group
-      .querySelectorAll<HTMLElement>('[data-fade="content"]')
-      .forEach((item, i) => item.style.setProperty('--order', `${i}`));
-
     const observer = new IntersectionObserver(
       ([entry]) => group.toggleAttribute('data-faded', !entry.isIntersecting),
       { rootMargin: `-${THRESHOLDS.top} 0px -${THRESHOLDS.bottom}` }

@@ -1,18 +1,21 @@
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
+import { fadeOrder } from '@/components/ui/scroll-fade/order';
 import { LINKS } from '@/lib/links';
 
 interface AllModulesTileProps {
+  order: number;
   title: string;
   description: string;
 }
 
-export const AllModulesTile = ({ title, description }: AllModulesTileProps) => (
+export const AllModulesTile = ({ order, title, description }: AllModulesTileProps) => (
   <a
     href={LINKS.modules}
     className={styles.tile}
     data-fade="content"
+    style={fadeOrder(order)}
   >
     <span className={styles.stage}>
       <span

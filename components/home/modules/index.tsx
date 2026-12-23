@@ -46,16 +46,18 @@ export const Modules = async () => {
               key={row[0].id}
               className={styles.row}
             >
-              {row.map((module) => (
+              {row.map((module, column) => (
                 <ModuleCard
                   key={module.id}
                   {...module}
+                  order={ROWS.slice(0, i).flat().length + column}
                   title={t(`${module.id}.title`)}
                   description={t(`${module.id}.description`)}
                 />
               ))}
               {i === ROWS.length - 1 && (
                 <AllModulesTile
+                  order={ROWS.flat().length}
                   title={t('all.title')}
                   description={t('all.description')}
                 />

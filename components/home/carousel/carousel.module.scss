@@ -45,14 +45,17 @@
     --reserved: 96px;
     --large: min(var(--tallest), 100cqw - 32px - var(--reserved));
 
+    /* Room for clips to rise into place without being clipped. */
+    margin-block: -16px;
     overflow: auto hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    border-radius: 28px;
+    border-radius: 44px;
 
     &:focus-visible {
         outline: 3px solid var(--m3secondary);
+        outline-offset: -16px;
     }
 }
 
@@ -63,7 +66,7 @@
 
 .track {
     position: relative;
-    padding: 8px 0;
+    padding: 24px 0;
 }
 
 .snap {
@@ -80,6 +83,16 @@
     left: 16px;
     width: calc(100cqw - 32px);
     height: calc(var(--large) * 9 / 16);
+}
+
+.layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
 }
 
 .item {

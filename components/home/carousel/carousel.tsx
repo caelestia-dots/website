@@ -5,6 +5,7 @@ import type { KeyboardEvent, WheelEvent } from 'react';
 import styles from './carousel.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
+import { fadeOrder } from '@/components/ui/scroll-fade/order';
 import { arrange, GAP, mediaShift, offsetFrom, RADIUS, slotsAt, wrap } from './keylines';
 import { useDrag } from './use-drag';
 
@@ -233,10 +234,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   };
 
   return (
-    <div
-      className={styles.carousel}
-      data-fade="content"
-    >
+    <div className={styles.carousel}>
       <div
         ref={scroller}
         className={styles.scroller}
@@ -264,45 +262,56 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
             className={styles.stage}
           >
             {clips.map(({ id, label: clipLabel }, i) => (
-              <button
+              <div
                 key={id}
-                ref={(element) => {
-                  items.current[i] = element;
-                }}
-                type="button"
-                className={styles.item}
-                data-testid="showcase-item"
-                aria-label={clipLabel}
-                aria-current={i === focus}
-                onClick={() => goTo(focusRef.current + offsetFrom(focusRef.current, i, count))}
+                className={styles.layer}
+                data-fade="content"
+                style={fadeOrder(Math.abs(offsetFrom(focus, i, count)))}
               >
-                <video
+                <button
                   ref={(element) => {
-                    videos.current[i] = element;
+                    items.current[i] = element;
                   }}
-                  className={styles.media}
-                  src={`/showcase/${id}.mp4`}
-                  poster={`/showcase/${id}.webp`}
-                  preload="none"
-                  muted
-                  loop
-                  playsInline
-                />
-              </button>
+                  type="button"
+                  className={styles.item}
+                  data-testid="showcase-item"
+                  aria-label={clipLabel}
+                  aria-current={i === focus}
+                  onClick={() => goTo(focusRef.current + offsetFrom(focusRef.current, i, count))}
+                >
+                  <video
+                    ref={(element) => {
+                      videos.current[i] = element;
+                    }}
+                    className={styles.media}
+                    src={`/showcase/${id}.mp4`}
+                    poster={`/showcase/${id}.webp`}
+                    preload="none"
+                    muted
+                    loop
+                    playsInline
+                  />
+                </button>
+              </div>
             ))}
-            <button
-              ref={control}
-              type="button"
-              className={styles.control}
-              aria-label={playing ? pauseLabel : playLabel}
-              onClick={() => setChoice(playing ? 'pause' : 'play')}
+            <div
+              className={styles.layer}
+              data-fade="content"
             >
-              <MaskIcon
-                src={playing ? '/icons/pause.svg' : '/icons/play_arrow.svg'}
-                className={styles.controlIcon}
-              />
-              <Ripple />
-            </button>
+              <button
+                ref={control}
+                type="button"
+                className={styles.control}
+                aria-label={playing ? pauseLabel : playLabel}
+                onClick={() => setChoice(playing ? 'pause' : 'play')}
+              >
+                <MaskIcon
+                  src={playing ? '/icons/pause.svg' : '/icons/play_arrow.svg'}
+                  className={styles.controlIcon}
+                />
+                <Ripple />
+              </button>
+            </div>
           </div>
         </div>
       </div>

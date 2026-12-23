@@ -57,16 +57,6 @@ for (const [name, section] of Object.entries(SECTIONS)) {
         expectAll(await scrollInside(page, section, 'bottom', THRESHOLD - 10), 0);
     });
 
-    test(`${name} fades in heading first, then content in reading order`, async ({ page }) => {
-        await open(page, section);
-        const frames = await scrollInside(page, section, 'bottom', THRESHOLD + 40);
-        const starts = frames[0].opacities.map(
-            (_, i) => frames.find(({ opacities }) => opacities[i] > 0)!.time
-        );
-        expect(starts).toEqual([...starts].sort((a, b) => a - b));
-        expect(new Set(starts).size).toBe(starts.length);
-    });
-
     test(`${name} rises as it fades in`, async ({ page }) => {
         await open(page, section);
         const frames = await scrollInside(page, section, 'bottom', THRESHOLD + 40);
@@ -78,6 +68,34 @@ for (const [name, section] of Object.entries(SECTIONS)) {
         });
     });
 }
+
+const fadeStarts = async (page: Page, section: string) => {
+    await open(page, section);
+    const frames = await scrollInside(page, section, 'bottom', THRESHOLD + 40);
+    return frames[0].opacities.map(
+        (_, i) => frames.find(({ opacities }) => opacities[i] > 0)!.time
+    );
+};
+
+test('modules fade in heading first, then cards in reading order', async ({ page }) => {
+    const starts = await fadeStarts(page, SECTIONS.modules);
+    expect(starts).toHaveLength(9);
+    expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
+});
+
+test('showcase fades in heading first, then clips from the centre out', async ({ page }) => {
+    const [heading, left, centre, right, farRight, hidden, farLeft, control] = await fadeStarts(
+        page,
+        SECTIONS.showcase
+    );
+    expect(centre).toBeGreaterThan(heading);
+    expect(control).toBe(centre);
+    expect(left).toBeGreaterThan(centre);
+    expect(right).toBe(left);
+    expect(farRight).toBeGreaterThan(right);
+    expect(farLeft).toBe(farRight);
+    expect(hidden).toBeGreaterThan(farRight);
+});
 
 test('showcase fades out once it has nearly left through the top', async ({ page }) => {
     await open(page, SECTIONS.showcase);

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
+import { fadeOrder } from '@/components/ui/scroll-fade/order';
 
 export interface Module {
   id: string;
@@ -13,6 +14,7 @@ export interface Module {
 }
 
 interface ModuleCardProps extends Module {
+  order: number;
   title: string;
   description: string;
 }
@@ -24,12 +26,13 @@ export const ModuleCard = ({
   radius,
   maxWidth,
   anchor,
+  order,
   title,
   description,
 }: ModuleCardProps) => (
   <article
     className={styles.card}
-    style={{ borderRadius: radius, maxWidth }}
+    style={{ borderRadius: radius, maxWidth, ...fadeOrder(order) }}
     data-testid="module-card"
     data-fade="content"
   >
