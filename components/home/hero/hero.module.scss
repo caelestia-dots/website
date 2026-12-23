@@ -54,10 +54,12 @@
     &::before {
         content: '';
         position: absolute;
-        inset: -60px -15%;
+        inset: -90px -25%;
         background: radial-gradient(
             closest-side,
-            color-mix(in srgb, var(--m3surfaceContainerLowest) 65%, transparent),
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 50%, transparent),
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 36%, transparent) 35%,
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 12%, transparent) 70%,
             transparent
         );
     }
