@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { resolveScene, RIGID, type Rect, type Scene } from '../components/ui/blob/geometry';
+import {
+    borderInset,
+    resolveScene,
+    RIGID,
+    type Rect,
+    type Scene,
+} from '../components/ui/blob/geometry';
 import { isResting, restingSpring, stepSpring } from '../components/ui/blob/spring';
 
 const FRAME_TIME = 1 / 60;
@@ -10,6 +16,8 @@ const drawer = (x: number): Rect => ({ x, y: 76, width: 238, height: 130 });
 const sceneWith = (rect: Rect, excludes: string[] = []): Scene => ({
     frame: { x: 8, y: 8, width: 1904, height: 1000 },
     frameRadius: 0,
+    border: 8,
+    guests: 0,
     shapes: [
         {
             name: 'tab',
@@ -61,4 +69,24 @@ test('ignores crawling and long frames', () => {
     const rest = restingSpring();
     expect(stepSpring(rest, 4, 0, FRAME_TIME, 1)).toEqual(rest);
     expect(stepSpring(rest, 1500, 0, 0.5, 1)).toEqual(rest);
+});
+
+test('the border gives way only to shapes just behind it', () => {
+    const insetAt = (gap: number) => {
+        const scene = sceneWith(drawer(1912 + gap));
+        return borderInset(scene.shapes[1], scene);
+    };
+    expect(insetAt(-100)).toBe(0);
+    expect(insetAt(5)).toBe(0);
+    expect(insetAt(12)).toBeCloseTo(4.97, 1);
+    expect(insetAt(16)).toBeGreaterThan(5);
+    expect(insetAt(16)).toBeLessThanOrEqual(8);
+    expect(insetAt(24)).toBe(0);
+    expect(insetAt(40)).toBe(0);
+    expect(borderInset(sceneWith(drawer(1928)).shapes[0], sceneWith(drawer(1928)))).toBe(0);
+});
+
+test('a border that has gone cannot give way', () => {
+    const scene = { ...sceneWith(drawer(1928)), border: 0 };
+    expect(borderInset(scene.shapes[1], scene)).toBe(0);
 });

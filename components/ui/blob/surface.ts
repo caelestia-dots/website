@@ -1,14 +1,13 @@
-import { measureScene } from './measure';
+import { measureScene, READY } from './measure';
 import { createRenderer } from './renderer';
 import { createStretcher } from './stretch';
 
 const MAX_DPR = 2;
 const IDLE_FRAMES = 10;
-const READY = 'data-blob-ready';
 
 /** Keeps a canvas drawn to match the blobs in its root. Returns a cleanup. */
 export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
-    const root = canvas.closest('[data-blob-root]')!;
+    const root = canvas.closest<HTMLElement>('[data-blob-root]')!;
     let renderer = createRenderer(canvas, drawFrame);
     if (!renderer) return () => {};
 

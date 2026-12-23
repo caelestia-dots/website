@@ -15,6 +15,7 @@ export const Hero = async () => {
       id="hero"
       className={styles.hero}
       data-blob-root
+      data-blob-guests="header"
     >
       <div
         className={styles.window}

@@ -42,14 +42,23 @@ Picked: 1, so the border and prompt also share one shape and shadow.
 ### Shapes and joins
 
 - Port the distance functions, circular blend and corner filling from
-  the shell to raw WebGL2, with no new dependency. Its border sinking and
-  blend narrowing are not needed here.
+  the shell to raw WebGL2, with no new dependency. Its blend narrowing is
+  not needed here.
 - Read shape positions from the existing elements. CSS keeps control of
   layout and of the picker's slide.
 - Join radii: 24px for the nav (down from 36px), scheme button and
   picker; 11.5px for the prompt. The CSS fallback uses the same sizes.
 - A closed picker must not bulge the border. It parks 24px behind the
   border's inner edge, one join radius, where the blend is exactly flush.
+
+### Border inset
+
+- As in the shell, the border recedes from a shape sitting just behind
+  it. Only the right border does this, for the picker.
+- The inset fades out one join radius behind the border, so the parked
+  picker leaves no dent.
+- While an inset is active, the hero canvas also draws the header's
+  shapes, but only inside the border strip.
 
 ### Shadow
 
@@ -80,6 +89,7 @@ Picked: 1, so the border and prompt also share one shape and shadow.
 
 - Today's CSS surfaces are the first paint. They hide only once a canvas
   has drawn its first frame, and return if WebGL fails or is lost.
+- Forced colours always use the CSS surfaces.
 - With reduced motion, shapes still join, but do not slide or stretch.
 - `Corner` stays for the fallback and the footer.
 

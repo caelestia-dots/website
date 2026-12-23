@@ -26,7 +26,11 @@ export interface Shape {
 export interface Scene {
     frame: Rect;
     frameRadius: number;
+    /** Thickness of the border to the right of the frame. */
+    border: number;
     shapes: Shape[];
+    /** How many trailing shapes belong to another canvas, and show only inside the border. */
+    guests: number;
 }
 
 export const RIGID: Deform = { xx: 1, xy: 0, yy: 1 };
@@ -48,6 +52,22 @@ const boxDistance = (x: number, y: number, { x: left, y: top, width, height }: R
 /** 0 at a neighbour's edge, rising to 1 one join radius outside or inside it. */
 const cornerFillFactor = (distance: number, join: number) =>
     join > 0 ? Math.max(smoothstep(0, join, distance), smoothstep(0, join, -distance)) : 1;
+
+/** Half the size of a shape's bounds once stretched. */
+export const stretchedHalfSize = ({ rect, deform: { xx, xy, yy } }: Shape) => ({
+    x: (Math.abs(xx) * rect.width + Math.abs(xy) * rect.height) / 2,
+    y: (Math.abs(xy) * rect.width + Math.abs(yy) * rect.height) / 2,
+});
+
+/** How far the right border recedes from a shape hidden just behind it, offsetting their blend. */
+export const borderInset = (shape: Shape, { frame, border }: Scene) => {
+    const { rect, join } = shape;
+    const left = rect.x + rect.width / 2 - stretchedHalfSize(shape).x;
+    const depth = left - frame.x - frame.width;
+    const onset = (join * (2 - Math.SQRT2)) / 2;
+    const receded = Math.min(Math.max(depth - onset, 0), border);
+    return receded * (1 - smoothstep(join / 2, join, depth));
+};
 
 const corners = ({ x, y, width, height }: Rect) => [
     [x, y],

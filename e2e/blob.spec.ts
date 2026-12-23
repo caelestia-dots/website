@@ -269,3 +269,44 @@ test('falls back when WebGL is lost', async ({ page }) => {
     const [filled] = await pixels(page, [[900, 60]]);
     expect(filled).toEqual(SURFACE);
 });
+
+const parkPicker = async (page: Page, gap: number) => {
+    await page.locator('#scheme-drawer').evaluate((drawer: HTMLElement, gap) => {
+        drawer.style.transition = 'none';
+        drawer.style.setProperty('--slide', `${(208 + gap) / 232}`);
+        document.dispatchEvent(new Event('transitionrun'));
+    }, gap);
+    await page.waitForTimeout(1000);
+};
+
+for (const scroll of [0, 60]) {
+    test(`border gives way to a picker just behind it at scroll ${scroll}`, async ({ page }) => {
+        await loadHeader(page);
+        await page.addStyleTag({
+            content:
+                '#hero svg { --art-background: white !important } #hero svg path { display: none }',
+        });
+        await page.evaluate((y) => scrollTo(0, y), scroll);
+        const brightness = async () => {
+            const row = await pixels(page, [
+                [1910, 141],
+                [1913, 141],
+                [1919, 141],
+            ]);
+            return row.map(([red]) => red);
+        };
+        const [inside, border] = await brightness();
+        expect(inside).toBeGreaterThan(100);
+        expect(border).toBe(SURFACE[0]);
+
+        await parkPicker(page, 16);
+        const [, dent, outer] = await brightness();
+        expect(dent).toBeGreaterThan(100);
+        expect(outer).toBe(SURFACE[0]);
+
+        await parkPicker(page, 4);
+        const [swell, filled] = await brightness();
+        expect(swell).toBe(SURFACE[0]);
+        expect(filled).toBe(SURFACE[0]);
+    });
+}

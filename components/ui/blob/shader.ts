@@ -22,6 +22,8 @@ uniform vec4 uRadii[${MAX_SHAPES}];
 uniform vec4 uInverse[${MAX_SHAPES}];
 uniform float uJoin[${MAX_SHAPES}];
 uniform int uExclude[${MAX_SHAPES}];
+uniform vec2 uInset[${MAX_SHAPES}];
+uniform int uOwn;
 
 out vec4 outColour;
 
@@ -48,14 +50,34 @@ float blend(float a, float b, float k) {
   return max(k, min(a, b)) - length(max(vec2(k) - vec2(a, b), 0.0));
 }
 
+// uInset is how far the right border recedes from a shape, and that shape's half height.
+float borderRecess(vec2 p) {
+  float right = uFrame.x + uFrame.z;
+  float recess = 0.0;
+  for (int i = 0; i < uCount; i++) {
+    float beside = max(abs(p.y - uRect[i].y) - uInset[i].y, 0.0);
+    float along = 1.0 - smoothstep(0.0, 2.0 * uJoin[i], beside);
+    float across = smoothstep(right - uJoin[i], right, p.x);
+    recess = max(recess, uInset[i].x * along * across);
+  }
+  return recess;
+}
+
+float coverage(float distance) {
+  return clamp(0.5 - distance * uDpr, 0.0, 1.0);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uHeight - gl_FragCoord.y) / uDpr;
-  float frame = -roundedBox(p, uFrame, vec4(uFrameRadius));
-  float merged = uDrawFrame ? frame : 1e10;
+  float edge = -roundedBox(p, uFrame, vec4(uFrameRadius));
+  float frame = edge + borderRecess(p);
+  float own = uDrawFrame ? frame : 1e10;
+  float merged = own;
   float d[${MAX_SHAPES}];
   for (int i = 0; i < uCount; i++) {
     d[i] = shapeDistance(p, i);
     merged = min(merged, blend(d[i], frame, uJoin[i]));
+    if (i < uOwn) own = merged;
   }
   for (int i = 0; i < uCount; i++) {
     for (int j = i + 1; j < uCount; j++) {
@@ -63,7 +85,9 @@ void main() {
         merged = min(merged, blend(d[i], d[j], min(uJoin[i], uJoin[j])));
     }
   }
-  float alpha = clamp(0.5 - merged * uDpr, 0.0, 1.0);
-  if (!uDrawFrame) alpha *= clamp(0.5 + frame * uDpr, 0.0, 1.0);
+  // The border's canvas shows guests only inside the border, and the other only outside it.
+  float alpha = uDrawFrame
+    ? max(coverage(own), coverage(merged) * coverage(edge))
+    : coverage(merged) * coverage(-edge);
   outColour = vec4(uColour * alpha, alpha);
 }`;

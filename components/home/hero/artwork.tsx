@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 const SHAPES = [
   {
     tone: 6,
@@ -54,7 +56,7 @@ export const Artwork = ({ className }: { className?: string }) => (
     className={className}
     viewBox="0 0 1920 1080"
     preserveAspectRatio="xMidYMid slice"
-    style={{ background: colour(0) }}
+    style={{ '--art-background': colour(0) } as CSSProperties}
   >
     {SHAPES.map(({ tone, path }) => (
       <path
