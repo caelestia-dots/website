@@ -1,5 +1,6 @@
 @use '../../../app/controls';
 @use '../../../app/surfaces';
+@use './shapes';
 
 @property --edge {
     syntax: '<length>';
@@ -120,6 +121,7 @@
 
 .socials {
     display: flex;
+    align-items: center;
     gap: 10px;
 }
 
@@ -145,15 +147,23 @@
     color: var(--m3onSurface);
 }
 
-.discordShape {
-    width: 40px;
-    height: 40px;
-    background-color: var(--m3secondaryContainer);
-    transition: rotate var(--motion-default-spatial);
+.discord {
+    width: shapes.$discord-size;
+    height: shapes.$discord-size;
 }
 
-.social:hover .discordShape {
-    rotate: 30deg;
+.discordShape {
+    width: 100%;
+    height: 100%;
+    background-color: var(--m3secondaryContainer);
+    /* Fills the shape where the morph overshoots its box. */
+    box-shadow: 0 0 0 4px var(--m3secondaryContainer);
+    clip-path: shapes.$discord-rest;
+    transition: clip-path var(--motion-fast-spatial);
+}
+
+.discord:is(:hover, :focus-visible) .discordShape {
+    clip-path: shapes.$discord-hover;
 }
 
 .discordIcon {

@@ -27,7 +27,7 @@ test('shapes keep their fill when text colours are overridden', async ({ page })
             .evaluateAll((shapes) => [
                 ...new Set(shapes.map((shape) => getComputedStyle(shape).backgroundColor)),
             ]);
-    expect(await fills('header [style*="shapes/"], article [style*="shapes/"]')).not.toContain(
+    expect(await fills('[data-testid="discord-shape"], article [style*="shapes/"]')).not.toContain(
         'rgb(255, 255, 255)'
     );
     expect(await fills('[data-corner]')).toEqual(['rgb(10, 15, 15)', 'rgb(19, 27, 26)']);

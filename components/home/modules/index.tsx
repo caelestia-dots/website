@@ -5,19 +5,19 @@ import { ModuleCard } from './module-card';
 
 const ROWS = [
   [
-    { id: 'nexus', shape: 'cookie-9', icon: 'nexus', radius: 32, anchor: 'left' },
-    { id: 'launcher', shape: 'cookie-12', icon: 'launcher', radius: 24, maxWidth: 600 },
-    { id: 'utilities', shape: 'cookie-12', icon: 'tune', radius: 24, maxWidth: 500 },
+    { id: 'nexus', shape: 'sunny', icon: 'nexus', radius: 32, anchor: 'left' },
+    { id: 'launcher', shape: 'cookie-9', icon: 'launcher', radius: 24, maxWidth: 600 },
+    { id: 'utilities', shape: 'cookie-4', icon: 'build', radius: 24, maxWidth: 500 },
   ],
   [
     { id: 'dashboard', shape: 'cookie-6', icon: 'dashboard', radius: 40 },
-    { id: 'lock', shape: 'lobed-5', icon: 'lock', radius: 32, maxWidth: 783 },
+    { id: 'lock', shape: 'pentagon', icon: 'lock', radius: 32, maxWidth: 783 },
   ],
   [
-    { id: 'screenshot', shape: 'cookie-12', icon: 'screenshot_region', radius: 36 },
+    { id: 'screenshot', shape: 'clover-4', icon: 'screenshot_region', radius: 36 },
     {
       id: 'session',
-      shape: 'cookie-12',
+      shape: 'cookie-9',
       icon: 'power_settings_new',
       radius: 24,
       maxWidth: 700,

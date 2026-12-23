@@ -46,3 +46,17 @@ test('icon-only links keep their names on a phone', async ({ page }) => {
     await expect(nav.getByRole('link')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
+
+test('the discord button morphs on hover without turning', async ({ page }) => {
+    await page.goto('/');
+    const discord = page.getByRole('navigation').getByRole('link', { name: 'Discord' });
+    const shape = discord.getByTestId('discord-shape');
+    const outline = () => shape.evaluate((element) => getComputedStyle(element).clipPath);
+    const commands = (path: string) => path.replace(/[^A-Z]/g, '');
+    const resting = await outline();
+    await discord.hover();
+    await expect.poll(outline).not.toBe(resting);
+    expect(commands(resting)).toMatch(/^MC+Z$/);
+    expect(commands(await outline())).toBe(commands(resting));
+    await expect(shape).toHaveCSS('rotate', 'none');
+});

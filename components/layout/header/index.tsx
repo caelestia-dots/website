@@ -76,12 +76,12 @@ export const Header = async () => {
             </a>
             <a
               href={LINKS.discord}
-              className={styles.social}
+              className={`${styles.social} ${styles.discord}`}
               aria-label={t('discord')}
             >
-              <MaskIcon
-                src="/shapes/discord.svg"
+              <span
                 className={styles.discordShape}
+                data-testid="discord-shape"
               />
               <MaskIcon
                 src="/icons/discord.svg"

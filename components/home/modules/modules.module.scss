@@ -95,6 +95,7 @@
     width: 56px;
     height: 56px;
     background-color: var(--m3secondaryContainer);
+    mask-size: 92%;
     z-index: -1;
 }
 
@@ -153,11 +154,12 @@
 }
 
 .tileShape {
-    width: 176px;
-    height: 176px;
+    width: shapes.$tile-size;
+    height: shapes.$tile-size;
     background-color: var(--m3primaryContainer);
     clip-path: shapes.$tile-rest;
-    rotate: 0deg;
+    /* A multiple of the cookie's 40deg symmetry, so it looks upright. */
+    rotate: 120deg;
     z-index: -1;
     transition:
         clip-path var(--motion-fast-spatial),
@@ -168,17 +170,12 @@
     width: 72px;
     height: 72px;
     color: var(--m3onPrimaryContainer);
-    transition: translate var(--motion-fast-spatial);
 }
 
 .tile:is(:hover, :focus-visible) {
     .tileShape {
         clip-path: shapes.$tile-hover;
-        rotate: -30deg;
-    }
-
-    .tileArrow {
-        translate: 10px 0;
+        rotate: 90deg;
     }
 }
 

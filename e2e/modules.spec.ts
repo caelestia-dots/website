@@ -25,8 +25,12 @@ test('the all modules tile morphs on hover', async ({ page }) => {
     const outline = () => shape.evaluate((element) => getComputedStyle(element).clipPath);
     const resting = await outline();
     await tile.hover();
-    await expect(shape).toHaveCSS('rotate', '-30deg');
-    expect(await outline()).not.toBe(resting);
+    await expect(shape).toHaveCSS('rotate', '90deg');
+    const hovered = await outline();
+    expect(hovered).not.toBe(resting);
+    const commands = (path: string) => path.replace(/[^A-Z]/g, '');
+    expect(commands(resting)).toMatch(/^MC+Z$/);
+    expect(commands(hovered)).toBe(commands(resting));
 });
 
 test('reduced motion skips transitions', async ({ page }) => {
