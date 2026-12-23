@@ -30,6 +30,7 @@ const measureShape = (element: HTMLElement, origin: DOMRect): Shape => {
         rect: { ...rect, width: rect.width + length(style.getPropertyValue('--bleed-right')) },
         radii,
         join: length(style.getPropertyValue('--join')),
+        stretch: length(style.getPropertyValue('--stretch')),
         deform: RIGID,
         excludes: element.dataset.blobExclude?.split(' ') ?? [],
     };

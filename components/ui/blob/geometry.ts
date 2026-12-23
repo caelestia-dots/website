@@ -18,6 +18,7 @@ export interface Shape {
     rect: Rect;
     radii: Radii;
     join: number;
+    stretch: number;
     deform: Deform;
     excludes: string[];
 }

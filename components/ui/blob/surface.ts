@@ -1,5 +1,6 @@
 import { measureScene } from './measure';
 import { createRenderer } from './renderer';
+import { createStretcher } from './stretch';
 
 const MAX_DPR = 2;
 const IDLE_FRAMES = 10;
@@ -11,6 +12,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     const renderer = createRenderer(canvas, drawFrame);
     if (!renderer) return () => {};
 
+    const stretcher = createStretcher(root);
     let request = 0;
     let unchangedFrames = 0;
     let drawn = '';
@@ -19,13 +21,14 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
         const dpr = Math.min(devicePixelRatio, MAX_DPR);
         const width = Math.round(canvas.clientWidth * dpr);
         const height = Math.round(canvas.clientHeight * dpr);
-        const scene = measureScene(root, canvas);
+        const resized = canvas.width !== width || canvas.height !== height;
+        if (resized) stretcher.forget();
+        const scene = stretcher.stretch(measureScene(root, canvas));
         const { color } = getComputedStyle(canvas);
         const state = JSON.stringify([width, height, dpr, color, scene]);
         if (state === drawn) return false;
         drawn = state;
-        if (canvas.width !== width) canvas.width = width;
-        if (canvas.height !== height) canvas.height = height;
+        if (resized) Object.assign(canvas, { width, height });
         renderer.draw(scene, color, dpr);
         root.setAttribute(READY, '');
         return true;
@@ -33,7 +36,9 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
 
     const tick = () => {
         unchangedFrames = render() ? 0 : unchangedFrames + 1;
-        request = unchangedFrames < IDLE_FRAMES ? requestAnimationFrame(tick) : 0;
+        const settled = unchangedFrames >= IDLE_FRAMES && stretcher.isResting();
+        request = settled ? 0 : requestAnimationFrame(tick);
+        if (settled) stretcher.forget();
     };
 
     const wake = () => {
@@ -56,6 +61,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
         resizes.disconnect();
         document.removeEventListener('transitionrun', wake);
         root.removeAttribute(READY);
+        stretcher.reset(measureScene(root, canvas));
         renderer.dispose();
     };
 };

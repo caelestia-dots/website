@@ -81,6 +81,7 @@
    A registered property keeps the slide on the main thread, in step with the canvas. */
 .drawer {
     --bleed-right: 30px;
+    --stretch: 0.000025;
     --slide: 1;
 
     position: absolute;

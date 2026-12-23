@@ -161,3 +161,89 @@ test('canvas fades with the theme', async ({ page }) => {
     const [settled] = await pixels(page, [[900, 60]]);
     expect(settled).toEqual([246, 250, 249]);
 });
+
+const recordStretch = (page: Page) =>
+    page.evaluate(() => {
+        const content = document.querySelector('#scheme-drawer [data-blob-content]')!;
+        const seen: string[] = [];
+        Object.assign(window, { stretches: seen });
+        const sample = () => {
+            seen.push(getComputedStyle(content).transform);
+            requestAnimationFrame(sample);
+        };
+        sample();
+    });
+
+const stretches = (page: Page) =>
+    page.evaluate(() => (window as unknown as { stretches: string[] }).stretches);
+
+const contentTransform = (page: Page) =>
+    page
+        .locator('#scheme-drawer [data-blob-content]')
+        .evaluate((e) => getComputedStyle(e).transform);
+
+test('picker contents stretch as it moves, then settle', async ({ page }) => {
+    await loadHeader(page);
+    await recordStretch(page);
+    await openPicker(page);
+    const matrices = (await stretches(page))
+        .filter((transform) => transform !== 'none')
+        .map((transform) => transform.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number));
+    expect(matrices.some(([a, , , d]) => a > 1.004 && d < 1)).toBe(true);
+    await expect.poll(() => contentTransform(page)).toBe('none');
+});
+
+test('rapid toggling settles', async ({ page }) => {
+    await loadHeader(page);
+    await recordStretch(page);
+    for (let i = 0; i < 5; i++) {
+        await togglePicker(page);
+        await page.waitForTimeout(80);
+    }
+    expect((await stretches(page)).some((transform) => transform !== 'none')).toBe(true);
+    await expect.poll(() => contentTransform(page)).toBe('none');
+    const drawer = page.locator('#scheme-drawer');
+    await expect
+        .poll(async () => {
+            const { x, width } = (await drawer.boundingBox())!;
+            return x + width;
+        })
+        .toBe(1912);
+});
+
+test('settles after a stalled frame', async ({ page }) => {
+    await loadHeader(page);
+    await togglePicker(page);
+    await page.waitForTimeout(100);
+    await page.evaluate(() => {
+        const end = performance.now() + 400;
+        while (performance.now() < end);
+    });
+    await expect.poll(() => contentTransform(page)).toBe('none');
+});
+
+const stillMoves: [string, (page: Page) => Promise<unknown>][] = [
+    ['resizing', (page) => page.setViewportSize({ width: 800, height: 900 })],
+    ['scrolling', (page) => page.evaluate(() => scrollTo(0, 1200))],
+];
+for (const [name, move] of stillMoves) {
+    test(`${name} never stretches`, async ({ page }) => {
+        await loadHeader(page);
+        await openPicker(page);
+        await expect.poll(() => contentTransform(page)).toBe('none');
+        await recordStretch(page);
+        await move(page);
+        await page.waitForTimeout(800);
+        expect(new Set(await stretches(page))).toEqual(new Set(['none']));
+    });
+}
+
+test('reduced motion joins without stretching', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loadHeader(page);
+    await recordStretch(page);
+    await openPicker(page);
+    expect(new Set(await stretches(page))).toEqual(new Set(['none']));
+    const [join] = await pixels(page, [[1841, 73]]);
+    expect(join).toEqual(SURFACE);
+});
