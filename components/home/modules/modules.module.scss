@@ -58,12 +58,12 @@
 
 .image {
     object-fit: cover;
-    transition: scale var(--motion-slow-effects);
+    scale: 1.02;
+    transition: scale var(--motion-default-spatial);
 }
 
 .card:hover .image {
     scale: 1.1;
-    transition: scale var(--motion-default-spatial);
 }
 
 .info {
