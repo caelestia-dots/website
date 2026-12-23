@@ -1,11 +1,16 @@
 @use '../../../app/controls';
 
+.tab,
+.drawer {
+    --inset: 10px;
+}
+
 .tab {
     position: absolute;
     top: 8px;
     right: var(--edge);
     z-index: 1;
-    padding: 10px 10px 18px 18px;
+    padding: 10px var(--inset) 18px 18px;
     border-bottom-left-radius: 30px;
     background-color: var(--m3surface);
     transition: border-radius var(--motion-default-spatial);
@@ -69,11 +74,11 @@
     position: absolute;
     top: 76px;
     right: var(--edge);
-    width: 208px;
-    padding: 8px 10px 18px 18px;
+    width: calc(198px + var(--inset));
+    padding: 8px var(--inset) 18px 18px;
     border-radius: 24px 0 0 30px;
     background-color: var(--m3surface);
-    translate: 216px 0;
+    translate: calc(100% + 8px) 0;
     transition: translate var(--motion-default-spatial);
 
     &[data-open='true'] {
@@ -163,6 +168,11 @@
 }
 
 @media (width < 900px) {
+    .tab,
+    .drawer {
+        --inset: calc(20px - var(--edge));
+    }
+
     .tabLeft {
         display: none;
     }

@@ -15,6 +15,23 @@ test('nav fills the width when narrow', async ({ page }) => {
     expect(await navBox(page)).toMatchObject({ x: 0, width: 800 });
 });
 
+test('scheme button mirrors the logo inset when joined to the nav', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto('/');
+    const insets = async () => {
+        const logo = await page.getByRole('link', { name: 'Caelestia' }).first().boundingBox();
+        const toggle = await page.getByRole('button', { name: 'Colour scheme' }).boundingBox();
+        return [logo!.x, 800 - toggle!.x - toggle!.width];
+    };
+    expect(await insets()).toEqual([20, 20]);
+    await page.evaluate(() => scrollTo(0, 1200));
+    await expect(page.locator('[data-past-hero]')).toHaveAttribute('data-past-hero', 'true');
+    await expect
+        .poll(async () => (await page.getByTestId('scheme-tab').boundingBox())!.width)
+        .toBe(78);
+    expect(await insets()).toEqual([20, 20]);
+});
+
 test('icon-only links keep their names on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');
