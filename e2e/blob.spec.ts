@@ -247,3 +247,25 @@ test('reduced motion joins without stretching', async ({ page }) => {
     const [join] = await pixels(page, [[1841, 73]]);
     expect(join).toEqual(SURFACE);
 });
+
+test('falls back when WebGL is lost', async ({ page }) => {
+    await loadHeader(page);
+    const nav = page.getByRole('navigation');
+    await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const loss = await page.evaluateHandle(() =>
+        document
+            .querySelector<HTMLCanvasElement>('header canvas')!
+            .getContext('webgl2')!
+            .getExtension('WEBGL_lose_context')!
+    );
+    await loss.evaluate((extension) => extension.loseContext());
+    await expect(page.locator('header')).not.toHaveAttribute('data-blob-ready');
+    await expect(nav).toHaveCSS('background-color', 'rgb(10, 15, 15)');
+    await togglePicker(page);
+    await page.waitForTimeout(300);
+    await expect(page.locator('header')).not.toHaveAttribute('data-blob-ready');
+    await loss.evaluate((extension) => extension.restoreContext());
+    await ready(page, 'header');
+    const [filled] = await pixels(page, [[900, 60]]);
+    expect(filled).toEqual(SURFACE);
+});

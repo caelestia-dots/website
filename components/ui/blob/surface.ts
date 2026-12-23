@@ -9,7 +9,7 @@ const READY = 'data-blob-ready';
 /** Keeps a canvas drawn to match the blobs in its root. Returns a cleanup. */
 export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     const root = canvas.closest('[data-blob-root]')!;
-    const renderer = createRenderer(canvas, drawFrame);
+    let renderer = createRenderer(canvas, drawFrame);
     if (!renderer) return () => {};
 
     const stretcher = createStretcher(root);
@@ -18,6 +18,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     let drawn = '';
 
     const render = () => {
+        if (!renderer) return false;
         const dpr = Math.min(devicePixelRatio, MAX_DPR);
         const width = Math.round(canvas.clientWidth * dpr);
         const height = Math.round(canvas.clientHeight * dpr);
@@ -46,6 +47,23 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
         if (!request) request = requestAnimationFrame(tick);
     };
 
+    const showFallback = () => {
+        root.removeAttribute(READY);
+        stretcher.reset(measureScene(root, canvas));
+    };
+
+    const onLost = (event: Event) => {
+        event.preventDefault();
+        renderer = null;
+        showFallback();
+    };
+
+    const onRestored = () => {
+        renderer = createRenderer(canvas, drawFrame);
+        drawn = '';
+        wake();
+    };
+
     const resizes = new ResizeObserver(() => {
         render();
         wake();
@@ -55,13 +73,16 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
         resizes.observe(element)
     );
     document.addEventListener('transitionrun', wake);
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
 
     return () => {
         cancelAnimationFrame(request);
         resizes.disconnect();
         document.removeEventListener('transitionrun', wake);
-        root.removeAttribute(READY);
-        stretcher.reset(measureScene(root, canvas));
-        renderer.dispose();
+        canvas.removeEventListener('webglcontextlost', onLost);
+        canvas.removeEventListener('webglcontextrestored', onRestored);
+        showFallback();
+        renderer?.dispose();
     };
 };
