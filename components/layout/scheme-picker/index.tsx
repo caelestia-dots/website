@@ -62,6 +62,7 @@ export const SchemePicker = () => {
         className={styles.tab}
         data-open={open}
         data-testid="scheme-tab"
+        data-blob-shape="tab"
       >
         <Corner
           fill="tr"
@@ -89,40 +90,43 @@ export const SchemePicker = () => {
         className={styles.drawer}
         data-open={open}
         inert={!open}
+        data-blob-shape="drawer"
       >
         <Corner
           fill="br"
           className={styles.drawerAbove}
         />
-        <div
-          className={styles.modes}
-          role="group"
-          aria-label={t('mode')}
-        >
-          {MODES.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={styles.mode}
-              aria-pressed={hydrated && mode === activeMode}
-              onClick={() => setTheme(mode)}
-            >
-              <MaskIcon
-                src={`/icons/${mode}_mode.svg`}
-                className={styles.modeIcon}
-              />
-              {t(mode)}
-              <Ripple />
-            </button>
-          ))}
-        </div>
-        <div className={styles.scheme}>
-          <span className={styles.swatch} />
-          {t('caelestia')}
-          <MaskIcon
-            src="/icons/check.svg"
-            className={styles.check}
-          />
+        <div data-blob-content>
+          <div
+            className={styles.modes}
+            role="group"
+            aria-label={t('mode')}
+          >
+            {MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={styles.mode}
+                aria-pressed={hydrated && mode === activeMode}
+                onClick={() => setTheme(mode)}
+              >
+                <MaskIcon
+                  src={`/icons/${mode}_mode.svg`}
+                  className={styles.modeIcon}
+                />
+                {t(mode)}
+                <Ripple />
+              </button>
+            ))}
+          </div>
+          <div className={styles.scheme}>
+            <span className={styles.swatch} />
+            {t('caelestia')}
+            <MaskIcon
+              src="/icons/check.svg"
+              className={styles.check}
+            />
+          </div>
         </div>
         <Corner
           fill="tr"

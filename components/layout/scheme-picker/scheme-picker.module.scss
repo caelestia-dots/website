@@ -1,8 +1,15 @@
 @use '../../../app/controls';
 
+@property --slide {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
 .tab,
 .drawer {
     --inset: 10px;
+    --join: 24px;
 }
 
 .tab {
@@ -70,7 +77,12 @@
     right: 0;
 }
 
+/* Parked one join radius past the edge, where its blend with the border is flush.
+   A registered property keeps the slide on the main thread, in step with the canvas. */
 .drawer {
+    --bleed-right: 30px;
+    --slide: 1;
+
     position: absolute;
     top: 76px;
     right: var(--edge);
@@ -78,17 +90,17 @@
     padding: 8px var(--inset) 18px 18px;
     border-radius: 24px 0 0 30px;
     background-color: var(--m3surface);
-    translate: calc(100% + 8px) 0;
-    transition: translate var(--motion-default-spatial);
+    translate: calc(var(--slide) * (100% + var(--join))) 0;
+    transition: --slide var(--motion-default-spatial);
 
     &[data-open='true'] {
-        translate: 0 0;
+        --slide: 0;
     }
 
     &::after {
         content: '';
         position: absolute;
-        inset: 0 -30px -24px 100%;
+        inset: 0 calc(-1 * var(--bleed-right)) -24px 100%;
         background-color: var(--m3surface);
     }
 }
@@ -165,6 +177,25 @@
 
 .check {
     margin-left: auto;
+}
+
+:global([data-blob-ready]) {
+    .tab,
+    .drawer {
+        background-color: transparent;
+    }
+
+    .tab[data-open='true'] {
+        border-bottom-left-radius: 30px;
+    }
+
+    .tabLeft,
+    .tabBelow,
+    .drawerAbove,
+    .drawerBelow,
+    .drawer::after {
+        visibility: hidden;
+    }
 }
 
 @media (width < 900px) {

@@ -1,6 +1,7 @@
 import styles from './header.module.scss';
 import { getTranslations } from 'next-intl/server';
 import { SchemePicker } from '@/components/layout/scheme-picker';
+import { BlobCanvas } from '@/components/ui/blob';
 import { Brand } from '@/components/ui/brand';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
@@ -11,10 +12,21 @@ export const Header = async () => {
   const t = await getTranslations('Nav');
 
   return (
-    <header className={styles.header}>
+    <header
+      className={styles.header}
+      data-blob-root
+    >
+      <BlobCanvas className={styles.canvas} />
+      <span
+        aria-hidden
+        className={styles.frame}
+        data-blob-frame
+      />
       <nav
         className={styles.nav}
         aria-label={t('label')}
+        data-blob-shape="nav"
+        data-blob-exclude="tab"
       >
         <Corner
           fill="tr"

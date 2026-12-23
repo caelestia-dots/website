@@ -12,6 +12,18 @@ const load = async (page: Page) => {
     await ready(page, '#hero');
 };
 
+const loadHeader = async (page: Page) => {
+    await load(page);
+    await ready(page, 'header');
+};
+
+const togglePicker = (page: Page) => page.getByRole('button', { name: 'Colour scheme' }).click();
+
+const openPicker = async (page: Page) => {
+    await togglePicker(page);
+    await page.waitForTimeout(1000);
+};
+
 test('prompt joins the border with an arc', async ({ page }) => {
     await load(page);
     const { x: left } = (await page.getByText(PROMPT).boundingBox())!;
@@ -51,4 +63,101 @@ test('stops drawing when idle', async ({ page }) => {
     expect(before).toBeGreaterThan(0);
     await page.waitForTimeout(500);
     expect(await draws()).toBe(before);
+});
+
+test('nav joins the border with an arc', async ({ page }) => {
+    await loadHeader(page);
+    const { x } = (await page.getByRole('navigation').boundingBox())!;
+    const [filled, open] = await pixels(page, [
+        [x - 3, 11],
+        [x - 12, 20],
+    ]);
+    expect(filled).toEqual(SURFACE);
+    expect(open).not.toEqual(SURFACE);
+});
+
+test('closed picker leaves the border flush', async ({ page }) => {
+    await loadHeader(page);
+    const [inside, border] = await pixels(page, [
+        [1911, 160],
+        [1912, 160],
+    ]);
+    expect(inside).not.toEqual(SURFACE);
+    expect(border).toEqual(SURFACE);
+});
+
+test('open picker joins the button', async ({ page }) => {
+    await loadHeader(page);
+    await openPicker(page);
+    const [join] = await pixels(page, [[1841, 73]]);
+    expect(join).toEqual(SURFACE);
+});
+
+test('open picker joins the nav when narrow', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await loadHeader(page);
+    await openPicker(page);
+    const { x, y } = (await page.locator('#scheme-drawer').boundingBox())!;
+    const [join, gap] = await pixels(page, [
+        [x - 3, y + 3],
+        [x - 12, y + 12],
+    ]);
+    expect(join).toEqual(SURFACE);
+    expect(gap).not.toEqual(SURFACE);
+});
+
+for (const scroll of [0, 200]) {
+    test(`shadow is even where the canvases meet at scroll ${scroll}`, async ({ page }) => {
+        await loadHeader(page);
+        await page.addStyleTag({
+            content: '#hero svg { display: none } #hero > div { background: white }',
+        });
+        await page.evaluate((y) => scrollTo(0, y), scroll);
+        const column = await pixels(
+            page,
+            Array.from({ length: 270 }, (_, i) => [1908, 130 + i])
+        );
+        const levels = column.map(([red]) => red);
+        expect(Math.max(...levels)).toBeLessThan(255);
+        for (let i = 1; i < levels.length; i++)
+            expect(Math.abs(levels[i] - levels[i - 1]), `row ${130 + i}`).toBeLessThan(6);
+    });
+}
+
+test('casts no side shadow past the hero', async ({ page }) => {
+    await loadHeader(page);
+    await page.evaluate(() => scrollTo(0, 1200));
+    await page.waitForTimeout(600);
+    await page.addStyleTag({ content: 'main { visibility: hidden }' });
+    const [edge] = await pixels(page, [[2, 280]]);
+    expect(edge).toEqual(SURFACE);
+});
+
+test('loads part-way down the page', async ({ page }) => {
+    await loadHeader(page);
+    await page.evaluate(() => scrollTo(0, 1200));
+    await page.waitForTimeout(600);
+    await page.reload();
+    await ready(page, 'header');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(1200);
+    await page.waitForTimeout(600);
+    const tab = (await page.getByTestId('scheme-tab').boundingBox())!;
+    expect(tab.x + tab.width).toBe(1920);
+    const [corner] = await pixels(page, [[1917, tab.y + tab.height + 3]]);
+    expect(corner).toEqual(SURFACE);
+});
+
+test('canvas fades with the theme', async ({ page }) => {
+    await loadHeader(page);
+    await openPicker(page);
+    await page.getByRole('button', { name: 'Light' }).click();
+    for (let i = 0; i < 4; i++) {
+        const [border, nav] = await pixels(page, [
+            [900, 3],
+            [900, 60],
+        ]);
+        border.forEach((channel, c) => expect(Math.abs(channel - nav[c])).toBeLessThanOrEqual(12));
+    }
+    const [settled] = await pixels(page, [[900, 60]]);
+    expect(settled).toEqual([246, 250, 249]);
 });

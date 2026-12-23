@@ -21,7 +21,24 @@
     }
 }
 
+.canvas {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 320px;
+}
+
+.frame {
+    position: absolute;
+    top: 8px;
+    inset-inline: var(--edge);
+    height: 600px;
+    pointer-events: none;
+}
+
 .nav {
+    --join: 24px;
+
     position: absolute;
     top: 0;
     inset-inline: 0;
@@ -38,7 +55,7 @@
 
 .cornerLeft,
 .cornerRight {
-    --radius: 36px;
+    --radius: 24px;
     --overlap: 3px;
 
     top: 8px;
@@ -147,6 +164,18 @@
     left: var(--edge);
     display: none;
     background-color: var(--m3surface);
+}
+
+.header[data-blob-ready] {
+    .nav {
+        background-color: transparent;
+    }
+
+    .cornerLeft,
+    .cornerRight,
+    .cornerBelow {
+        visibility: hidden;
+    }
 }
 
 @media (width < 900px) {
