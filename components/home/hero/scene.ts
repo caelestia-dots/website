@@ -34,6 +34,11 @@ const MAX_STARS = 320;
 const STAR_SPEED = 0.4;
 const STAR_PARALLAX = -0.1;
 const AREA_PER_STAR = 13000;
+const TWINKLE_INTERVAL = 8;
+const TWINKLE_INTERVAL_VARIATION = 0.4;
+const TWINKLE_DURATION = 2;
+const TWINKLE_DURATION_VARIATION = 0.5;
+const TWINKLE_DEPTH = 0.75;
 
 type Layer = {
     colour: string;
@@ -116,6 +121,8 @@ const createStars = () => {
         opacity: 0.4 + random() * 0.6,
         phase: i * PHASE_STEP,
         speed: vary(STAR_SPEED, i, SPEED_VARIATION),
+        twinkleInterval: vary(TWINKLE_INTERVAL, i + 1, TWINKLE_INTERVAL_VARIATION),
+        twinkleDuration: vary(TWINKLE_DURATION, i, TWINKLE_DURATION_VARIATION),
     }));
 };
 
@@ -206,7 +213,9 @@ export const startScene = (canvas: HTMLCanvasElement) => {
                 star.y * height + range * driftY - lift,
             ];
             const [x, y] = displace(home, ripples, now);
-            ctx.globalAlpha = star.opacity;
+            const elapsed = (time + star.phase) % star.twinkleInterval;
+            const pulse = Math.sin(Math.PI * Math.min(1, elapsed / star.twinkleDuration)) ** 2;
+            ctx.globalAlpha = star.opacity * (1 - TWINKLE_DEPTH * pulse);
             ctx.beginPath();
             ctx.arc(x, y, star.radius, 0, TAU);
             ctx.fill();
