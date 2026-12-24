@@ -23,7 +23,7 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        box-shadow: inset 0 0 15px color-mix(in srgb, var(--m3shadow) 70%, transparent);
+        box-shadow: inset 0 0 8px color-mix(in srgb, var(--m3shadow) 40%, transparent);
         pointer-events: none;
     }
 }
@@ -130,7 +130,7 @@
     inset: calc(-1 * var(--bleed));
     width: calc(100% + 2 * var(--bleed));
     height: calc(100% + 2 * var(--bleed));
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
 }
 
 .prompt {
@@ -148,7 +148,7 @@
     font-size: 12px;
     line-height: 15px;
     white-space: nowrap;
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m3shadow) 70%, transparent));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
     clip-path: inset(-24px -36px 0);
 }
 
