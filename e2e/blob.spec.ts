@@ -3,6 +3,8 @@ import { pixels } from './pixels';
 
 const SURFACE = [10, 15, 15];
 const PROMPT = 'Scroll to explore';
+const HIDE_ARTWORK =
+    '[data-testid="hero-artwork"] { display: none } #hero > div { background: white }';
 
 const ready = (page: Page, root: string) =>
     expect(page.locator(root)).toHaveAttribute('data-blob-ready', '');
@@ -67,6 +69,7 @@ test('stops drawing when idle', async ({ page }) => {
             return { draws, frames };
         });
     await load(page);
+    await page.addStyleTag({ content: HIDE_ARTWORK });
     await page.waitForTimeout(1000);
     const before = await work();
     expect(before.draws).toBeGreaterThan(0);
@@ -119,7 +122,7 @@ for (const scroll of [0, 200]) {
     test(`shadow is even where the canvases meet at scroll ${scroll}`, async ({ page }) => {
         await loadHeader(page);
         await page.addStyleTag({
-            content: '#hero svg { display: none } #hero > div { background: white }',
+            content: HIDE_ARTWORK,
         });
         await page.evaluate((y) => scrollTo(0, y), scroll);
         const column = await pixels(
@@ -318,7 +321,7 @@ const parkPicker = async (page: Page, gap: number) => {
 test('border stays flush until the picker is about to emerge', async ({ page }) => {
     await loadHeader(page);
     await page.addStyleTag({
-        content: '#hero svg { background: white !important } #hero svg path { display: none }',
+        content: HIDE_ARTWORK,
     });
     const isBorder = async () => {
         const row = await pixels(page, [

@@ -58,7 +58,9 @@ test('switching mode fades every kind of colour', async ({ page }) => {
         const read = {
             page: () => getComputedStyle(document.body).backgroundColor,
             text: () => getComputedStyle(document.querySelector('h1')!).color,
-            art: () => getComputedStyle(document.querySelector('#hero svg path')!).fill,
+            art: () =>
+                getComputedStyle(document.querySelector('[data-testid="hero-artwork"]')!)
+                    .backgroundColor,
             corner: () =>
                 getComputedStyle(document.querySelector('[data-corner]')!).backgroundColor,
             logo: () => getComputedStyle(document.querySelector('nav svg path')!).fill,

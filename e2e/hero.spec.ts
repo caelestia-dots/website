@@ -29,7 +29,8 @@ const scrolledHero = (page: Page, y: number) =>
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         return {
             title: document.querySelector('#hero h1')!.getBoundingClientRect().y,
-            artwork: document.querySelector('#hero svg')!.getBoundingClientRect().y,
+            artwork: document.querySelector('[data-testid="hero-artwork"]')!.getBoundingClientRect()
+                .y,
             opacity: Number(
                 getComputedStyle(document.querySelector('#hero div:has(> h1)')!).opacity
             ),
@@ -57,4 +58,48 @@ test('artwork and text scroll with the page under reduced motion', async ({ page
     const scrolled = await scrolledHero(page, 270);
     expect(scrolled.artwork - start.artwork).toBeCloseTo(-270, 0);
     expect(scrolled.title - start.title).toBeCloseTo(-270, 0);
+});
+
+const loadArtwork = async (page: Page) => {
+    await page.goto('/');
+    await page.waitForFunction(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="hero-artwork"]')!;
+        const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+        return data.some(Boolean);
+    });
+};
+
+const EVERYTHING = { x: 0, y: 0, width: 1904, height: 1072 };
+const STARS_ONLY = { x: 700, y: 250, width: 500, height: 600 };
+
+const changedPixels = (page: Page, area: typeof EVERYTHING, click = false) =>
+    page.getByTestId('hero-artwork').evaluate(
+        async (element, { area, click }) => {
+            const context = (element as HTMLCanvasElement).getContext('2d')!;
+            const read = () =>
+                new Uint32Array(
+                    context.getImageData(area.x, area.y, area.width, area.height).data.buffer
+                );
+            const before = read();
+            if (click)
+                element.dispatchEvent(
+                    new MouseEvent('click', { bubbles: true, clientX: 960, clientY: 540 })
+                );
+            await new Promise((done) => setTimeout(done, 300));
+            return read().filter((pixel, i) => pixel !== before[i]).length;
+        },
+        { area, click }
+    );
+
+test('shapes drift, and a click ripples out through the stars', async ({ page }) => {
+    await loadArtwork(page);
+    expect(await changedPixels(page, EVERYTHING)).toBeGreaterThan(0);
+    expect(await changedPixels(page, STARS_ONLY)).toBe(0);
+    expect(await changedPixels(page, STARS_ONLY, true)).toBeGreaterThan(0);
+});
+
+test('shapes hold still under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loadArtwork(page);
+    expect(await changedPixels(page, EVERYTHING, true)).toBe(0);
 });
