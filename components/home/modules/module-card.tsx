@@ -13,6 +13,8 @@ export interface Module {
   anchor?: 'left' | 'right';
 }
 
+const MODES = ['dark', 'light'] as const;
+
 interface ModuleCardProps extends Module {
   order: number;
   title: string;
@@ -37,14 +39,18 @@ export const ModuleCard = ({
     data-fade="content"
   >
     <div className={styles.preview}>
-      <Image
-        src={`/images/modules/${id}.webp`}
-        alt=""
-        fill
-        sizes={`(width < 800px) 100vw, ${maxWidth ?? 1050}px`}
-        className={styles.image}
-        style={{ objectPosition: anchor }}
-      />
+      {MODES.map((mode) => (
+        <Image
+          key={mode}
+          src={`/images/modules/${id}-${mode}.webp`}
+          alt=""
+          fill
+          sizes={`(width < 800px) 100vw, ${maxWidth ?? 1050}px`}
+          className={styles.image}
+          style={{ objectPosition: anchor }}
+          data-mode={mode}
+        />
+      ))}
     </div>
     <div className={styles.info}>
       <span className={styles.badge}>

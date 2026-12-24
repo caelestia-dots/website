@@ -14,7 +14,8 @@ test('hover zooms the preview', async ({ page }) => {
     await page.goto('/');
     const card = page.getByTestId('module-card').first();
     await card.hover();
-    await expect(card.locator('img')).toHaveCSS('scale', '1.1');
+    for (const image of await card.locator('img').all())
+        await expect(image).toHaveCSS('scale', '1.1');
 });
 
 test('the all modules tile morphs on hover', async ({ page }) => {
@@ -36,7 +37,7 @@ test('the all modules tile morphs on hover', async ({ page }) => {
 test('reduced motion skips transitions', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByTestId('module-card').first().locator('img')).toHaveCSS(
+    await expect(page.getByTestId('module-card').first().locator('img').first()).toHaveCSS(
         'transition-duration',
         '0s'
     );
@@ -46,5 +47,37 @@ test('the session preview keeps its controls in view on a phone', async ({ page 
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');
     const card = page.getByTestId('module-card').filter({ hasText: 'Session & OSD' });
-    await expect(card.locator('img')).toHaveCSS('object-position', '100% 50%');
+    for (const image of await card.locator('img').all())
+        await expect(image).toHaveCSS('object-position', '100% 50%');
+});
+
+test('switching modes crossfades the previews', async ({ page }) => {
+    await page.goto('/');
+    const card = page.getByTestId('module-card').first();
+    await card.scrollIntoViewIfNeeded();
+    const opacities = () =>
+        card
+            .locator('img')
+            .evaluateAll((images) =>
+                images.map((image) => Number(getComputedStyle(image).opacity))
+            );
+    expect(await opacities()).toEqual([1, 0]);
+    await page.getByRole('button', { name: 'Colour scheme' }).click();
+
+    const fade = card.evaluate(async (element) => {
+        const images = [...element.querySelectorAll('img')];
+        const frames: number[][] = [];
+        while (frames.at(-1)?.[1] !== 1) {
+            await new Promise(requestAnimationFrame);
+            frames.push(images.map((image) => Number(getComputedStyle(image).opacity)));
+        }
+        return frames;
+    });
+    await page.getByRole('button', { name: 'Light' }).click();
+    const frames = await fade;
+    expect(frames.some(([, light]) => light > 0 && light < 1)).toBe(true);
+    for (const [dark, light] of frames) expect(dark + light).toBeCloseTo(1, 3);
+
+    await page.getByRole('button', { name: 'Dark' }).click();
+    await expect.poll(opacities).toEqual([1, 0]);
 });

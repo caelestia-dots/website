@@ -20,6 +20,7 @@ test('every transition uses an expressive curve', async ({ page }) => {
         const split = (list: string) => list.split(/,\s*(?![^(]*\))/);
         const found: [string, string][] = [];
         for (const element of document.querySelectorAll('*')) {
+            const crossfades = element.matches('img[data-mode]');
             for (const pseudo of [null, '::before', '::after']) {
                 const style = getComputedStyle(element, pseudo);
                 const durations = split(style.transitionDuration);
@@ -27,7 +28,10 @@ test('every transition uses an expressive curve', async ({ page }) => {
                 split(style.transitionProperty).forEach((property, i) => {
                     const duration = durations[i % durations.length];
                     if (duration !== '0s')
-                        found.push([property, `${duration} ${curves[i % curves.length]}`]);
+                        found.push([
+                            crossfades ? `crossfade ${property}` : property,
+                            `${duration} ${curves[i % curves.length]}`,
+                        ]);
                 });
             }
         }
@@ -38,7 +42,8 @@ test('every transition uses an expressive curve', async ({ page }) => {
         expect(EXPRESSIVE, property).toContain(motion);
         if (property === 'opacity')
             expect([DEFAULT_EFFECTS, EXTRA_SLOW_EFFECTS], property).toContain(motion);
-        if (/color|--m3|--mix/.test(property)) expect(motion, property).toBe(SLOW_EFFECTS);
+        if (/color|--m3|--mix|crossfade/.test(property))
+            expect(motion, property).toBe(SLOW_EFFECTS);
     }
 });
 
