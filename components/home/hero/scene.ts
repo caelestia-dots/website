@@ -1,13 +1,19 @@
-import { OUTLINES } from './outlines';
+import { createMergedRenderer } from './merged-shapes';
+import { createPathRenderer } from './path-shapes';
+import {
+    displace,
+    MAX_RIPPLES,
+    RIPPLE_SPEED,
+    RIPPLE_WIDTH,
+    type Point,
+    type Ripple,
+} from './ripples';
+import type { Outline } from './shapes';
 
-type Point = [x: number, y: number];
 // x runs from -1 (left edge) to 1 (right edge), y from 0 (top) to 1 (bottom)
-type Shape = [outline: keyof typeof OUTLINES, x: number, y: number, size: number];
-type Ripple = { x: number; y: number; start: number };
+type Shape = [outline: Outline, x: number, y: number, size: number];
 
 const TAU = Math.PI * 2;
-const OUTLINE_SIZE = 100;
-const OUTLINE_POINTS = 180;
 
 const DRIFT_RANGE = 0.015;
 const PHASE_STEP = 2.4;
@@ -29,14 +35,10 @@ const STAR_SPEED = 0.4;
 const STAR_PARALLAX = -0.1;
 const AREA_PER_STAR = 13000;
 
-const RIPPLE_STRENGTH = 36;
-const RIPPLE_SPEED = 700;
-const RIPPLE_WIDTH = 110;
-const RIPPLE_FALLOFF = 900;
-
 type Layer = {
     colour: string;
     opacity: number;
+    blend: number;
     speed: number;
     turn: number;
     arrival: number;
@@ -44,6 +46,7 @@ type Layer = {
     shapes: Shape[];
 };
 
+// blend is the gap, relative to the scene, at which shapes start to reach for each other,
 // turn is the angle swept on the way to the centre, arrival the scroll progress when
 // shapes get there, where 1 is the hero fully offscreen, and response how quickly they
 // follow the scroll, with lower values gliding for longer
@@ -51,6 +54,7 @@ const LAYERS: Layer[] = [
     {
         colour: '--large',
         opacity: 0.5,
+        blend: 0.08,
         speed: 0.6,
         turn: TAU * 0.2,
         arrival: 1.5,
@@ -65,6 +69,7 @@ const LAYERS: Layer[] = [
     {
         colour: '--medium',
         opacity: 0.5,
+        blend: 0.05,
         speed: 1,
         turn: TAU * 0.27,
         arrival: 1.45,
@@ -79,6 +84,7 @@ const LAYERS: Layer[] = [
     {
         colour: '--small',
         opacity: 1,
+        blend: 0.04,
         speed: 1.4,
         turn: TAU * 0.35,
         arrival: 1.4,
@@ -113,25 +119,12 @@ const createStars = () => {
     }));
 };
 
-const cubicAt = (a: number, b: number, c: number, d: number, t: number) =>
-    (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
-
-const sampleOutline = (path: string) => {
-    const coords = path.match(/[\d.-]+/g)!.map((value) => Number(value) / OUTLINE_SIZE - 0.5);
-    const curves = (coords.length - 2) / 6;
-    const steps = Math.ceil(OUTLINE_POINTS / curves);
-    return Array.from({ length: curves * steps }, (_, i): Point => {
-        const [x0, y0, x1, y1, x2, y2, x3, y3] = coords.slice(Math.floor(i / steps) * 6);
-        const t = (i % steps) / steps;
-        return [cubicAt(x0, x1, x2, x3, t), cubicAt(y0, y1, y2, y3, t)];
-    });
-};
-
 const createLayers = () => {
     let count = 0;
-    return LAYERS.map(({ colour, opacity, speed, turn, arrival, response, shapes }) => ({
+    return LAYERS.map(({ colour, opacity, blend, speed, turn, arrival, response, shapes }) => ({
         colour,
         opacity,
+        blend,
         shapes: shapes.map(([outline, x, y, size]) => {
             const index = count++;
             const direction = index % 2 ? 1 : -1;
@@ -147,7 +140,7 @@ const createLayers = () => {
                 sway: [0, 0] as Point,
                 swayVelocity: [0, 0] as Point,
                 angle: index * PHASE_STEP,
-                points: sampleOutline(OUTLINES[outline]),
+                outline,
                 x,
                 y,
                 size,
@@ -179,42 +172,6 @@ const softLimit = ([x, y]: Point, limit: number): Point => {
     return [x * scale, y * scale];
 };
 
-const displace = ([x, y]: Point, ripples: Ripple[], now: number): Point => {
-    let [offsetX, offsetY] = [0, 0];
-    for (const ripple of ripples) {
-        const dx = x - ripple.x;
-        const dy = y - ripple.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        const age = (now - ripple.start) / 1000;
-        const phase = (distance - RIPPLE_SPEED * age) / RIPPLE_WIDTH;
-        const wave = Math.exp(-phase * phase) * Math.cos(phase * 2.2);
-        const easeIn = Math.min(1, distance / 60) * Math.min(1, age / 0.12);
-        const push = RIPPLE_STRENGTH * wave * easeIn * Math.exp(-distance / RIPPLE_FALLOFF);
-        offsetX += (dx / distance) * push;
-        offsetY += (dy / distance) * push;
-    }
-    return [x + offsetX, y + offsetY];
-};
-
-const traceSmooth = (ctx: CanvasRenderingContext2D, points: Point[]) => {
-    for (let i = 0; i <= points.length; i++) {
-        const [x, y] = points[i % points.length];
-        const [nextX, nextY] = points[(i + 1) % points.length];
-        const middle: Point = [(x + nextX) / 2, (y + nextY) / 2];
-        if (i === 0) ctx.moveTo(...middle);
-        else ctx.quadraticCurveTo(x, y, ...middle);
-    }
-};
-
-const replaceFill = (ctx: CanvasRenderingContext2D, opacity: number) => {
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fill();
-    ctx.globalAlpha = opacity;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fill();
-};
-
 export const startScene = (canvas: HTMLCanvasElement) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -224,9 +181,12 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const stars = createStars();
     const layers = createLayers();
+    const allShapes = layers.flatMap(({ shapes }) => shapes);
+    const renderer = createMergedRenderer(layers) ?? createPathRenderer(layers);
     let ripples: Ripple[] = [];
     let width = 0;
     let height = 0;
+    let ratio = 1;
     let time = 0;
     let last = 0;
     let request = 0;
@@ -261,7 +221,7 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     const glideShapes = (dt: number) => {
         const progress = scrolled() / height;
         const snap = reducedMotion.matches || last === 0;
-        for (const shape of layers.flatMap(({ shapes }) => shapes)) {
+        for (const shape of allShapes) {
             const { departure, arrival, response } = shape;
             const target = smoothstep(departure, arrival, Math.min(1, progress));
             if (snap) {
@@ -295,30 +255,26 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     const drawShapes = (now: number) => {
         const scale = sceneScale();
         const range = scale * DRIFT_RANGE;
-
-        for (const { colour, opacity, shapes } of layers) {
-            ctx.beginPath();
-            for (const shape of shapes) {
-                const { points, size, phase, speed, angle } = shape;
-                const [driftX, driftY] = driftAt(time * speed, phase);
+        renderer.draw(ctx, {
+            width,
+            height,
+            ratio,
+            scale,
+            colours: layers.map(({ colour }) => theme.getPropertyValue(colour)),
+            placements: allShapes.map((shape) => {
+                const [driftX, driftY] = driftAt(time * shape.speed, shape.phase);
                 const [offsetX, offsetY] = swirl(homeOf(shape), shape.turn, shape.travelled);
                 const [swayX, swayY] = softLimit(shape.sway, range * SWAY_LIMIT);
-                const centreX = width / 2 + offsetX + swayX + range * driftX;
-                const centreY = height / 2 + offsetY + swayY + range * driftY;
-                const cos = Math.cos(angle) * size * scale;
-                const sin = Math.sin(angle) * size * scale;
-                const outline = points.map(([px, py]) =>
-                    displace(
-                        [centreX + px * cos - py * sin, centreY + px * sin + py * cos],
-                        ripples,
-                        now
-                    )
-                );
-                traceSmooth(ctx, outline);
-            }
-            ctx.fillStyle = theme.getPropertyValue(colour);
-            replaceFill(ctx, opacity);
-        }
+                return [
+                    width / 2 + offsetX + swayX + range * driftX,
+                    height / 2 + offsetY + swayY + range * driftY,
+                    shape.size * scale,
+                    shape.angle,
+                ];
+            }),
+            ripples,
+            now,
+        });
     };
 
     const draw = (now: number) => {
@@ -338,10 +294,11 @@ export const startScene = (canvas: HTMLCanvasElement) => {
         if (reducedMotion.matches || (event.target as Element).closest('a')) return;
         const { left, top } = canvas.getBoundingClientRect();
         ripples.push({ x: event.clientX - left, y: event.clientY - top, start: performance.now() });
+        ripples = ripples.slice(-MAX_RIPPLES);
     };
 
     const resizeObserver = new ResizeObserver(() => {
-        const ratio = Math.min(devicePixelRatio, 2);
+        ratio = Math.min(devicePixelRatio, 2);
         width = canvas.clientWidth;
         height = canvas.clientHeight;
         canvas.width = width * ratio;
@@ -362,5 +319,6 @@ export const startScene = (canvas: HTMLCanvasElement) => {
         resizeObserver.disconnect();
         visibilityObserver.disconnect();
         target.removeEventListener('click', addRipple);
+        renderer.dispose();
     };
 };

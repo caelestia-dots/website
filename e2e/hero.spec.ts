@@ -134,3 +134,20 @@ test('shapes hold still under reduced motion', async ({ page }) => {
     await loadArtwork(page);
     expect(await changedPixels(page, EVERYTHING, true)).toBe(0);
 });
+
+test('overlapping shapes on a layer merge smoothly at rest', async ({ page }) => {
+    // Hides that the test browser renders in software, which would turn merging off
+    await page.addInitScript(() => {
+        const { getExtension } = WebGL2RenderingContext.prototype;
+        WebGL2RenderingContext.prototype.getExtension = function (name: string) {
+            return name === 'WEBGL_debug_renderer_info' ? null : getExtension.call(this, name);
+        };
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loadArtwork(page);
+    const creaseAlpha = await page.getByTestId('hero-artwork').evaluate((element) => {
+        const context = (element as HTMLCanvasElement).getContext('2d')!;
+        return context.getImageData(1698, 560, 1, 1).data[3];
+    });
+    expect(creaseAlpha).toBeGreaterThan(100);
+});
