@@ -24,12 +24,12 @@
     "play": "Play",
     "pause": "Pause",
     "clips": {
-      "dashboard": "Dashboard and media controls",
+      "dashboard": "Dashboard, media, performance and weather",
       "wallpaper": "Colours following the wallpaper",
-      "nexus": "Sidebar and settings",
-      "media": "Media player with lyrics",
-      "schemes": "Switching between wallpapers",
-      "notifications": "Notifications expanding"
+      "sidebar": "Notifications and sidebar",
+      "nexus": "Browsing settings in Nexus",
+      "bar": "Volume and power popouts",
+      "lock": "Locking and unlocking the screen"
     }
   },
   "Modules": {

@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { ScrollFade } from '@/components/ui/scroll-fade';
 import { Carousel } from './carousel';
 
-const CLIPS = ['dashboard', 'wallpaper', 'nexus', 'media', 'schemes', 'notifications'] as const;
+const CLIPS = ['dashboard', 'wallpaper', 'sidebar', 'nexus', 'bar', 'lock'] as const;
 
 export const Showcase = async () => {
   const t = await getTranslations('Showcase');

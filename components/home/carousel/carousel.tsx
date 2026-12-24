@@ -8,6 +8,7 @@ import { Ripple } from '@/components/ui/ripple';
 import { fadeOrder } from '@/components/ui/scroll-fade/order';
 import { arrange, GAP, mediaShift, offsetFrom, RADIUS, slotsAt, wrap } from './keylines';
 import { useDrag } from './use-drag';
+import { useFrameRate } from './use-frame-rate';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const INITIAL_FOCUS = 1;
@@ -22,6 +23,8 @@ const MAX_VELOCITY = 8;
 const MIN_FLICK_VELOCITY = 0.3;
 const WHEEL_SPEED = 4;
 const WHEEL_GESTURE_GAP = 150;
+const DROP_CHECK_INTERVAL = 2000;
+const MAX_DROPPED = 0.1;
 
 const flingDuration = (distance: number, velocity: number) =>
   distance * velocity > 0
@@ -67,6 +70,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
   const [onScreen, setOnScreen] = useState(false);
   const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, () => false);
+  const [frameRate, lowerFrameRate] = useFrameRate();
   const playing = choice ? choice === 'play' : !reducedMotion;
 
   const render = useCallback(() => {
@@ -153,10 +157,23 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
 
   useEffect(() => {
     videos.current.forEach((video, i) => {
-      if (i === focus && playing && onScreen) video!.play().catch(() => {});
+      if (i === focus && playing && onScreen && frameRate) video!.play().catch(() => {});
       else video!.pause();
     });
-  }, [focus, playing, onScreen]);
+  }, [focus, playing, onScreen, frameRate]);
+
+  useEffect(() => {
+    if (frameRate !== 120 || !playing || !onScreen) return;
+    const video = videos.current[focus]!;
+    let last = video.getVideoPlaybackQuality();
+    const timer = setInterval(() => {
+      const now = video.getVideoPlaybackQuality();
+      const dropped = now.droppedVideoFrames - last.droppedVideoFrames;
+      if (dropped > MAX_DROPPED * (now.totalVideoFrames - last.totalVideoFrames)) lowerFrameRate();
+      last = now;
+    }, DROP_CHECK_INTERVAL);
+    return () => clearInterval(timer);
+  }, [focus, playing, onScreen, frameRate, lowerFrameRate]);
 
   const goTo = (index: number, velocity = 0) => {
     const element = scroller.current!;
@@ -284,7 +301,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
                       videos.current[i] = element;
                     }}
                     className={styles.media}
-                    src={`/showcase/${id}.mp4`}
+                    src={frameRate ? `/showcase/${id}-${frameRate}.mp4` : undefined}
                     poster={`/showcase/${id}.webp`}
                     preload="none"
                     muted
