@@ -71,6 +71,7 @@ const loadArtwork = async (page: Page) => {
 
 const EVERYTHING = { x: 0, y: 0, width: 1904, height: 1072 };
 const STARS_ONLY = { x: 700, y: 250, width: 500, height: 600 };
+const LONE_COOKIE = { x: 390, y: 570, width: 170, height: 170 };
 
 const changedPixels = (page: Page, area: typeof EVERYTHING, click = false) =>
     page.getByTestId('hero-artwork').evaluate(
@@ -83,7 +84,7 @@ const changedPixels = (page: Page, area: typeof EVERYTHING, click = false) =>
             const before = read();
             if (click)
                 element.dispatchEvent(
-                    new MouseEvent('click', { bubbles: true, clientX: 960, clientY: 540 })
+                    new MouseEvent('click', { bubbles: true, clientX: 690, clientY: 654 })
                 );
             await new Promise((done) => setTimeout(done, 300));
             return read().filter((pixel, i) => pixel !== before[i]).length;
@@ -91,11 +92,12 @@ const changedPixels = (page: Page, area: typeof EVERYTHING, click = false) =>
         { area, click }
     );
 
-test('shapes drift, and a click ripples out through the stars', async ({ page }) => {
+test('shapes and stars drift, and a click ripples through them', async ({ page }) => {
     await loadArtwork(page);
-    expect(await changedPixels(page, EVERYTHING)).toBeGreaterThan(0);
-    expect(await changedPixels(page, STARS_ONLY)).toBe(0);
-    expect(await changedPixels(page, STARS_ONLY, true)).toBeGreaterThan(0);
+    const drifted = await changedPixels(page, LONE_COOKIE);
+    expect(drifted).toBeGreaterThan(0);
+    expect(await changedPixels(page, STARS_ONLY)).toBeGreaterThan(0);
+    expect(await changedPixels(page, LONE_COOKIE, true)).toBeGreaterThan(drifted * 2);
 });
 
 test('shapes hold still under reduced motion', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { OUTLINES } from './outlines';
 
 type Point = [x: number, y: number];
+// x runs from -1 (left edge) to 1 (right edge), y from 0 (top) to 1 (bottom)
 type Shape = [outline: keyof typeof OUTLINES, x: number, y: number, size: number];
 type Ripple = { x: number; y: number; start: number };
 
@@ -9,10 +10,13 @@ const OUTLINE_SIZE = 100;
 const OUTLINE_POINTS = 180;
 
 const DRIFT_RANGE = 0.015;
+const PHASE_STEP = 2.4;
 const SPIN_SPEED = 0.05;
-const PARALLAX = 0.35;
+const SPEED_VARIATION = 0.15;
 
 const MAX_STARS = 320;
+const STAR_SPEED = 0.4;
+const STAR_PARALLAX = -0.1;
 const AREA_PER_STAR = 13000;
 
 const RIPPLE_STRENGTH = 36;
@@ -20,11 +24,21 @@ const RIPPLE_SPEED = 700;
 const RIPPLE_WIDTH = 110;
 const RIPPLE_FALLOFF = 900;
 
-// x runs from -1 (left edge) to 1 (right edge), y from 0 (top) to 1 (bottom)
-const LAYERS: { colour: string; opacity: number; shapes: Shape[] }[] = [
+type Layer = {
+    colour: string;
+    opacity: number;
+    speed: number;
+    parallax: number;
+    shapes: Shape[];
+};
+
+// parallax is extra movement per scrolled pixel, on top of the canvas's own
+const LAYERS: Layer[] = [
     {
         colour: '--large',
         opacity: 0.5,
+        speed: 0.6,
+        parallax: 0,
         shapes: [
             ['cookie9', -1.04, 0.3, 0.86],
             ['cookie7', -0.72, 1, 0.46],
@@ -35,6 +49,8 @@ const LAYERS: { colour: string; opacity: number; shapes: Shape[] }[] = [
     {
         colour: '--medium',
         opacity: 0.5,
+        speed: 1,
+        parallax: 0.18,
         shapes: [
             ['cookie4', -0.5, 0.14, 0.3],
             ['cookie12', -0.93, 0.68, 0.2],
@@ -45,6 +61,8 @@ const LAYERS: { colour: string; opacity: number; shapes: Shape[] }[] = [
     {
         colour: '--small',
         opacity: 1,
+        speed: 1.4,
+        parallax: 0.32,
         shapes: [
             ['cookie9', -0.5, 0.61, 0.11],
             ['circle', -0.8, 0.87, 0.09],
@@ -57,17 +75,21 @@ const LAYERS: { colour: string; opacity: number; shapes: Shape[] }[] = [
         ],
     },
 ];
-const LARGEST = Math.max(...LAYERS.flatMap(({ shapes }) => shapes.map(([, , , size]) => size)));
 
 const seededRandom = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
+const variedSpeed = (speed: number, index: number) =>
+    speed * (1 + SPEED_VARIATION * Math.sin(index * PHASE_STEP));
+
 const createStars = () => {
     const random = seededRandom(7);
-    return Array.from({ length: MAX_STARS }, () => ({
+    return Array.from({ length: MAX_STARS }, (_, i) => ({
         x: random(),
         y: random(),
         radius: 0.5 + random() ** 2,
         opacity: 0.4 + random() * 0.6,
+        phase: i * PHASE_STEP,
+        speed: variedSpeed(STAR_SPEED, i),
     }));
 };
 
@@ -90,15 +112,21 @@ const createLayers = () => {
     return LAYERS.map(({ shapes, ...layer }) => ({
         ...layer,
         shapes: shapes.map(([outline, x, y, size]) => ({
+            speed: variedSpeed(layer.speed, index),
             points: sampleOutline(OUTLINES[outline]),
             x,
             y,
             size,
-            phase: index * 2.4,
+            phase: index * PHASE_STEP,
             spin: index++ % 2 ? SPIN_SPEED : -SPIN_SPEED,
         })),
     }));
 };
+
+const driftAt = (time: number, phase: number): Point => [
+    0.6 * Math.sin(time * 0.42 + phase) + 0.4 * Math.sin(time * 0.26 + phase * 2),
+    0.6 * Math.cos(time * 0.34 + phase) + 0.4 * Math.sin(time * 0.22 + phase),
+];
 
 const displace = ([x, y]: Point, ripples: Ripple[], now: number): Point => {
     let [offsetX, offsetY] = [0, 0];
@@ -152,11 +180,21 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     let last = 0;
     let request = 0;
 
+    const sceneScale = () => Math.min(height, width * 0.9);
+    const scrolled = () => (reducedMotion.matches ? 0 : scrollY);
+
     const drawStarsBehind = (now: number) => {
+        const range = sceneScale() * DRIFT_RANGE;
+        const lift = scrolled() * STAR_PARALLAX;
         ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = theme.getPropertyValue('--m3secondary');
         for (const star of stars.slice(0, (width * height) / AREA_PER_STAR)) {
-            const [x, y] = displace([star.x * width, star.y * height], ripples, now);
+            const [driftX, driftY] = driftAt(time * star.speed, star.phase);
+            const home: Point = [
+                star.x * width + range * driftX,
+                star.y * height + range * driftY - lift,
+            ];
+            const [x, y] = displace(home, ripples, now);
             ctx.globalAlpha = star.opacity;
             ctx.beginPath();
             ctx.arc(x, y, star.radius, 0, TAU);
@@ -165,22 +203,19 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     };
 
     const drawShapes = (now: number) => {
-        const scale = Math.min(height, width * 0.9);
+        const scale = sceneScale();
         const range = scale * DRIFT_RANGE;
-        const scroll = reducedMotion.matches ? 0 : scrollY;
 
-        for (const { colour, opacity, shapes } of layers) {
+        for (const { colour, opacity, parallax, shapes } of layers) {
+            const lift = scrolled() * parallax;
             ctx.beginPath();
-            for (const { points, x, y, size, phase, spin } of shapes) {
-                const driftX =
-                    0.6 * Math.sin(time * 0.42 + phase) + 0.4 * Math.sin(time * 0.26 + phase * 2);
-                const driftY =
-                    0.6 * Math.cos(time * 0.34 + phase) + 0.4 * Math.sin(time * 0.22 + phase);
+            for (const { points, x, y, size, phase, speed, spin } of shapes) {
+                const localTime = time * speed;
+                const [driftX, driftY] = driftAt(localTime, phase);
                 const centreX = ((1 + x) * width) / 2 + range * driftX;
-                const centreY =
-                    y * height + range * driftY - scroll * PARALLAX * (1 - size / LARGEST);
-                const cos = Math.cos(phase + time * spin) * size * scale;
-                const sin = Math.sin(phase + time * spin) * size * scale;
+                const centreY = y * height + range * driftY - lift;
+                const cos = Math.cos(phase + localTime * spin) * size * scale;
+                const sin = Math.sin(phase + localTime * spin) * size * scale;
                 const outline = points.map(([px, py]) =>
                     displace(
                         [centreX + px * cos - py * sin, centreY + px * sin + py * cos],
