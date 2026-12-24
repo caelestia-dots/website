@@ -13,6 +13,16 @@ const DRIFT_RANGE = 0.015;
 const PHASE_STEP = 2.4;
 const SPIN_SPEED = 0.05;
 const SPEED_VARIATION = 0.15;
+const TURN_VARIATION = 0.45;
+const ARRIVAL_VARIATION = 0.25;
+const MAX_DEPARTURE = 0.1;
+const RESPONSE_VARIATION = 0.25;
+const STIR_STRENGTH = 10;
+const STIR_FADE = 1.2;
+const SWAY_STRENGTH = 0.4;
+const SWAY_RESPONSE = 1.2;
+const SWAY_LIMIT = 5;
+const MAX_FRAME_TIME = 0.05;
 
 const MAX_STARS = 320;
 const STAR_SPEED = 0.4;
@@ -28,17 +38,23 @@ type Layer = {
     colour: string;
     opacity: number;
     speed: number;
-    parallax: number;
+    turn: number;
+    arrival: number;
+    response: number;
     shapes: Shape[];
 };
 
-// parallax is extra movement per scrolled pixel, on top of the canvas's own
+// turn is the angle swept on the way to the centre, arrival the scroll progress when
+// shapes get there, where 1 is the hero fully offscreen, and response how quickly they
+// follow the scroll, with lower values gliding for longer
 const LAYERS: Layer[] = [
     {
         colour: '--large',
         opacity: 0.5,
         speed: 0.6,
-        parallax: 0,
+        turn: TAU * 0.2,
+        arrival: 1.5,
+        response: 8,
         shapes: [
             ['cookie9', -1.04, 0.3, 0.86],
             ['cookie7', -0.72, 1, 0.46],
@@ -50,7 +66,9 @@ const LAYERS: Layer[] = [
         colour: '--medium',
         opacity: 0.5,
         speed: 1,
-        parallax: 0.18,
+        turn: TAU * 0.27,
+        arrival: 1.45,
+        response: 10,
         shapes: [
             ['cookie4', -0.5, 0.14, 0.3],
             ['cookie12', -0.93, 0.68, 0.2],
@@ -62,7 +80,9 @@ const LAYERS: Layer[] = [
         colour: '--small',
         opacity: 1,
         speed: 1.4,
-        parallax: 0.32,
+        turn: TAU * 0.35,
+        arrival: 1.4,
+        response: 13,
         shapes: [
             ['cookie9', -0.5, 0.61, 0.11],
             ['circle', -0.8, 0.87, 0.09],
@@ -78,8 +98,8 @@ const LAYERS: Layer[] = [
 
 const seededRandom = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-const variedSpeed = (speed: number, index: number) =>
-    speed * (1 + SPEED_VARIATION * Math.sin(index * PHASE_STEP));
+const vary = (value: number, index: number, variation: number) =>
+    value * (1 + variation * Math.sin(index * PHASE_STEP));
 
 const createStars = () => {
     const random = seededRandom(7);
@@ -89,7 +109,7 @@ const createStars = () => {
         radius: 0.5 + random() ** 2,
         opacity: 0.4 + random() * 0.6,
         phase: i * PHASE_STEP,
-        speed: variedSpeed(STAR_SPEED, i),
+        speed: vary(STAR_SPEED, i, SPEED_VARIATION),
     }));
 };
 
@@ -108,18 +128,33 @@ const sampleOutline = (path: string) => {
 };
 
 const createLayers = () => {
-    let index = 0;
-    return LAYERS.map(({ shapes, ...layer }) => ({
-        ...layer,
-        shapes: shapes.map(([outline, x, y, size]) => ({
-            speed: variedSpeed(layer.speed, index),
-            points: sampleOutline(OUTLINES[outline]),
-            x,
-            y,
-            size,
-            phase: index * PHASE_STEP,
-            spin: index++ % 2 ? SPIN_SPEED : -SPIN_SPEED,
-        })),
+    let count = 0;
+    return LAYERS.map(({ colour, opacity, speed, turn, arrival, response, shapes }) => ({
+        colour,
+        opacity,
+        shapes: shapes.map(([outline, x, y, size]) => {
+            const index = count++;
+            const direction = index % 2 ? 1 : -1;
+            return {
+                speed: vary(speed, index, SPEED_VARIATION),
+                turn: direction * vary(turn, index, TURN_VARIATION),
+                departure: vary(MAX_DEPARTURE / 2, index, 1),
+                arrival: vary(arrival, index + 1, ARRIVAL_VARIATION),
+                response: vary(response, index + 2, RESPONSE_VARIATION),
+                travelled: 0,
+                velocity: 0,
+                stir: 0,
+                sway: [0, 0] as Point,
+                swayVelocity: [0, 0] as Point,
+                angle: index * PHASE_STEP,
+                points: sampleOutline(OUTLINES[outline]),
+                x,
+                y,
+                size,
+                phase: index * PHASE_STEP,
+                spin: direction * SPIN_SPEED,
+            };
+        }),
     }));
 };
 
@@ -127,6 +162,22 @@ const driftAt = (time: number, phase: number): Point => [
     0.6 * Math.sin(time * 0.42 + phase) + 0.4 * Math.sin(time * 0.26 + phase * 2),
     0.6 * Math.cos(time * 0.34 + phase) + 0.4 * Math.sin(time * 0.22 + phase),
 ];
+
+const smoothstep = (from: number, to: number, value: number) => {
+    const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+};
+
+const swirl = ([x, y]: Point, turn: number, travelled: number): Point => {
+    const cos = Math.cos(turn * travelled) * (1 - travelled);
+    const sin = Math.sin(turn * travelled) * (1 - travelled);
+    return [x * cos - y * sin, x * sin + y * cos];
+};
+
+const softLimit = ([x, y]: Point, limit: number): Point => {
+    const scale = limit / (limit + Math.hypot(x, y));
+    return [x * scale, y * scale];
+};
 
 const displace = ([x, y]: Point, ripples: Ripple[], now: number): Point => {
     let [offsetX, offsetY] = [0, 0];
@@ -202,20 +253,60 @@ export const startScene = (canvas: HTMLCanvasElement) => {
         }
     };
 
+    const homeOf = ({ x, y }: { x: number; y: number }): Point => [
+        (x * width) / 2,
+        (y - 0.5) * height,
+    ];
+
+    const glideShapes = (dt: number) => {
+        const progress = scrolled() / height;
+        const snap = reducedMotion.matches || last === 0;
+        for (const shape of layers.flatMap(({ shapes }) => shapes)) {
+            const { departure, arrival, response } = shape;
+            const target = smoothstep(departure, arrival, Math.min(1, progress));
+            if (snap) {
+                shape.travelled = target;
+                shape.velocity = 0;
+                shape.sway = [0, 0];
+                shape.swayVelocity = [0, 0];
+                continue;
+            }
+            const pull = response ** 2 * (target - shape.travelled) * dt;
+            shape.velocity = (shape.velocity + pull) / (1 + 2 * response * dt);
+            const before = swirl(homeOf(shape), shape.turn, shape.travelled);
+            shape.travelled += shape.velocity * dt;
+            const after = swirl(homeOf(shape), shape.turn, shape.travelled);
+
+            // The swirl's momentum carries on into the drift, then eases back
+            for (const axis of [0, 1]) {
+                const push = SWAY_STRENGTH * (after[axis] - before[axis]) - shape.sway[axis] * dt;
+                shape.swayVelocity[axis] += SWAY_RESPONSE ** 2 * push;
+                shape.swayVelocity[axis] /= 1 + 2 * SWAY_RESPONSE * dt;
+                shape.sway[axis] += shape.swayVelocity[axis] * dt;
+            }
+
+            // Scrolling speeds up each shape's own spin, which then calms down slowly
+            const fade = 1 - Math.exp(-STIR_FADE * dt);
+            shape.stir += (Math.abs(shape.velocity) - shape.stir) * fade;
+            shape.angle += dt * shape.speed * shape.spin * (1 + STIR_STRENGTH * shape.stir);
+        }
+    };
+
     const drawShapes = (now: number) => {
         const scale = sceneScale();
         const range = scale * DRIFT_RANGE;
 
-        for (const { colour, opacity, parallax, shapes } of layers) {
-            const lift = scrolled() * parallax;
+        for (const { colour, opacity, shapes } of layers) {
             ctx.beginPath();
-            for (const { points, x, y, size, phase, speed, spin } of shapes) {
-                const localTime = time * speed;
-                const [driftX, driftY] = driftAt(localTime, phase);
-                const centreX = ((1 + x) * width) / 2 + range * driftX;
-                const centreY = y * height + range * driftY - lift;
-                const cos = Math.cos(phase + localTime * spin) * size * scale;
-                const sin = Math.sin(phase + localTime * spin) * size * scale;
+            for (const shape of shapes) {
+                const { points, size, phase, speed, angle } = shape;
+                const [driftX, driftY] = driftAt(time * speed, phase);
+                const [offsetX, offsetY] = swirl(homeOf(shape), shape.turn, shape.travelled);
+                const [swayX, swayY] = softLimit(shape.sway, range * SWAY_LIMIT);
+                const centreX = width / 2 + offsetX + swayX + range * driftX;
+                const centreY = height / 2 + offsetY + swayY + range * driftY;
+                const cos = Math.cos(angle) * size * scale;
+                const sin = Math.sin(angle) * size * scale;
                 const outline = points.map(([px, py]) =>
                     displace(
                         [centreX + px * cos - py * sin, centreY + px * sin + py * cos],
@@ -231,7 +322,9 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     };
 
     const draw = (now: number) => {
-        if (!reducedMotion.matches) time += Math.min(0.05, (now - last) / 1000);
+        const dt = Math.min(MAX_FRAME_TIME, (now - last) / 1000);
+        if (!reducedMotion.matches) time += dt;
+        glideShapes(dt);
         last = now;
         const lifetime = ((Math.hypot(width, height) + RIPPLE_WIDTH * 3) / RIPPLE_SPEED) * 1000;
         ripples = ripples.filter(({ start }) => now - start < lifetime);

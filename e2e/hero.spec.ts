@@ -100,6 +100,35 @@ test('shapes and stars drift, and a click ripples through them', async ({ page }
     expect(await changedPixels(page, LONE_COOKIE, true)).toBeGreaterThan(drifted * 2);
 });
 
+const coverage = (page: Page, x: number, scrollTop?: number) =>
+    page.getByTestId('hero-artwork').evaluate(
+        async (element, { x, scrollTop }) => {
+            if (scrollTop !== undefined) {
+                scrollTo({ top: scrollTop, behavior: 'instant' });
+                await new Promise((done) =>
+                    requestAnimationFrame(() => requestAnimationFrame(done))
+                );
+            }
+            const context = (element as HTMLCanvasElement).getContext('2d')!;
+            const { data } = context.getImageData(x, 0, 300, 1072);
+            return data.filter((value, i) => i % 4 === 3 && value > 100).length / (data.length / 4);
+        },
+        { x, scrollTop }
+    );
+
+test('shapes glide in after a scroll without arriving before the hero is gone', async ({
+    page,
+}) => {
+    await loadArtwork(page);
+    const centre = () => coverage(page, 810);
+    expect(await centre()).toBeLessThan(0.1);
+    expect(await coverage(page, 810, 1060)).toBeLessThan(0.3);
+    await expect.poll(centre).toBeGreaterThan(0.5);
+    expect(await coverage(page, 0)).toBeGreaterThan(0.1);
+    await scrolledHero(page, 0);
+    await expect.poll(centre).toBeLessThan(0.1);
+});
+
 test('shapes hold still under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await loadArtwork(page);
