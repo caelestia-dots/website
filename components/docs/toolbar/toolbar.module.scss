@@ -108,13 +108,30 @@ $slide: var(--motion-default-spatial);
     }
 }
 
-/* The shadow leaves a rounded window onto the page, above a strip along the bottom. */
+.scrim,
+.surface {
+    position: absolute;
+    inset: 0;
+}
+
 .scrim {
+    background-color: color-mix(in srgb, var(--m3scrim) 60%, transparent);
+}
+
+.surface {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
+}
+
+/* The solid outline leaves a rounded view of the page, above a strip along the bottom. */
+.window {
     position: absolute;
     inset: 0 0 8px;
     border-radius: 0 28px 28px 0;
-    background-color: color-mix(in srgb, var(--m3scrim) 60%, transparent);
     box-shadow: 0 0 0 28px var(--frame);
+}
+
+.scrim,
+.window {
     opacity: 0;
     transition: opacity var(--motion-default-effects);
 }
@@ -140,7 +157,8 @@ $slide: var(--motion-default-spatial);
 }
 
 .menu[open] {
-    .scrim {
+    .scrim,
+    .window {
         opacity: 1;
 
         @starting-style {

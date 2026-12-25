@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { pixels } from './pixels';
 
 const INSTALL = '/docs/getting-started/install';
 
@@ -134,4 +135,19 @@ test.describe('with touch', () => {
         await page.waitForTimeout(500);
         await expect(page).toHaveURL('/docs/getting-started/updating');
     });
+});
+
+test('the menu and the strip below cast a shadow on the page', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/docs/getting-started/updating');
+    await menuButton(page).click();
+    await expect(menu(page)).toBeVisible();
+    await page.waitForTimeout(700);
+    const [besideMenu, aboveStrip, open] = await pixels(page, [
+        [313, 800],
+        [360, 907],
+        [360, 800],
+    ]);
+    expect(besideMenu[0]).toBeLessThan(open[0]);
+    expect(aboveStrip[0]).toBeLessThan(open[0]);
 });

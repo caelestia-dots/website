@@ -56,25 +56,28 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
         onClick={closeOutside}
       >
         <div className={styles.scrim} />
-        <div
-          ref={panel}
-          className={styles.panel}
-          onClick={closeOnLink}
-        >
-          <nav
-            className={styles.pages}
-            aria-label={t('pages')}
+        <div className={styles.surface}>
+          <div className={styles.window} />
+          <div
+            ref={panel}
+            className={styles.panel}
+            onClick={closeOnLink}
           >
-            <DocsNav sections={sections} />
-          </nav>
-          <Corner
-            fill="tl"
-            className={styles.cornerTop}
-          />
-          <Corner
-            fill="bl"
-            className={styles.cornerBottom}
-          />
+            <nav
+              className={styles.pages}
+              aria-label={t('pages')}
+            >
+              <DocsNav sections={sections} />
+            </nav>
+            <Corner
+              fill="tl"
+              className={styles.cornerTop}
+            />
+            <Corner
+              fill="bl"
+              className={styles.cornerBottom}
+            />
+          </div>
         </div>
       </dialog>
     </>
