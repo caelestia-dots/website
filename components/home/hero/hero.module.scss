@@ -41,6 +41,11 @@
     width: 100%;
     height: calc(100% + var(--padding));
     background-color: color-mix(in srgb, var(--m3primaryContainer) 25%, var(--m3surface));
+    transition: --starlight var(--motion-slow-effects);
+
+    :global([data-theme='light']) & {
+        --starlight: 0;
+    }
 }
 
 .content {

@@ -202,6 +202,8 @@ export const startScene = (canvas: HTMLCanvasElement) => {
     const scrolled = () => (reducedMotion.matches ? 0 : scrollY);
 
     const drawStarsBehind = (now: number) => {
+        const starlight = Number(theme.getPropertyValue('--starlight'));
+        if (starlight === 0) return;
         const range = sceneScale() * DRIFT_RANGE;
         const lift = scrolled() * STAR_PARALLAX;
         ctx.globalCompositeOperation = 'destination-over';
@@ -215,7 +217,7 @@ export const startScene = (canvas: HTMLCanvasElement) => {
             const [x, y] = displace(home, ripples, now);
             const elapsed = (time + star.phase) % star.twinkleInterval;
             const pulse = Math.sin(Math.PI * Math.min(1, elapsed / star.twinkleDuration)) ** 2;
-            ctx.globalAlpha = star.opacity * (1 - TWINKLE_DEPTH * pulse);
+            ctx.globalAlpha = starlight * star.opacity * (1 - TWINKLE_DEPTH * pulse);
             ctx.beginPath();
             ctx.arc(x, y, star.radius, 0, TAU);
             ctx.fill();

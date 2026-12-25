@@ -100,6 +100,25 @@ test('shapes and stars drift, and a click ripples through them', async ({ page }
     expect(await changedPixels(page, LONE_COOKIE, true)).toBeGreaterThan(drifted * 2);
 });
 
+test('stars only show in dark mode', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loadArtwork(page);
+    const marked = () =>
+        page.getByTestId('hero-artwork').evaluate((element, { x, y, width, height }) => {
+            const context = (element as HTMLCanvasElement).getContext('2d')!;
+            const { data } = context.getImageData(x, y, width, height);
+            return data.filter((value, i) => i % 4 === 3 && value > 0).length;
+        }, STARS_ONLY);
+    const setTheme = (theme: string) =>
+        page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
+    const stars = await marked();
+    expect(stars).toBeGreaterThan(0);
+    await setTheme('light');
+    await expect.poll(marked).toBe(0);
+    await setTheme('dark');
+    await expect.poll(marked).toBe(stars);
+});
+
 const coverage = (page: Page, x: number, scrollTop?: number) =>
     page.getByTestId('hero-artwork').evaluate(
         async (element, { x, scrollTop }) => {
