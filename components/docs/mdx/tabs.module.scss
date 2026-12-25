@@ -1,0 +1,71 @@
+@use '../../../app/controls';
+
+.tabs {
+    margin: 24px 0;
+}
+
+.list {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 24px;
+}
+
+.tab {
+    @include controls.state-layer;
+
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3secondaryContainer));
+    color: color-mix(in srgb, var(--m3onPrimary) var(--mix), var(--m3onSecondaryContainer));
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        border-radius var(--motion-fast-spatial),
+        --mix var(--motion-slow-effects);
+
+    &:first-child {
+        border-radius: 20px 8px 8px 20px;
+    }
+
+    &:last-child {
+        border-radius: 8px 20px 20px 8px;
+    }
+
+    &[aria-selected='true'] {
+        --mix: 100%;
+
+        border-radius: 20px;
+    }
+}
+
+.panel[data-selected='false'],
+.panelLabel {
+    display: none;
+}
+
+.panel > div {
+    > :first-child {
+        margin-top: 0;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+@media (scripting: none) {
+    .list {
+        display: none;
+    }
+
+    .panel[data-selected='false'],
+    .panelLabel {
+        display: block;
+    }
+
+    .panelLabel {
+        font-weight: 500;
+    }
+}

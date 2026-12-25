@@ -1,0 +1,67 @@
+.callout {
+    display: flex;
+    gap: 16px;
+    margin: 24px 0;
+    padding: 20px;
+    border-radius: 24px;
+}
+
+.note {
+    --shape: var(--m3primary);
+    --on-shape: var(--m3onPrimary);
+
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+}
+
+.warning {
+    --shape: var(--m3tertiary);
+    --on-shape: var(--m3onTertiary);
+
+    background-color: var(--m3tertiaryContainer);
+    color: var(--m3onTertiaryContainer);
+}
+
+.icon {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--on-shape);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--shape);
+        mask: url('/shapes/cookie-9.svg') center / contain no-repeat;
+    }
+
+    > * {
+        position: relative;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.content {
+    min-width: 0;
+
+    a,
+    p,
+    li {
+        color: inherit;
+    }
+
+    p {
+        margin: 4px 0 0;
+    }
+}
+
+.title {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+}

@@ -1,18 +1,33 @@
-.prose {
-    h2 {
-        margin: 56px 0 16px;
+/* Zero specificity on the wrapper lets elements such as callouts restyle their text. */
+:where(.prose) {
+    color: var(--m3onSurfaceVariant);
+    font-size: 16px;
+    line-height: 26px;
+
+    h2,
+    h3 {
         color: var(--m3onSurface);
-        font-size: 32px;
         font-weight: 500;
-        line-height: 40px;
         scroll-margin-top: 108px;
     }
 
-    p {
+    h2 {
+        margin: 56px 0 16px;
+        font-size: 32px;
+        line-height: 40px;
+    }
+
+    h3 {
+        margin: 32px 0 12px;
+        font-size: 24px;
+        line-height: 32px;
+    }
+
+    p,
+    ul,
+    ol,
+    table {
         margin: 16px 0;
-        color: var(--m3onSurfaceVariant);
-        font-size: 16px;
-        line-height: 26px;
     }
 
     > :first-child {
@@ -22,10 +37,119 @@
     > :last-child {
         margin-bottom: 0;
     }
+
+    a {
+        border-radius: 4px;
+        color: var(--m3primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:focus-visible {
+            outline: 3px solid var(--m3secondary);
+        }
+    }
+
+    ul,
+    ol {
+        padding-left: 24px;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    li {
+        margin: 6px 0;
+
+        &::marker {
+            color: var(--m3primary);
+        }
+    }
+
+    :not(pre) > code {
+        padding: 2px 6px;
+        border-radius: 8px;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+        font-family: var(--font-caskaydia-cove), monospace;
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+    }
+
+    table {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        overflow-x: auto;
+        border-radius: 24px;
+        background-color: var(--m3surfaceContainer);
+    }
+
+    th,
+    td {
+        padding: 10px 20px;
+        text-align: left;
+    }
+
+    th {
+        color: var(--m3onSurface);
+        font-weight: 500;
+    }
+
+    tbody tr {
+        border-top: 1px solid var(--m3outlineVariant);
+    }
+
+    img {
+        border-radius: 24px;
+    }
+
+    details {
+        margin: 16px 0;
+        padding: 0 24px;
+        border-radius: 24px;
+        background-color: var(--m3surfaceContainer);
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 -24px;
+        padding: 16px 24px;
+        border-radius: 24px;
+        color: var(--m3onSurface);
+        font-weight: 500;
+        cursor: pointer;
+
+        &::after {
+            content: '';
+            width: 24px;
+            height: 24px;
+            background-color: currentColor;
+            mask: url('/icons/keyboard_arrow_down.svg') center / contain no-repeat;
+            transition: rotate var(--motion-fast-spatial);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--m3secondary);
+        }
+    }
+
+    details[open] {
+        padding-bottom: 8px;
+
+        > summary::after {
+            rotate: 180deg;
+        }
+    }
 }
 
 @media (width < 900px) {
-    .prose h2 {
+    :where(.prose) h2 {
         margin-top: 40px;
         font-size: 28px;
         line-height: 36px;

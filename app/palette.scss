@@ -99,3 +99,33 @@
     inherits: true;
     initial-value: transparent;
 }
+
+@property --m3surfaceContainerHigh {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --m3tertiary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --m3onTertiary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --m3tertiaryContainer {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --m3onTertiaryContainer {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}

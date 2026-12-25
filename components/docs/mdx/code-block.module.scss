@@ -1,0 +1,66 @@
+@use '../../../app/controls';
+
+.block {
+    --code-foreground: var(--m3onSurface);
+    --code-token-function: var(--m3primary);
+    --code-token-string: var(--m3tertiary);
+    --code-token-string-expression: var(--m3tertiary);
+    --code-token-link: var(--m3tertiary);
+    --code-token-keyword: var(--m3secondary);
+    --code-token-constant: var(--m3secondary);
+    --code-token-parameter: var(--m3onSurface);
+    --code-token-comment: var(--m3onSurfaceVariant);
+    --code-token-punctuation: var(--m3onSurfaceVariant);
+
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 12px 12px 12px 24px;
+    border-radius: 24px;
+    background-color: var(--m3surfaceContainer);
+    color: var(--m3onSurface);
+
+    pre {
+        display: grid;
+        flex: 1;
+        align-content: center;
+        min-width: 0;
+        min-height: 40px;
+        overflow-x: auto;
+        font-family: var(--font-caskaydia-cove), monospace;
+        font-size: 15px;
+        line-height: 24px;
+        scrollbar-width: thin;
+
+        &:focus-visible {
+            border-radius: 8px;
+            outline: 3px solid var(--m3secondary);
+        }
+    }
+}
+
+.copy {
+    @include controls.state-layer;
+
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: var(--m3surfaceContainerHigh);
+    color: var(--m3onSurfaceVariant);
+    cursor: pointer;
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active {
+        border-radius: 12px;
+    }
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+}

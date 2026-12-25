@@ -6,6 +6,144 @@ export const metadata = {
 
 ## Full desktop
 
+On Arch Linux, install the CLI from the AUR, then let it set up everything else.
+
+```sh
+paru -S caelestia-cli
+caelestia install
+```
+
+<Callout kind="note">
+
+Caelestia does not come with a login manager. Install one yourself unless you want to log in from
+a TTY. We recommend [greetd](https://sr.ht/~kennylevinsen/greetd) with
+[tuigreet](https://github.com/apognu/tuigreet), but any will work.
+
+</Callout>
+
 ## Shell only
 
+Already have a desktop you like? Install the shell by itself.
+
+<Tabs labels={['Arch Linux', 'Nix', 'Manual']}>
+<Tab>
+
+Install the shell from the AUR.
+
+```sh
+paru -S caelestia-shell
+```
+
+`caelestia-shell-git` follows the latest commit instead. It is likely to be unstable, so most people
+should use `caelestia-shell`.
+
+<Callout kind="warning">
+
+Do not edit the files installed by the package. To make your own changes to the shell, follow the
+Manual tab instead.
+
+</Callout>
+
+</Tab>
+<Tab>
+
+Run the shell directly.
+
+```sh
+nix run github:caelestia-dots/shell#with-cli
+```
+
+Or add it to your system configuration.
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+
+    caelestia-shell = {
+      url = "github:caelestia-dots/shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+}
+```
+
+For full functionality, add `caelestia-shell.packages.<system>.with-cli` to your
+`environment.systemPackages`, `users.users.<username>.packages`, `home.packages` or a devshell. The
+`default` package does not include the CLI. You can then run the shell with `caelestia-shell`.
+
+</Tab>
+<Tab>
+
+Install everything the shell needs.
+
+<details>
+<summary>Dependencies</summary>
+
+- [`caelestia-cli`](https://github.com/caelestia-dots/cli)
+- [`quickshell-git`](https://git.outfoxxed.me/quickshell/quickshell) - this has to be the git version, not the latest tagged version
+- `glibc`
+- `gcc-libs`
+- [`ddcutil`](https://github.com/rockowitz/ddcutil)
+- [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
+- [`libcava`](https://github.com/LukashonakV/cava)
+- [`networkmanager`](https://gitlab.freedesktop.org/NetworkManager/NetworkManager)
+- [`lm_sensors`](https://github.com/lm-sensors/lm-sensors)
+- [`aubio`](https://github.com/aubio/aubio)
+- [`libpipewire`](https://github.com/PipeWire/pipewire)
+- [`libqalculate`](https://github.com/Qalculate/libqalculate)
+- [`power-profiles-daemon`](https://gitlab.freedesktop.org/upower/power-profiles-daemon)
+- [`ttf-material-symbols-variable`](https://github.com/google/material-design-icons)
+- [`ttf-rubik-vf`](https://github.com/googlefonts/rubik)
+- [`ttf-cascadia-code-nerd`](https://github.com/ryanoasis/nerd-fonts)
+- `qt6-base`
+- `qt6-declarative`
+- `qt6-imageformats`
+- `qt6-multimedia`
+- [`qt6-m3shapes-git`](https://github.com/soramanew/m3shapes)
+- [`swappy`](https://github.com/jtheoof/swappy)
+- [`fish`](https://github.com/fish-shell/fish-shell)
+- [`bash`](https://www.gnu.org/software/bash)
+
+</details>
+
+<details>
+<summary>Build dependencies</summary>
+
+- [`cmake`](https://gitlab.kitware.com/cmake/cmake)
+- [`ninja`](https://github.com/ninja-build/ninja)
+- `qt6-shadertools`
+
+</details>
+
+Then clone the shell, build it and install it.
+
+```sh
+cd $XDG_CONFIG_HOME/quickshell
+git clone https://github.com/caelestia-dots/shell.git caelestia
+
+cd caelestia
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
+cmake --build build
+sudo cmake --install build
+```
+
+<Callout kind="note">
+
+These commands need `$XDG_CONFIG_HOME` to be set. If it is not, use the path to your config folder
+instead, which is usually `~/.config`.
+
+</Callout>
+
+</Tab>
+</Tabs>
+
 ## Start the shell
+
+With the full desktop, the shell starts by itself when you log in. Otherwise, start it with the CLI.
+
+```sh
+caelestia shell -d
+```
+
+Leave out `-d` to keep the shell attached to your terminal.

@@ -88,6 +88,10 @@
   "Docs": {
     "pages": "Docs pages",
     "onThisPage": "On this page",
-    "next": "Next"
+    "next": "Next",
+    "copy": "Copy",
+    "copied": "Copied",
+    "note": "Note",
+    "warning": "Warning"
   }
 }
