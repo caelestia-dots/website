@@ -10,15 +10,21 @@ import { LINKS } from '@/lib/links';
 import { BorderTracker } from './border-tracker';
 import { NavLinks } from './nav-links';
 
-export const Header = async () => {
+interface HeaderProps {
+  /** Joins the window edges instead of a page border. */
+  borderless?: boolean;
+}
+
+export const Header = async ({ borderless = false }: HeaderProps) => {
   const t = await getTranslations('Nav');
 
   return (
     <header
       className={styles.header}
       data-blob-root
+      data-borderless={borderless}
     >
-      <BorderTracker />
+      {!borderless && <BorderTracker />}
       <BlobCanvas className={styles.canvas} />
       <span
         aria-hidden

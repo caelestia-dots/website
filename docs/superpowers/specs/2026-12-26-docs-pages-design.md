@@ -123,12 +123,12 @@ current READMEs and are checked against them, not against Figma. (call)
 Installing the dots by hand belongs in Manual install. The CLI or lib
 alone is not covered.
 
-### Border and colours
+### Edges and colours
 
 | Part                                     | Role                      |
 | ---------------------------------------- | ------------------------- |
 | Page                                     | `surface`                 |
-| Nav, border, footer, scheme picker       | `surfaceContainer`        |
+| Nav, footer, scheme picker               | `surfaceContainer`        |
 | Code blocks, landing cards               | `surfaceContainer`        |
 | Copy button                              | `surfaceContainerHigh`    |
 | Current page, note callout, page buttons | `secondaryContainer`      |
@@ -138,12 +138,9 @@ alone is not covered.
 |                                          | `surface`, as in the hero |
 
 - The nav keeps its landing page size and position on desktop.
-- The border runs down both sides of the page and into the footer, with
-  no gap above the footer. The page's bottom corners are rounded.
-- The nav, scheme picker and their joins stay drawn as blobs, so the
-  blob colour has to follow the page instead of always being `surface`.
-- The top border scrolls away under the pinned nav, as on the landing
-  page. The side borders stay for the full page. (call)
+- The page has no border at the top or sides. The nav and scheme picker
+  join the window edges, and the page has rounded bottom corners where it
+  meets the footer.
 - The landing page keeps its `surface` nav, so the nav changes shade
   between the two. Matching them is a possible follow-up.
 

@@ -108,10 +108,10 @@ $slide: var(--motion-default-spatial);
     }
 }
 
-/* The shadow extends the page border, leaving a rounded window onto the page. */
+/* The shadow leaves a rounded window onto the page, above a strip along the bottom. */
 .scrim {
     position: absolute;
-    inset: 0 8px 8px 0;
+    inset: 0 0 8px;
     border-radius: 0 28px 28px 0;
     background-color: color-mix(in srgb, var(--m3scrim) 60%, transparent);
     box-shadow: 0 0 0 28px var(--frame);

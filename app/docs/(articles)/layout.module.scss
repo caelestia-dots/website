@@ -4,7 +4,7 @@
     display: grid;
     grid-template-columns: minmax(240px, 1fr) minmax(0, 760px) minmax(180px, 1fr);
     gap: clamp(32px, 4vw, 80px);
-    padding: 140px 16px 96px;
+    padding: 148px 24px 96px;
 }
 
 .sidebar {
@@ -24,7 +24,7 @@
 @media (width < 900px) {
     .columns {
         display: block;
-        padding: 84px 16px 64px;
+        padding: 92px 24px 64px;
     }
 
     .sidebar {

@@ -23,6 +23,11 @@
     &:has([data-past-hero='true']) {
         --edge: 0px;
     }
+
+    &[data-borderless='true'] {
+        --border-top: 0px;
+        --edge: 0px;
+    }
 }
 
 .canvas {

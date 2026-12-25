@@ -60,3 +60,14 @@ for (const width of [1920, 1280, 899, 640, 360])
         await expect(page.locator('main')).toHaveCSS('overflow', 'clip');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
+
+for (const width of [1920, 412])
+    test(`the page has no border at the top or sides at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(PAGE);
+        expect(await page.getByRole('main').boundingBox()).toMatchObject({ x: 0, y: 0, width });
+        const tab = (await page.getByTestId('scheme-tab').boundingBox())!;
+        expect(tab.x + tab.width).toBe(width);
+        await expect(page.locator('header')).toHaveCSS('--edge', '0px');
+        await expect(page.locator('header')).toHaveCSS('--border-top', '0px');
+    });

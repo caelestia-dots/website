@@ -7,7 +7,7 @@ import { Header } from '@/components/layout/header';
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.layout}>
-      <Header />
+      <Header borderless />
       <DocsFrame>{children}</DocsFrame>
       <Footer flush />
     </div>
