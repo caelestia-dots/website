@@ -59,4 +59,8 @@
     .frame {
         border-radius: 32px;
     }
+
+    .frame:not(:has(article)) .shapes > :nth-child(1) {
+        top: -60px;
+    }
 }

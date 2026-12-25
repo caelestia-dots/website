@@ -1,0 +1,139 @@
+@use '../../../app/controls';
+
+.card {
+    display: flex;
+    flex: 1 1 var(--width);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 276px;
+    padding: 28px;
+    border-radius: 32px;
+    background-color: var(--m3surfaceContainer);
+    color: var(--m3onSurfaceVariant);
+}
+
+.about {
+    display: flex;
+    gap: 20px;
+}
+
+.shape {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: var(--m3onPrimaryContainer);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--m3primaryContainer);
+        mask: var(--shape) center / contain no-repeat;
+    }
+}
+
+.icon {
+    position: relative;
+}
+
+.title {
+    margin: 0 0 8px;
+    color: var(--m3onSurface);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 28px;
+}
+
+.description {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.page {
+    @include controls.state-layer;
+
+    padding: 8px 16px;
+    border-radius: 18px;
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active {
+        border-radius: 8px;
+    }
+}
+
+.card[data-featured='true'] {
+    border-radius: 40px;
+    background-color: var(--m3primaryContainer);
+    color: var(--m3onPrimaryContainer);
+
+    .about {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+
+    .shape {
+        width: 120px;
+        height: 120px;
+        color: var(--m3onPrimary);
+
+        &::before {
+            background-color: var(--m3primary);
+        }
+    }
+
+    .icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .title {
+        color: inherit;
+        font-size: 32px;
+        line-height: 40px;
+    }
+
+    .page {
+        background-color: color-mix(in srgb, var(--m3primary) 20%, var(--m3primaryContainer));
+        color: var(--m3onPrimaryContainer);
+
+        &:first-child {
+            background-color: var(--m3primary);
+            color: var(--m3onPrimary);
+        }
+    }
+}
+
+@media (width < 900px) {
+    .card {
+        flex-basis: 100%;
+        min-height: 0;
+        padding: 24px;
+    }
+
+    .card[data-featured='true'] {
+        .shape {
+            width: 80px;
+            height: 80px;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+        }
+    }
+}

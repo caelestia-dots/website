@@ -92,6 +92,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "note": "Note",
-    "warning": "Warning"
+    "warning": "Warning",
+    "title": "Documentation",
+    "intro": "Set up Caelestia, learn your way around and make it your own."
   }
 }

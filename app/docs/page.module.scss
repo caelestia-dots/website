@@ -1,0 +1,45 @@
+.landing {
+    max-width: 1232px;
+    margin: 0 auto;
+    padding: 140px 16px 96px;
+    text-align: center;
+}
+
+.title {
+    color: var(--m3onSurface);
+    font-size: 57px;
+    font-weight: 500;
+    line-height: 64px;
+}
+
+.intro {
+    margin: 16px 0 48px;
+    color: var(--m3onSurfaceVariant);
+    font-size: 20px;
+    line-height: 30px;
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    text-align: left;
+}
+
+@media (width < 900px) {
+    .landing {
+        padding: 116px 16px 64px;
+        text-align: left;
+    }
+
+    .title {
+        font-size: 40px;
+        line-height: 48px;
+    }
+
+    .intro {
+        margin: 12px 0 32px;
+        font-size: 18px;
+        line-height: 28px;
+    }
+}
