@@ -102,16 +102,24 @@
     }
 }
 
-.install {
+.primary {
     border-radius: 20px;
     background-color: var(--m3primary);
     color: var(--m3onPrimary);
 }
 
-.docs {
-    border-radius: 8px 20px 20px 8px;
+.tonal {
+    border-radius: 20px 8px 8px 20px;
     background-color: var(--m3secondaryContainer);
     color: var(--m3onSecondaryContainer);
+
+    &:last-child {
+        border-radius: 8px 20px 20px 8px;
+    }
+
+    &:active {
+        border-radius: 8px;
+    }
 }
 
 .icon {

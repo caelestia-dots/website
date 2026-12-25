@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './hero.module.scss';
 import { getTranslations } from 'next-intl/server';
 import { BlobCanvas } from '@/components/ui/blob';
@@ -25,7 +26,7 @@ export const Hero = async () => {
           <h1 className={styles.title}>Caelestia</h1>
           <p className={styles.tagline}>{t('tagline')}</p>
           <div className={styles.actions}>
-            <a
+            <Link
               href={LINKS.install}
               className={`${styles.button} ${styles.primary}`}
             >
@@ -35,8 +36,8 @@ export const Hero = async () => {
                 className={styles.arrow}
               />
               <Ripple />
-            </a>
-            <a
+            </Link>
+            <Link
               href={LINKS.docs}
               className={`${styles.button} ${styles.secondary}`}
             >
@@ -46,7 +47,7 @@ export const Hero = async () => {
               />
               {t('documentation')}
               <Ripple />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

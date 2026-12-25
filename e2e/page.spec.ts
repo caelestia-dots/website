@@ -13,7 +13,7 @@ test('every link has a name and a destination', async ({ page }) => {
     await page.goto('/');
     for (const link of await page.getByRole('link').all()) {
         await expect(link).toHaveAccessibleName(/.+/);
-        await expect(link).toHaveAttribute('href', /^(\/$|https:\/\/)/);
+        await expect(link).toHaveAttribute('href', /^(\/|https:\/\/)/);
     }
 });
 

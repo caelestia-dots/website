@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './footer.module.scss';
 import { getTranslations } from 'next-intl/server';
 import { Brand } from '@/components/ui/brand';
@@ -39,13 +40,13 @@ export const Footer = async ({ flush = false }: FooterProps) => {
         </div>
         <div className={styles.pages}>
           {PAGES.map((id) => (
-            <a
+            <Link
               key={id}
               href={LINKS[id]}
               className={styles.link}
             >
               {t(id)}
-            </a>
+            </Link>
           ))}
         </div>
         <div className={styles.socials}>

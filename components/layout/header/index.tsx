@@ -8,6 +8,7 @@ import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
 import { LINKS } from '@/lib/links';
 import { BorderTracker } from './border-tracker';
+import { NavLinks } from './nav-links';
 
 export const Header = async () => {
   const t = await getTranslations('Nav');
@@ -36,32 +37,10 @@ export const Header = async () => {
         />
         <Brand />
         <div className={styles.actions}>
-          <div className={styles.buttons}>
-            <a
-              href={LINKS.install}
-              className={`${styles.button} ${styles.install}`}
-              aria-label={t('install')}
-            >
-              <MaskIcon
-                src="/icons/download_2-fill.svg"
-                className={styles.icon}
-              />
-              <span className={styles.label}>{t('install')}</span>
-              <Ripple />
-            </a>
-            <a
-              href={LINKS.docs}
-              className={`${styles.button} ${styles.docs}`}
-              aria-label={t('docs')}
-            >
-              <MaskIcon
-                src="/icons/description.svg"
-                className={styles.icon}
-              />
-              <span className={styles.label}>{t('docs')}</span>
-              <Ripple />
-            </a>
-          </div>
+          <NavLinks
+            install={LINKS.install}
+            docs={LINKS.docs}
+          />
           <div className={styles.socials}>
             <a
               href={LINKS.github}

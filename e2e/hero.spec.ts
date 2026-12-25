@@ -7,11 +7,11 @@ test('hero fills the viewport and links out', async ({ page }) => {
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Caelestia');
     await expect(hero.getByRole('link', { name: 'Get started' })).toHaveAttribute(
         'href',
-        /#installation-arch-linux$/
+        '/docs/getting-started/install'
     );
     await expect(hero.getByRole('link', { name: 'Documentation' })).toHaveAttribute(
         'href',
-        /#readme$/
+        '/docs'
     );
 });
 
