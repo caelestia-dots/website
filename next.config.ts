@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 import path from 'path';
+import createMDX from '@next/mdx';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { createCssVariablesTheme } from 'shiki';
 
 const nextConfig: NextConfig = {
     async redirects() {
@@ -29,6 +31,21 @@ const nextConfig: NextConfig = {
     outputFileTracingRoot: path.join(__dirname),
 };
 
+const withMDX = createMDX({
+    options: {
+        remarkPlugins: ['remark-gfm'],
+        rehypePlugins: [
+            [
+                'rehype-pretty-code',
+                {
+                    theme: createCssVariablesTheme({ variablePrefix: '--code-' }),
+                    keepBackground: false,
+                },
+            ],
+        ],
+    },
+});
+
 const withNextIntl = createNextIntlPlugin('./lib/i18n.ts');
 
-export default withNextIntl(nextConfig);
+export default withNextIntl(withMDX(nextConfig));
