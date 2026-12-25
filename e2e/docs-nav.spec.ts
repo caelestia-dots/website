@@ -4,15 +4,28 @@ const INSTALL = '/docs/getting-started/install';
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main', exact: true });
 
+const link = (page: Page, name: string) => nav(page).getByRole('link', { name, exact: true });
+
 const expectPrimary = async (page: Page, primary: string, tonal: string) => {
-    const role = (name: string) =>
-        page.evaluate(
-            (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
-            name
-        );
-    const link = (name: string) => nav(page).getByRole('link', { name, exact: true });
-    await expect(link(primary)).toHaveCSS('background-color', await role('--m3primary'));
-    await expect(link(tonal)).toHaveCSS('background-color', await role('--m3secondaryContainer'));
+    const expectColour = async (name: string, role: string) => {
+        const difference = () =>
+            link(page, name).evaluate((element, role) => {
+                const context = document.createElement('canvas').getContext('2d')!;
+                const pixel = (colour: string) => {
+                    context.fillStyle = colour;
+                    context.fillRect(0, 0, 1, 1);
+                    return [...context.getImageData(0, 0, 1, 1).data];
+                };
+                const wanted = pixel(
+                    getComputedStyle(document.documentElement).getPropertyValue(role)
+                );
+                const actual = pixel(getComputedStyle(element).backgroundColor);
+                return Math.max(...actual.map((value, index) => Math.abs(value - wanted[index])));
+            }, role);
+        await expect.poll(difference).toBeLessThanOrEqual(1);
+    };
+    await expectColour(primary, '--m3primary');
+    await expectColour(tonal, '--m3secondaryContainer');
 };
 
 for (const [path, primary, tonal] of [
@@ -47,3 +60,37 @@ test('the primary button swaps without a page load', async ({ page }) => {
     await expectPrimary(page, 'Docs', 'Install');
     await expect(page.locator('html')).toHaveAttribute('data-kept', 'true');
 });
+
+for (const path of ['/', INSTALL])
+    test(`the buttons animate their colours and radius from ${path}`, async ({ page }) => {
+        await page.goto(path);
+        await expectPrimary(page, 'Install', 'Docs');
+        await page.evaluate(() => {
+            const seen: Record<string, number> = {};
+            Object.assign(window, { seen });
+            document.addEventListener('transitionrun', (event) => {
+                const label = (event.target as Element).getAttribute('aria-label');
+                const animation = (event.target as Element)
+                    .getAnimations()
+                    .find(
+                        (item) => (item as CSSTransition).transitionProperty === event.propertyName
+                    );
+                if (label && animation)
+                    seen[`${label} ${event.propertyName}`] = Number(
+                        animation.effect!.getTiming().duration
+                    );
+            });
+        });
+        await link(page, 'Docs').click();
+        await expect(page).toHaveURL('/docs');
+        await expectPrimary(page, 'Docs', 'Install');
+        const seen = await page.evaluate(
+            () => (window as unknown as { seen: Record<string, number> }).seen
+        );
+        expect(seen).toMatchObject({
+            'Install --mix': 300,
+            'Docs --mix': 300,
+            'Install border-top-right-radius': 200,
+            'Docs border-top-left-radius': 200,
+        });
+    });

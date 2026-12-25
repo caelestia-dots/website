@@ -98,31 +98,26 @@
     gap: 8px;
     height: 40px;
     padding: 0 20px 0 16px;
+    border-radius: 20px 8px 8px 20px;
+    background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3secondaryContainer));
+    color: color-mix(in srgb, var(--m3onPrimary) var(--mix), var(--m3onSecondaryContainer));
     font-size: 14px;
     font-weight: 500;
-    transition: border-radius var(--motion-fast-spatial);
-
-    &:active {
-        border-radius: 8px;
-    }
-}
-
-.primary {
-    border-radius: 20px;
-    background-color: var(--m3primary);
-    color: var(--m3onPrimary);
-}
-
-.tonal {
-    border-radius: 20px 8px 8px 20px;
-    background-color: var(--m3secondaryContainer);
-    color: var(--m3onSecondaryContainer);
+    transition:
+        border-radius var(--motion-default-effects),
+        --mix var(--motion-slow-effects);
 
     &:last-child {
         border-radius: 8px 20px 20px 8px;
     }
 
-    &:active {
+    &[data-primary='true'] {
+        --mix: 100%;
+
+        border-radius: 20px;
+    }
+
+    &:active:active {
         border-radius: 8px;
     }
 }
