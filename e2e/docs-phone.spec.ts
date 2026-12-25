@@ -119,3 +119,19 @@ test('a page without headings only offers the menu', async ({ page }) => {
     await expect(menuButton(page)).toBeVisible();
     await expect(contents(page)).toHaveCount(0);
 });
+
+test.describe('with touch', () => {
+    test.use({ hasTouch: true });
+
+    test('a tap beside the menu does not reach the link under it', async ({ page }) => {
+        await page.goto('/docs/getting-started/updating');
+        const next = page.getByRole('main').getByRole('link', { name: /^Next/ });
+        const { y, height } = (await next.boundingBox())!;
+        await menuButton(page).click();
+        await expect(menu(page)).toBeVisible();
+        await page.touchscreen.tap(360, y + height / 2);
+        await expect(menu(page)).toBeHidden();
+        await page.waitForTimeout(500);
+        await expect(page).toHaveURL('/docs/getting-started/updating');
+    });
+});

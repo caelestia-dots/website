@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import styles from './toolbar.module.scss';
 import { useTranslations } from 'next-intl';
 import { DocsNav } from '@/components/docs/nav';
@@ -26,7 +26,7 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
     panel.current!.querySelector<HTMLElement>('[aria-current]')?.focus();
   };
 
-  const closeOutside = (event: PointerEvent) => {
+  const closeOutside = (event: MouseEvent) => {
     if (!panel.current!.contains(event.target as Node)) dialog.current!.close();
   };
 
@@ -53,7 +53,7 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
         ref={dialog}
         className={styles.menu}
         aria-label={t('pages')}
-        onPointerDown={closeOutside}
+        onClick={closeOutside}
       >
         <div className={styles.scrim} />
         <div
