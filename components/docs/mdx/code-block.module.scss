@@ -34,6 +34,10 @@
         line-height: 24px;
         scrollbar-width: thin;
 
+        code {
+            font: inherit;
+        }
+
         &:focus-visible {
             border-radius: 8px;
             outline: 3px solid var(--m3secondary);

@@ -91,3 +91,8 @@ test('opening a link to a heading lands on it', async ({ page }) => {
     expect((await heading.boundingBox())!.y).toBeGreaterThan(76);
     await expect(page.locator('[aria-current="location"]')).toHaveText(['Shell only']);
 });
+
+test('code blocks use the code font', async ({ page }) => {
+    await page.goto(INSTALL);
+    await expect(page.locator('pre code').first()).toHaveCSS('font-family', /caskaydiaCove/i);
+});
