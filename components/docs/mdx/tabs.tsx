@@ -2,6 +2,7 @@
 
 import { Children, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './tabs.module.scss';
+import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
 
 interface TabsProps {
@@ -51,6 +52,12 @@ export const Tabs = ({ labels, children }: TabsProps) => {
             tabIndex={i === selected ? 0 : -1}
             onClick={() => setSelected(i)}
           >
+            {i === selected && (
+              <MaskIcon
+                src="/icons/check.svg"
+                className={styles.check}
+              />
+            )}
             {label}
             <Ripple />
           </button>
