@@ -28,10 +28,12 @@ export const SchemePicker = () => {
   const activeMode = resolvedTheme === 'light' ? 'light' : 'dark';
 
   useEffect(() => {
+    const hero = document.querySelector('#hero');
+    if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), {
       rootMargin: `-${NAV_HEIGHT}px 0px 0px 0px`,
     });
-    observer.observe(document.querySelector('#hero')!);
+    observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 

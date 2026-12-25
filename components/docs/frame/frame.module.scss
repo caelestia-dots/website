@@ -1,0 +1,62 @@
+.frame {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    margin: 8px 8px 0;
+    overflow: clip;
+    border-radius: 24px 24px 48px 48px;
+    background-color: var(--m3surface);
+}
+
+.shapes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    > * {
+        position: absolute;
+        aspect-ratio: 1;
+        background-color: color-mix(in srgb, var(--m3primaryContainer) 25%, var(--m3surface));
+        mask: url('/shapes/cookie-9.svg') center / contain no-repeat;
+    }
+
+    > :nth-child(1) {
+        top: -60px;
+        left: -90px;
+        width: 280px;
+    }
+
+    > :nth-child(2) {
+        top: -120px;
+        right: 114px;
+        width: 360px;
+    }
+
+    > :nth-child(3) {
+        top: 210px;
+        right: 58px;
+        width: 56px;
+    }
+}
+
+@media (width < 1280px) {
+    .shapes {
+        > :nth-child(1) {
+            top: 84px;
+            right: -24px;
+            left: auto;
+            width: 120px;
+        }
+
+        > :nth-child(n + 2) {
+            display: none;
+        }
+    }
+}
+
+@media (width < 900px) {
+    .frame {
+        border-radius: 32px;
+    }
+}

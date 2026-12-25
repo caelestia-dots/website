@@ -20,7 +20,7 @@
     z-index: 1;
     padding: 18px var(--inset) 18px 18px;
     border-bottom-left-radius: 30px;
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
     transition: border-radius var(--motion-default-spatial);
 
     &[data-open='true'] {
@@ -62,7 +62,7 @@
 .drawerBelow {
     --radius: 24px;
 
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
 }
 
 .tabLeft {
@@ -91,7 +91,7 @@
     width: calc(198px + var(--inset));
     padding: 8px var(--inset) 18px 18px;
     border-radius: 24px 0 0 30px;
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
     translate: calc(var(--slide) * (100% + var(--join))) 0;
     transition: --slide var(--motion-default-spatial);
 
@@ -103,7 +103,7 @@
         content: '';
         position: absolute;
         inset: 0 calc(-1 * var(--bleed-right)) -24px 100%;
-        background-color: var(--m3surface);
+        background-color: var(--frame, var(--m3surface));
     }
 }
 
@@ -112,7 +112,7 @@
 
     bottom: 100%;
     left: 116px;
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
 }
 
 .modes {

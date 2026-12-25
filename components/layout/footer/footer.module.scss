@@ -3,6 +3,14 @@
     margin-top: 60px;
     padding: 24px 40px;
     background-color: var(--m3surfaceContainer);
+
+    &[data-flush='true'] {
+        margin-top: 0;
+
+        > [data-corner] {
+            display: none;
+        }
+    }
 }
 
 .cornerLeft,

@@ -54,7 +54,7 @@
     margin-inline: auto;
     padding: 8px 20px;
     border-radius: 0 0 30px 30px;
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
 }
 
 .cornerLeft,
@@ -63,7 +63,7 @@
     --overlap: 3px;
 
     top: var(--border-top);
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
 }
 
 .cornerLeft {
@@ -180,7 +180,7 @@
     top: 76px;
     left: var(--edge);
     display: none;
-    background-color: var(--m3surface);
+    background-color: var(--frame, var(--m3surface));
 }
 
 .header[data-blob-ready] {

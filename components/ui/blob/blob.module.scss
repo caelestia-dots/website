@@ -2,7 +2,7 @@
     .canvas {
         position: absolute;
         max-width: none;
-        color: var(--m3surface);
+        color: var(--frame, var(--m3surface));
         pointer-events: none;
     }
 }

@@ -12,11 +12,19 @@ const SOCIALS = [
   { id: 'kofi', icon: 'local_cafe' },
 ] as const;
 
-export const Footer = async () => {
+interface FooterProps {
+  /** Meets the page border with no gap or corners. */
+  flush?: boolean;
+}
+
+export const Footer = async ({ flush = false }: FooterProps) => {
   const t = await getTranslations('Footer');
 
   return (
-    <footer className={styles.footer}>
+    <footer
+      className={styles.footer}
+      data-flush={flush}
+    >
       <Corner
         fill="bl"
         className={styles.cornerLeft}
