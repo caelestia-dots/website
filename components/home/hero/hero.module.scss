@@ -51,6 +51,23 @@
     gap: 10px;
     padding: 60px 24px clamp(60px, 11svh, 120px);
     text-align: center;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -90px -25%;
+        background: radial-gradient(
+            closest-side,
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 30%, transparent),
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 22%, transparent) 35%,
+            color-mix(in srgb, var(--m3surfaceContainerLowest) 7%, transparent) 70%,
+            transparent
+        );
+    }
+
+    > * {
+        position: relative;
+    }
 }
 
 .title {
