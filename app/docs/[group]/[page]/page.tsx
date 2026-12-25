@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import prose from '@/components/docs/mdx/prose.module.scss';
 import { NextLink } from '@/components/docs/next-link';
 import { Toc } from '@/components/docs/toc';
+import { DocsToolbar } from '@/components/docs/toolbar';
 import { GROUPS } from '@/lib/docs/groups';
 import { parseHeadings } from '@/lib/docs/headings';
 import { loadSections, nextPage } from '@/lib/docs/pages';
@@ -37,10 +38,15 @@ export default async function Article(props: ArticleProps) {
   const { default: Content, metadata } = await load(props);
   const t = await getTranslations('Docs');
   const headings = await loadHeadings(group, page);
-  const next = nextPage(await loadSections(), `/docs/${group}/${page}`);
+  const sections = await loadSections();
+  const next = nextPage(sections, `/docs/${group}/${page}`);
 
   return (
     <>
+      <DocsToolbar
+        sections={sections}
+        headings={headings}
+      />
       <article>
         <p className={styles.group}>{GROUPS.find(({ id }) => id === group)!.title}</p>
         <h1 className={styles.title}>{metadata.title}</h1>

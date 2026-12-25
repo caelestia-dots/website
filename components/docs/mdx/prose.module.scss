@@ -7,7 +7,7 @@
     h2,
     h3 {
         color: var(--m3onSurface);
-        font-weight: 500;
+        font-weight: 400;
         scroll-margin-top: 108px;
     }
 
@@ -150,6 +150,10 @@
 }
 
 @media (width < 900px) {
+    :where(.prose) :is(h2, h3) {
+        scroll-margin-top: 148px;
+    }
+
     :where(.prose) h2 {
         margin-top: 40px;
         font-size: 28px;

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import styles from './toc.module.scss';
 import type { Heading } from '@/lib/docs/headings';
 
-const READING_LINE = 140;
+const READING_LINE = 150;
 
 const subscribe = (onChange: () => void) => {
   addEventListener('scroll', onChange, { passive: true });

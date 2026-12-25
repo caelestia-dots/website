@@ -89,7 +89,8 @@ test('opening a link to a heading lands on it', async ({ page }) => {
     const heading = page.getByRole('heading', { name: 'Shell only' });
     await expect(heading).toBeInViewport();
     expect((await heading.boundingBox())!.y).toBeGreaterThan(76);
-    await expect(page.locator('[aria-current="location"]')).toHaveText(['Shell only']);
+    const toc = page.getByRole('navigation', { name: 'On this page' });
+    await expect(toc.locator('[aria-current="location"]')).toHaveText(['Shell only']);
 });
 
 test('code blocks use the code font', async ({ page }) => {
