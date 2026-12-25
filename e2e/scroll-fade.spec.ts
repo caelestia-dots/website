@@ -7,7 +7,6 @@ const SECTIONS = {
 };
 
 interface Frame {
-    time: number;
     opacities: number[];
     shifts: number[];
 }
@@ -34,7 +33,6 @@ const scrollInside = (page: Page, section: string, edge: 'top' | 'bottom', dista
             while (performance.now() < start + 150 || moving()) {
                 await new Promise(requestAnimationFrame);
                 frames.push({
-                    time: performance.now(),
                     opacities: items.map((item) => Number(getComputedStyle(item).opacity)),
                     shifts: items.map(
                         (item) => parseFloat(getComputedStyle(item).translate.split(' ')[1]) || 0
@@ -69,22 +67,30 @@ for (const [name, section] of Object.entries(SECTIONS)) {
     });
 }
 
-const fadeStarts = async (page: Page, section: string) => {
+/** How long each item waits, read from its transition as the section starts to fade in. */
+const fadeDelays = async (page: Page, section: string) => {
     await open(page, section);
-    const frames = await scrollInside(page, section, 'bottom', THRESHOLD + 40);
-    return frames[0].opacities.map(
-        (_, i) => frames.find(({ opacities }) => opacities[i] > 0)!.time
-    );
+    return page.locator(section).evaluate(async (element, inset) => {
+        const { top } = element.getBoundingClientRect();
+        scrollTo({ top: scrollY + top - innerHeight + inset, behavior: 'instant' });
+        while (element.hasAttribute('data-faded')) await new Promise(requestAnimationFrame);
+        return [...element.querySelectorAll('[data-fade]')].map((item) => {
+            const fade = item
+                .getAnimations()
+                .find((a) => (a as CSSTransition).transitionProperty === 'opacity')!;
+            return fade.effect!.getTiming().delay!;
+        });
+    }, THRESHOLD + 40);
 };
 
 test('modules fade in heading first, then cards in reading order', async ({ page }) => {
-    const starts = await fadeStarts(page, SECTIONS.modules);
-    expect(starts).toHaveLength(9);
-    expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
+    const delays = await fadeDelays(page, SECTIONS.modules);
+    expect(delays).toHaveLength(9);
+    expect(delays).toEqual([...new Set(delays)].sort((a, b) => a - b));
 });
 
 test('showcase fades in heading first, then clips from the centre out', async ({ page }) => {
-    const [heading, left, centre, right, farRight, hidden, farLeft, control] = await fadeStarts(
+    const [heading, left, centre, right, farRight, hidden, farLeft, control] = await fadeDelays(
         page,
         SECTIONS.showcase
     );
