@@ -1,94 +1,25 @@
 @use '../../../app/controls';
 @use '../../../app/surfaces';
 
-$slide: var(--motion-default-spatial);
-
-.toolbar {
-    @include surfaces.shadow;
-
-    position: sticky;
-    top: 84px;
-    z-index: 1;
-    display: flex;
-    gap: 2px;
-    margin-bottom: 32px;
-}
-
 .button {
     @include controls.state-layer;
 
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 48px;
-    border-radius: 24px 8px 8px 24px;
-    background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3surfaceContainer));
-    color: color-mix(in srgb, var(--m3onPrimary) var(--mix), var(--m3onSurface));
-    font-size: 14px;
-    font-weight: 500;
-    list-style: none;
+    position: absolute;
+    top: 18px;
+    left: 16px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    color: var(--m3onSurface);
     cursor: pointer;
-    transition:
-        border-radius var(--motion-fast-spatial),
-        --mix var(--motion-slow-effects);
-
-    &::-webkit-details-marker {
-        display: none;
-    }
+    transition: border-radius var(--motion-fast-spatial);
 
     &:active {
         border-radius: 12px;
     }
-
-    &:has(+ .menu[open]) {
-        --mix: 100%;
-
-        border-radius: 24px;
-    }
-
-    .toolbar:not(:has(.contents)) > & {
-        border-radius: 24px;
-    }
-}
-
-.icon {
-    width: 20px;
-    height: 20px;
-}
-
-.contents {
-    flex: 1;
-
-    > .button {
-        border-radius: 8px 24px 24px 8px;
-    }
-
-    &[open] > .button {
-        --mix: 100%;
-
-        border-radius: 24px;
-    }
-}
-
-.arrow {
-    transition: rotate var(--motion-fast-spatial);
-
-    [open] > .button > & {
-        rotate: 180deg;
-    }
-}
-
-.list {
-    position: absolute;
-    top: calc(100% + 8px);
-    inset-inline: 0;
-    max-height: calc(100svh - 156px);
-    padding: 16px;
-    overflow-y: auto;
-    border-radius: 24px;
-    background-color: var(--m3surfaceContainerHigh);
 }
 
 .menu {
@@ -101,9 +32,6 @@ $slide: var(--motion-default-spatial);
     margin: 0;
     overflow: clip;
     background: none;
-    transition:
-        display $slide allow-discrete,
-        overlay $slide allow-discrete;
 
     &::backdrop {
         background: none;
@@ -124,11 +52,11 @@ $slide: var(--motion-default-spatial);
     @include surfaces.shadow;
 }
 
-/* The solid outline leaves a rounded view of the page, above a strip along the bottom. */
+/* The solid outline rounds the page's corner where the nav meets the window edge. */
 .window {
     position: absolute;
-    inset: 0 0 8px;
-    border-radius: 0 28px 28px 0;
+    inset: 0 0 -40px;
+    border-top-right-radius: 28px;
     box-shadow: 0 0 0 28px var(--frame);
 }
 
@@ -145,7 +73,7 @@ $slide: var(--motion-default-spatial);
     width: min(312px, 100% - 64px);
     background-color: var(--frame);
     translate: calc(-100% - 28px) 0;
-    transition: translate $slide;
+    transition: translate var(--motion-slow-effects);
 
     /* Covers the edge while the slide overshoots. */
     &::before {
@@ -158,7 +86,7 @@ $slide: var(--motion-default-spatial);
     }
 }
 
-.menu[open] {
+.menu[open]:not([data-closing]) {
     .scrim,
     .window {
         opacity: 1;
@@ -170,6 +98,7 @@ $slide: var(--motion-default-spatial);
 
     .panel {
         translate: 0;
+        transition: translate var(--motion-default-spatial);
 
         @starting-style {
             translate: calc(-100% - 28px) 0;
@@ -179,6 +108,7 @@ $slide: var(--motion-default-spatial);
 
 .pages {
     --row: 44px;
+    --toc-gap: 12px;
 
     height: 100%;
     padding: 8px 16px 16px;
@@ -201,15 +131,15 @@ $slide: var(--motion-default-spatial);
 }
 
 .cornerBottom {
-    bottom: 8px;
+    bottom: 0;
 }
 
-:global(:root):has(.menu[open]) {
+:global(:root):has(.menu[open]:not([data-closing])) {
     overflow: hidden;
 }
 
 @media (width >= 900px) {
-    .toolbar {
+    .button {
         display: none;
     }
 }

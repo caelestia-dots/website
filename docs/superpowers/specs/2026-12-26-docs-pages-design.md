@@ -201,20 +201,21 @@ The primary button shows where you are. The other is tonal.
 | ------------- | -------------------------------------------------- |
 | 1280px and up | All three columns                                  |
 | 900 to 1279px | Sidebar and article, no "On this page" (call)      |
-| Under 900px   | One column with Menu and "On this page" buttons    |
+| Under 900px   | One column with a menu button in the nav           |
 
 Under 900px:
 
 - The nav is a full-width bar. Under 640px its buttons are icons only
   and the socials move to the footer, as they do today.
-- Menu and "On this page" are two joined buttons above the article.
-  They stay pinned under the nav while scrolling.
-- Menu slides the page list out of the left edge. It joins the nav at
-  the top and a border at the bottom with inverted corners. That border
-  slides in and out with it.
-- The menu dims the page. It closes on a page choice, a tap outside or
-  Escape, and keeps keyboard focus inside while open. (call)
-- "On this page" opens a short list below its button. (call)
+- A menu button sits left of the logo on every docs page, and the
+  "Caelestia" wordmark hides to make room for it.
+- It slides the page list out of the left edge, down to the bottom of
+  the window. Inverted corners join it to the nav and the window edge.
+- The menu casts the nav's shadow and dims the page. It closes on a page
+  choice, a tap outside or Escape, sliding back out, and keeps keyboard
+  focus inside while open.
+- The current page's sections are listed under its name in the menu, in
+  place of "On this page".
 - Docs landing cards stack in one column.
 - The footer stacks and centres its logo, links and icons.
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import styles from './header.module.scss';
 import { getTranslations } from 'next-intl/server';
 import { SchemePicker } from '@/components/layout/scheme-picker';
@@ -13,9 +14,11 @@ import { NavLinks } from './nav-links';
 interface HeaderProps {
   /** Joins the window edges instead of a page border. */
   borderless?: boolean;
+  /** A phone menu button, shown before the logo. */
+  menu?: ReactNode;
 }
 
-export const Header = async ({ borderless = false }: HeaderProps) => {
+export const Header = async ({ borderless = false, menu }: HeaderProps) => {
   const t = await getTranslations('Nav');
 
   return (
@@ -23,6 +26,7 @@ export const Header = async ({ borderless = false }: HeaderProps) => {
       className={styles.header}
       data-blob-root
       data-borderless={borderless}
+      data-menu={!!menu}
     >
       {!borderless && <BorderTracker />}
       <BlobCanvas className={styles.canvas} />
@@ -31,6 +35,7 @@ export const Header = async ({ borderless = false }: HeaderProps) => {
         className={styles.frame}
         data-blob-frame
       />
+      {menu}
       <nav
         className={styles.nav}
         aria-label={t('label')}

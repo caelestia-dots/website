@@ -1,7 +1,7 @@
 .link {
     position: relative;
     display: block;
-    padding: 6px 8px 6px 20px;
+    padding: var(--toc-gap, 6px) 8px var(--toc-gap, 6px) 20px;
     border-radius: 8px;
     font-size: 14px;
     line-height: 20px;
@@ -9,7 +9,7 @@
     &::before {
         content: '';
         position: absolute;
-        top: 6px;
+        top: var(--toc-gap, 6px);
         left: 4px;
         width: 4px;
         height: 20px;

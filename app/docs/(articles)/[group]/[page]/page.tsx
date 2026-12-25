@@ -1,14 +1,10 @@
 import type { Metadata } from 'next';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import styles from './page.module.scss';
 import { getTranslations } from 'next-intl/server';
 import prose from '@/components/docs/mdx/prose.module.scss';
 import { NextLink } from '@/components/docs/next-link';
 import { Toc } from '@/components/docs/toc';
-import { DocsToolbar } from '@/components/docs/toolbar';
 import { GROUPS } from '@/lib/docs/groups';
-import { parseHeadings } from '@/lib/docs/headings';
 import { loadSections, nextPage } from '@/lib/docs/pages';
 
 interface ArticleProps {
@@ -19,11 +15,6 @@ const load = async ({ params }: ArticleProps) => {
   const { group, page } = await params;
   return import(`@/content/docs/${group}/${page}.mdx`);
 };
-
-const loadHeadings = async (group: string, page: string) =>
-  parseHeadings(
-    await readFile(path.join(process.cwd(), 'content/docs', group, `${page}.mdx`), 'utf8')
-  );
 
 export const dynamicParams = false;
 
@@ -37,9 +28,11 @@ export default async function Article(props: ArticleProps) {
   const { group, page } = await props.params;
   const { default: Content, metadata } = await load(props);
   const t = await getTranslations('Docs');
-  const headings = await loadHeadings(group, page);
   const sections = await loadSections();
-  const next = nextPage(sections, `/docs/${group}/${page}`);
+  const section = sections.find(({ id }) => id === group)!;
+  const href = `/docs/${group}/${page}`;
+  const { headings } = section.pages.find((entry) => entry.href === href)!;
+  const next = nextPage(sections, href);
 
   return (
     <>
@@ -47,12 +40,8 @@ export default async function Article(props: ArticleProps) {
         aria-hidden
         className={styles.top}
       />
-      <DocsToolbar
-        sections={sections}
-        headings={headings}
-      />
       <article>
-        <p className={styles.group}>{GROUPS.find(({ id }) => id === group)!.title}</p>
+        <p className={styles.group}>{section.title}</p>
         <h1 className={styles.title}>{metadata.title}</h1>
         <p className={styles.intro}>{metadata.description}</p>
         <div className={prose.prose}>

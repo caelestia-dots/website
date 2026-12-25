@@ -7,8 +7,6 @@ test.use({ viewport: { width: 412, height: 917 } });
 
 const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Docs pages' });
-const contents = (page: Page) => page.getByRole('main').locator('summary', { hasText: 'On this' });
-const list = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
 
 const openMenu = async (page: Page) => {
     await page.goto(INSTALL);
@@ -18,7 +16,7 @@ const openMenu = async (page: Page) => {
 
 test('the menu lists every page and closes on Escape', async ({ page }) => {
     await openMenu(page);
-    await expect(menu(page).getByRole('link')).toHaveCount(17);
+    await expect(menu(page).locator('a[href^="/docs/"]')).toHaveCount(17);
     await page.keyboard.press('Escape');
     await expect(menu(page)).toBeHidden();
     await expect(menuButton(page)).toBeFocused();
@@ -85,42 +83,6 @@ test('the page behind the menu does not scroll', async ({ page }) => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test('the toolbar stays below the nav', async ({ page }) => {
-    await page.goto(INSTALL);
-    await page.evaluate(() => scrollTo(0, 900));
-    await expect.poll(async () => (await menuButton(page).boundingBox())!.y).toBe(84);
-});
-
-test('"On this page" jumps to a heading and closes', async ({ page }) => {
-    await page.goto(INSTALL);
-    await contents(page).click();
-    await expect(list(page).getByRole('link')).toHaveCount(3);
-    await list(page).getByRole('link', { name: 'Shell only' }).click();
-    await expect(list(page)).toBeHidden();
-    const heading = page.getByRole('heading', { name: 'Shell only' });
-    await expect(heading).toBeInViewport();
-    expect((await heading.boundingBox())!.y).toBeGreaterThan(132);
-    await contents(page).click();
-    await expect(list(page).locator('[aria-current="location"]')).toHaveText(['Shell only']);
-});
-
-test('"On this page" closes on Escape and on an outside tap', async ({ page }) => {
-    await page.goto(INSTALL);
-    await contents(page).click();
-    await expect(list(page)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(list(page)).toBeHidden();
-    await contents(page).click();
-    await page.mouse.click(60, 700);
-    await expect(list(page)).toBeHidden();
-});
-
-test('a page without headings only offers the menu', async ({ page }) => {
-    await page.goto('/docs/getting-started/updating');
-    await expect(menuButton(page)).toBeVisible();
-    await expect(contents(page)).toHaveCount(0);
-});
-
 test.describe('with touch', () => {
     test.use({ hasTouch: true });
 
@@ -137,29 +99,101 @@ test.describe('with touch', () => {
     });
 });
 
-test('the menu and the strip below cast a shadow on the page', async ({ page }) => {
+test('the menu button stays in the nav', async ({ page }) => {
+    await page.goto(INSTALL);
+    const resting = await menuButton(page).boundingBox();
+    expect(resting).toMatchObject({ y: 18, height: 40 });
+    await page.evaluate(() => scrollTo(0, 900));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+    expect(await menuButton(page).boundingBox()).toEqual(resting);
+});
+
+test('the menu lists the sections of the current page only', async ({ page }) => {
+    await openMenu(page);
+    const sections = menu(page).locator('a[href^="#"]');
+    await expect(sections).toHaveText(['Full desktop', 'Shell only', 'Start the shell']);
+    await sections.nth(1).click();
+    await expect(menu(page)).toBeHidden();
+    const heading = page.getByRole('heading', { name: 'Shell only' });
+    await expect(heading).toBeInViewport();
+    expect((await heading.boundingBox())!.y).toBeGreaterThan(76);
+    await menuButton(page).click();
+    await expect(menu(page).locator('[aria-current="location"]')).toHaveText(['Shell only']);
+    await menu(page).getByRole('link', { name: 'Updating' }).click();
+    await expect(page).toHaveURL('/docs/getting-started/updating');
+    await menuButton(page).click();
+    await expect(sections).toHaveCount(0);
+});
+
+test('going back closes the menu', async ({ page }) => {
+    await page.goto('/docs');
+    await page.getByRole('main').getByRole('link', { name: 'Install', exact: true }).click();
+    await expect(page).toHaveURL(INSTALL);
+    await menuButton(page).click();
+    await expect(menu(page)).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL('/docs');
+    await expect(menu(page)).toBeHidden();
+});
+
+test('the menu runs to the bottom of the window and casts a shadow', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/docs/getting-started/updating');
     await menuButton(page).click();
     await expect(menu(page)).toBeVisible();
     await page.waitForTimeout(700);
-    const [besideMenu, aboveStrip, open] = await pixels(page, [
-        [313, 800],
-        [360, 907],
-        [360, 800],
+    const [beside, open, bottom] = await pixels(page, [
+        [313, 700],
+        [380, 700],
+        [380, 916],
     ]);
-    expect(besideMenu[0]).toBeLessThan(open[0]);
-    expect(aboveStrip[0]).toBeLessThan(open[0]);
+    expect(beside[0]).toBeLessThan(open[0]);
+    expect(bottom[0]).toBeLessThan(120);
 });
 
-test('the toolbar buttons cast the same shadow as the nav', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto(INSTALL);
-    const [belowMenu, belowContents, open] = await pixels(page, [
-        [100, 141],
-        [300, 141],
-        [100, 160],
-    ]);
-    expect(belowMenu[0]).toBeLessThan(open[0]);
-    expect(belowContents).toEqual(belowMenu);
+for (const width of [899, 640, 360])
+    test(`the nav fits the menu button at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(INSTALL);
+        const right = async (locator: ReturnType<Page['locator']>) => {
+            const box = (await locator.boundingBox())!;
+            return box.x + box.width;
+        };
+        const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+        const logo = nav.getByRole('link', { name: 'Caelestia' });
+        const install = nav.getByRole('link', { name: 'Install' });
+        expect(await right(menuButton(page))).toBeLessThanOrEqual((await logo.boundingBox())!.x);
+        expect(await right(logo)).toBeLessThanOrEqual((await install.boundingBox())!.x);
+        const last = nav.getByRole('link').filter({ visible: true }).last();
+        expect(await right(last)).toBeLessThanOrEqual(
+            (await page.getByRole('button', { name: 'Colour scheme' }).boundingBox())!.x
+        );
+    });
+
+test('the landing page has no menu button', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Caelestia' }).first()).toBeVisible();
+    await expect(menuButton(page)).toHaveCount(0);
 });
+
+for (const how of ['Escape', 'a link'])
+    test(`the menu slides out before closing on ${how}`, async ({ page }) => {
+        await openMenu(page);
+        await page.waitForTimeout(700);
+        await page.evaluate(() => {
+            const dialog = document.querySelector('dialog')!;
+            const panel = dialog.querySelector('nav')!;
+            const seen: number[] = [];
+            Object.assign(window, { seen });
+            const sample = () => {
+                if (dialog.open) seen.push(panel.getBoundingClientRect().x);
+                requestAnimationFrame(sample);
+            };
+            sample();
+        });
+        if (how === 'Escape') await page.keyboard.press('Escape');
+        else await menu(page).getByRole('link', { name: 'Shell only' }).click();
+        await expect(page.locator('dialog[open]')).toHaveCount(0);
+        const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+        expect(seen.filter((x) => x < -5 && x > -300).length).toBeGreaterThan(2);
+    });

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent } from 'react';
-import styles from './toolbar.module.scss';
+import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react';
+import { usePathname } from 'next/navigation';
+import styles from './menu.module.scss';
 import { useTranslations } from 'next-intl';
 import { DocsNav } from '@/components/docs/nav';
 import { Corner } from '@/components/ui/corner';
@@ -9,10 +10,25 @@ import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
 import type { DocsSection } from '@/lib/docs/pages';
 
-export const Menu = ({ sections }: { sections: DocsSection[] }) => {
+/** Slides out first, as not every browser can animate a dialog that has closed. */
+const slideOut = async (dialog: HTMLDialogElement) => {
+  if (!dialog.open || 'closing' in dialog.dataset) return;
+  dialog.dataset.closing = '';
+  await Promise.allSettled(
+    dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)
+  );
+  dialog.close();
+};
+
+export const DocsMenu = ({ sections }: { sections: DocsSection[] }) => {
   const t = useTranslations('Docs');
+  const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    slideOut(dialog.current!);
+  }, [path]);
 
   useEffect(() => {
     const wide = matchMedia('(width >= 900px)');
@@ -27,11 +43,16 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
   };
 
   const closeOutside = (event: MouseEvent) => {
-    if (!panel.current!.contains(event.target as Node)) dialog.current!.close();
+    if (!panel.current!.contains(event.target as Node)) slideOut(dialog.current!);
   };
 
   const closeOnLink = (event: MouseEvent) => {
-    if ((event.target as Element).closest('a')) dialog.current!.close();
+    if ((event.target as Element).closest('a')) slideOut(dialog.current!);
+  };
+
+  const closeOnCancel = (event: SyntheticEvent) => {
+    event.preventDefault();
+    slideOut(dialog.current!);
   };
 
   return (
@@ -39,14 +60,11 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
       <button
         type="button"
         className={styles.button}
+        aria-label={t('menu')}
         aria-haspopup="dialog"
         onClick={open}
       >
-        <MaskIcon
-          src="/icons/menu.svg"
-          className={styles.icon}
-        />
-        {t('menu')}
+        <MaskIcon src="/icons/menu.svg" />
         <Ripple />
       </button>
       <dialog
@@ -54,6 +72,8 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
         className={styles.menu}
         aria-label={t('pages')}
         onClick={closeOutside}
+        onCancel={closeOnCancel}
+        onClose={() => delete dialog.current!.dataset.closing}
       >
         <div className={styles.scrim} />
         <div className={styles.surface}>
@@ -67,7 +87,10 @@ export const Menu = ({ sections }: { sections: DocsSection[] }) => {
               className={styles.pages}
               aria-label={t('pages')}
             >
-              <DocsNav sections={sections} />
+              <DocsNav
+                sections={sections}
+                showHeadings
+              />
             </nav>
             <Corner
               fill="tl"

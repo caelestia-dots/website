@@ -4,9 +4,16 @@ import { useId } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './nav.module.scss';
+import { Toc } from '@/components/docs/toc';
 import type { DocsSection } from '@/lib/docs/pages';
 
-export const DocsNav = ({ sections }: { sections: DocsSection[] }) => {
+interface DocsNavProps {
+  sections: DocsSection[];
+  /** Lists the headings of the current page under its link. */
+  showHeadings?: boolean;
+}
+
+export const DocsNav = ({ sections, showHeadings = false }: DocsNavProps) => {
   const path = usePathname();
   const prefix = useId();
 
@@ -33,6 +40,11 @@ export const DocsNav = ({ sections }: { sections: DocsSection[] }) => {
                 >
                   {page.title}
                 </Link>
+                {showHeadings && page.href === path && page.headings.length > 0 && (
+                  <div className={styles.headings}>
+                    <Toc headings={page.headings} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

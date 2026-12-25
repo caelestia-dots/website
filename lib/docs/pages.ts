@@ -1,9 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { GROUPS, type DocsGroup } from './groups';
+import { parseHeadings, type Heading } from './headings';
 
 export interface DocsPage {
     href: string;
     title: string;
     description: string;
+    headings: Heading[];
 }
 
 export interface DocsSection extends Omit<DocsGroup, 'pages'> {
@@ -12,7 +16,11 @@ export interface DocsSection extends Omit<DocsGroup, 'pages'> {
 
 const loadPage = async (group: string, page: string): Promise<DocsPage> => {
     const { metadata } = await import(`@/content/docs/${group}/${page}.mdx`);
-    return { href: `/docs/${group}/${page}`, ...metadata };
+    const source = await readFile(
+        path.join(process.cwd(), 'content/docs', group, `${page}.mdx`),
+        'utf8'
+    );
+    return { href: `/docs/${group}/${page}`, ...metadata, headings: parseHeadings(source) };
 };
 
 export const loadSections = (): Promise<DocsSection[]> =>

@@ -223,6 +223,14 @@
         border-radius: 0;
     }
 
+    [data-menu='true'] > .nav {
+        padding-left: 64px;
+
+        [data-wordmark] {
+            display: none;
+        }
+    }
+
     .cornerLeft,
     .cornerRight {
         display: none;
