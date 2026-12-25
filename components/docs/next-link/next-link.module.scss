@@ -1,0 +1,53 @@
+@use '../../../app/controls';
+
+.link {
+    @include controls.state-layer;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding: 20px 24px;
+    border-radius: 32px;
+    background-color: var(--m3primaryContainer);
+    color: var(--m3onPrimaryContainer);
+}
+
+.label,
+.title {
+    display: block;
+}
+
+.label {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 28px;
+}
+
+.arrow {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: var(--m3onPrimary);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--m3primary);
+        mask: url('/shapes/cookie-9.svg') center / contain no-repeat;
+    }
+
+    > * {
+        position: relative;
+    }
+}

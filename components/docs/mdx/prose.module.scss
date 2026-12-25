@@ -1,0 +1,33 @@
+.prose {
+    h2 {
+        margin: 56px 0 16px;
+        color: var(--m3onSurface);
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 40px;
+        scroll-margin-top: 108px;
+    }
+
+    p {
+        margin: 16px 0;
+        color: var(--m3onSurfaceVariant);
+        font-size: 16px;
+        line-height: 26px;
+    }
+
+    > :first-child {
+        margin-top: 0;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+@media (width < 900px) {
+    .prose h2 {
+        margin-top: 40px;
+        font-size: 28px;
+        line-height: 36px;
+    }
+}

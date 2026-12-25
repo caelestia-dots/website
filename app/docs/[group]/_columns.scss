@@ -1,0 +1,8 @@
+@mixin side-column {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    max-height: calc(100svh - 116px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}

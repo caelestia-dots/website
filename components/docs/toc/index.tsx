@@ -1,0 +1,49 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import styles from './toc.module.scss';
+import type { Heading } from '@/lib/docs/headings';
+
+const READING_LINE = 140;
+
+const subscribe = (onChange: () => void) => {
+  addEventListener('scroll', onChange, { passive: true });
+  addEventListener('resize', onChange);
+  return () => {
+    removeEventListener('scroll', onChange);
+    removeEventListener('resize', onChange);
+  };
+};
+
+const currentHeading = (headings: Heading[]) => {
+  const { scrollHeight, clientHeight } = document.documentElement;
+  if (scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1) return headings.at(-1)?.id;
+  const passed = headings.filter(
+    ({ id }) => document.getElementById(id)!.getBoundingClientRect().top <= READING_LINE
+  );
+  return (passed.at(-1) ?? headings[0])?.id;
+};
+
+export const Toc = ({ headings }: { headings: Heading[] }) => {
+  const current = useSyncExternalStore(
+    subscribe,
+    () => currentHeading(headings),
+    () => headings[0]?.id
+  );
+
+  return (
+    <ul className={styles.toc}>
+      {headings.map(({ id, text }) => (
+        <li key={id}>
+          <a
+            href={`#${id}`}
+            className={styles.link}
+            aria-current={id === current ? 'location' : undefined}
+          >
+            {text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+};

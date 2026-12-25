@@ -1,0 +1,33 @@
+@use './columns';
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 760px) minmax(180px, 1fr);
+    gap: clamp(32px, 4vw, 80px);
+    padding: 140px 16px 96px;
+}
+
+.sidebar {
+    @include columns.side-column;
+
+    justify-self: end;
+    width: 240px;
+}
+
+@media (width < 1280px) {
+    .columns {
+        grid-template-columns: 240px minmax(0, 760px);
+        justify-content: center;
+    }
+}
+
+@media (width < 900px) {
+    .columns {
+        display: block;
+        padding: 96px 16px 64px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+}

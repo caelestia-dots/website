@@ -1,0 +1,41 @@
+@use '../../../app/controls';
+
+.sections {
+    display: grid;
+    gap: 16px;
+}
+
+.title {
+    display: block;
+    padding: 4px 16px 8px;
+    color: var(--m3primary);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.pages {
+    display: grid;
+    gap: 2px;
+}
+
+.page {
+    @include controls.state-layer;
+
+    display: flex;
+    align-items: center;
+    height: var(--row, 36px);
+    padding: 0 16px;
+    border-radius: calc(var(--row, 36px) / 2);
+    font-size: 14px;
+
+    &[aria-current] {
+        background-color: var(--m3secondaryContainer);
+        color: var(--m3onSecondaryContainer);
+        font-weight: 500;
+    }
+
+    &:focus-visible {
+        outline-offset: -3px;
+    }
+}

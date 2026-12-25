@@ -84,5 +84,10 @@
     "github": "GitHub",
     "discord": "Discord",
     "kofi": "Ko-fi"
+  },
+  "Docs": {
+    "pages": "Docs pages",
+    "onThisPage": "On this page",
+    "next": "Next"
   }
 }

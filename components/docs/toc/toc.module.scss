@@ -1,0 +1,38 @@
+.link {
+    position: relative;
+    display: block;
+    padding: 6px 8px 6px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 20px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 6px;
+        left: 4px;
+        width: 4px;
+        height: 20px;
+        border-radius: 2px;
+        background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3outlineVariant));
+        transition: --mix var(--motion-slow-effects);
+    }
+
+    &:hover,
+    &[aria-current] {
+        color: var(--m3onSurface);
+    }
+
+    &[aria-current] {
+        font-weight: 500;
+
+        &::before {
+            --mix: 100%;
+        }
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+        outline-offset: -3px;
+    }
+}
