@@ -43,6 +43,10 @@ export default async function Article(props: ArticleProps) {
 
   return (
     <>
+      <span
+        aria-hidden
+        className={styles.top}
+      />
       <DocsToolbar
         sections={sections}
         headings={headings}

@@ -99,3 +99,43 @@ test('side columns drop away as the page narrows', async ({ page }) => {
         await expect(toc(page)).toBeVisible({ visible: hasToc });
     }
 });
+
+test('the next page opens at its top', async ({ page }) => {
+    await page.goto(INSTALL);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await next(page).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('First steps');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('going back returns to the same place', async ({ page }) => {
+    await page.goto(INSTALL);
+    await page.evaluate(() => scrollTo(0, 700));
+    await sidebar(page).getByRole('link', { name: 'Updating' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Updating');
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(700);
+});
+
+test('the sidebar keeps its place when the group changes', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 700 });
+    await page.goto(INSTALL);
+    const link = sidebar(page).getByRole('link', { name: 'FAQ' });
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FAQ');
+    await expect(link).toBeInViewport();
+});
+
+for (const from of ['/', '/docs', UPDATING])
+    test(`Install opens from ${from} without a page load`, async ({ page }) => {
+        const errors: Error[] = [];
+        page.on('pageerror', (error) => errors.push(error));
+        await page.goto(from);
+        await page
+            .getByRole('navigation', { name: 'Main', exact: true })
+            .getByRole('link', { name: 'Install' })
+            .click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Install');
+        await expect(toc(page).locator('[aria-current="location"]')).toHaveText(['Full desktop']);
+        expect(errors).toEqual([]);
+    });
