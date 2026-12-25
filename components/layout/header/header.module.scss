@@ -16,7 +16,7 @@
     z-index: 10;
     height: 0;
     overflow-x: clip;
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
+    @include surfaces.shadow;
     clip-path: inset(var(--border-top) var(--edge) -600px var(--edge));
     transition: --edge var(--motion-slow-effects);
 
@@ -202,7 +202,7 @@
 
     .canvas {
         clip-path: inset(var(--border-top) var(--edge) 0);
-        filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
+        @include surfaces.shadow;
     }
 
     .nav {

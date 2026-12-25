@@ -1,8 +1,11 @@
 @use '../../../app/controls';
+@use '../../../app/surfaces';
 
 $slide: var(--motion-default-spatial);
 
 .toolbar {
+    @include surfaces.shadow;
+
     position: sticky;
     top: 84px;
     z-index: 1;
@@ -86,7 +89,6 @@ $slide: var(--motion-default-spatial);
     overflow-y: auto;
     border-radius: 24px;
     background-color: var(--m3surfaceContainerHigh);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--m3shadow) 40%, transparent);
 }
 
 .menu {
@@ -119,7 +121,7 @@ $slide: var(--motion-default-spatial);
 }
 
 .surface {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m3shadow) 40%, transparent));
+    @include surfaces.shadow;
 }
 
 /* The solid outline leaves a rounded view of the page, above a strip along the bottom. */

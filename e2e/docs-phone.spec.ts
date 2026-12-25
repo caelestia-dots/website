@@ -151,3 +151,15 @@ test('the menu and the strip below cast a shadow on the page', async ({ page }) 
     expect(besideMenu[0]).toBeLessThan(open[0]);
     expect(aboveStrip[0]).toBeLessThan(open[0]);
 });
+
+test('the toolbar buttons cast the same shadow as the nav', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(INSTALL);
+    const [belowMenu, belowContents, open] = await pixels(page, [
+        [100, 141],
+        [300, 141],
+        [100, 160],
+    ]);
+    expect(belowMenu[0]).toBeLessThan(open[0]);
+    expect(belowContents).toEqual(belowMenu);
+});
