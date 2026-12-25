@@ -18,9 +18,9 @@ const subscribe = (onChange: () => void) => {
 const currentHeading = (headings: Heading[]) => {
   const { scrollHeight, clientHeight } = document.documentElement;
   if (scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1) return headings.at(-1)?.id;
-  const passed = headings.filter(
-    ({ id }) => document.getElementById(id)!.getBoundingClientRect().top <= READING_LINE
-  );
+  // Client navigation renders this list before the article is in the document.
+  const top = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+  const passed = headings.filter(({ id }) => top(id) <= READING_LINE);
   return (passed.at(-1) ?? headings[0])?.id;
 };
 
