@@ -386,16 +386,30 @@ test('scrolling the page does not cut a glide short', async ({ page }) => {
 
 test('a horizontal swipe snaps to the next clip before its momentum ends', async ({ page }) => {
     const [x, y] = await centre(page, 1);
-    await page.mouse.move(x, y);
     const start = await position(page);
+    const cdp = await page.context().newCDPSession(page);
+    // Stamped 16ms apart like a trackpad's, so slow delivery cannot split the swipe in two.
+    let timestamp = Date.now() / 1000;
     const swipe = async (events: number, distance: number) => {
         for (let i = 0; i < events; i++) {
-            await page.mouse.wheel(distance, 0);
-            await page.waitForTimeout(16);
+            timestamp += 0.016;
+            await cdp.send('Input.dispatchMouseEvent', {
+                type: 'mouseWheel',
+                x,
+                y,
+                deltaX: distance,
+                deltaY: 0,
+                timestamp,
+            });
         }
     };
+    const moveWithMomentum = async () => {
+        await swipe(1, 1);
+        return (await position(page)) - start;
+    };
     await swipe(15, 30);
-    await swipe(50, 1);
+    await expect.poll(moveWithMomentum, { intervals: [16] }).toBeCloseTo(1, 1);
+    await swipe(20, 1);
     expect((await position(page)) - start).toBeCloseTo(1, 1);
     await expect.poll(async () => (await position(page)) - start).toBeCloseTo(1, 2);
 });

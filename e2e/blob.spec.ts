@@ -202,15 +202,36 @@ const contentTransform = (page: Page) =>
         .locator('#scheme-drawer [data-blob-content]')
         .evaluate((e) => getComputedStyle(e).transform);
 
+/** Opens the picker with its slide tied to the paused page clock, not to real frames. */
+const openPickerOnClock = (page: Page) =>
+    page.getByRole('button', { name: 'Colour scheme' }).evaluate(async (button: HTMLElement) => {
+        button.click();
+        await Promise.resolve();
+        const slide = document
+            .querySelector('#scheme-drawer')!
+            .getAnimations()
+            .find((a) => (a as CSSTransition).transitionProperty === '--slide')!;
+        slide.pause();
+        const start = performance.now();
+        const follow = () => {
+            slide.currentTime = performance.now() - start;
+            if (slide.playState !== 'finished') requestAnimationFrame(follow);
+        };
+        follow();
+    });
+
 test('picker contents stretch as it moves, then settle', async ({ page }) => {
+    await page.clock.install();
     await loadHeader(page);
+    await page.clock.pauseAt(Date.now() + 60_000);
     await recordStretch(page);
-    await openPicker(page);
+    await openPickerOnClock(page);
+    await page.clock.runFor(1500);
     const matrices = (await stretches(page))
         .filter((transform) => transform !== 'none')
         .map((transform) => transform.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number));
     expect(matrices.some(([a, , , d]) => a > 1.004 && d < 1)).toBe(true);
-    await expect.poll(() => contentTransform(page)).toBe('none');
+    expect(await contentTransform(page)).toBe('none');
 });
 
 test('rapid toggling settles', async ({ page }) => {
