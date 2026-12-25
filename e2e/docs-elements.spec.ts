@@ -97,3 +97,11 @@ test('code blocks use the code font', async ({ page }) => {
     await page.goto(INSTALL);
     await expect(page.locator('pre code').first()).toHaveCSS('font-family', /caskaydiaCove/i);
 });
+
+test('the config folder note comes before the commands that need it', async ({ page }) => {
+    await page.goto(INSTALL);
+    await tab(page, 'Manual').click();
+    const panel = page.getByRole('tabpanel', { name: 'Manual' });
+    const note = (await panel.getByRole('note').boundingBox())!;
+    expect(note.y).toBeLessThan((await panel.locator('pre').boundingBox())!.y);
+});

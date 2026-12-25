@@ -118,6 +118,13 @@ Install everything the shell needs.
 
 Then clone the shell, build it and install it.
 
+<Callout kind="note">
+
+The commands below need `$XDG_CONFIG_HOME` to be set. If it is not, use the path to your config folder
+instead, which is usually `~/.config`.
+
+</Callout>
+
 ```sh
 cd $XDG_CONFIG_HOME/quickshell
 git clone https://github.com/caelestia-dots/shell.git caelestia
@@ -127,13 +134,6 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
 cmake --build build
 sudo cmake --install build
 ```
-
-<Callout kind="note">
-
-These commands need `$XDG_CONFIG_HOME` to be set. If it is not, use the path to your config folder
-instead, which is usually `~/.config`.
-
-</Callout>
 
 </Tab>
 </Tabs>
