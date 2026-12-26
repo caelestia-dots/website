@@ -41,7 +41,7 @@ export default async function Article(props: ArticleProps) {
         aria-hidden
         className={styles.top}
       />
-      <article>
+      <article data-swap>
         <p className={styles.group}>{section.title}</p>
         <h1 className={styles.title}>{metadata.title}</h1>
         <p className={styles.intro}>{metadata.description}</p>
@@ -53,6 +53,7 @@ export default async function Article(props: ArticleProps) {
       {headings.length > 0 && (
         <nav
           className={styles.toc}
+          data-swap
           aria-labelledby="on-this-page"
         >
           <p

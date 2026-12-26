@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styles from './frame.module.scss';
+import { PageSwap } from '@/components/docs/page-swap';
 
 export const DocsFrame = ({ children }: { children: ReactNode }) => (
   <main className={styles.frame}>
@@ -11,6 +12,6 @@ export const DocsFrame = ({ children }: { children: ReactNode }) => (
       <span />
       <span />
     </div>
-    {children}
+    <PageSwap>{children}</PageSwap>
   </main>
 );

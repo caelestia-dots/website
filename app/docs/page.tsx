@@ -14,7 +14,10 @@ export default async function DocsLanding() {
   const sections = await loadSections();
 
   return (
-    <div className={styles.landing}>
+    <div
+      className={styles.landing}
+      data-swap
+    >
       <h1 className={styles.title}>{t('title')}</h1>
       <p className={styles.intro}>{t('intro')}</p>
       <ul className={styles.cards}>

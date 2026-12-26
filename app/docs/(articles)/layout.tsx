@@ -11,6 +11,7 @@ export default async function ArticlesLayout({ children }: { children: ReactNode
     <div className={styles.columns}>
       <nav
         className={styles.sidebar}
+        data-swap
         aria-label={t('pages')}
       >
         <DocsNav sections={await loadSections()} />
