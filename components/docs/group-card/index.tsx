@@ -24,7 +24,7 @@ export const GroupCard = ({ section, featured }: GroupCardProps) => (
     <div className={styles.about}>
       <span className={styles.shape}>
         <MaskIcon
-          src={`/icons/${section.icon}.svg`}
+          src={`/icons/${section.icon}-fill.svg`}
           className={styles.icon}
         />
       </span>

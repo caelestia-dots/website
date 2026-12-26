@@ -11,11 +11,6 @@ export const Brand = () => (
     <span className={styles.logo}>
       <SVG src="/logo.svg" />
     </span>
-    <span
-      className={styles.wordmark}
-      data-wordmark
-    >
-      Caelestia
-    </span>
+    <span className={styles.wordmark}>Caelestia</span>
   </Link>
 );

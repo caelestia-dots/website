@@ -1,0 +1,418 @@
+@use '../../../app/controls';
+@use '../../../app/surfaces';
+
+.scrim,
+.sheet {
+    position: fixed;
+    z-index: 11;
+}
+
+.scrim {
+    inset: 0;
+    background-color: color-mix(in srgb, var(--m3scrim) 60%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-slow-effects);
+
+    [data-open='true'] > & {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Closed, only the top of the sheet shows, which makes up the bar. */
+.sheet {
+    @include surfaces.shadow;
+
+    inset-inline: 0;
+    bottom: 0;
+    translate: 0 calc(100% - var(--bar));
+    transition: translate var(--motion-default-spatial);
+
+    [data-open='true'] > & {
+        translate: 0;
+    }
+
+    /* Covers the edge while the slide overshoots. */
+    &::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        width: 100%;
+        height: 40px;
+        background-color: var(--frame);
+    }
+}
+
+.dialog {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 104px);
+    visibility: hidden;
+    transition: visibility var(--motion-default-spatial);
+
+    [data-open='true'] & {
+        visibility: visible;
+        transition: none;
+    }
+}
+
+.body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    /* Reaches behind the groups, so no gap opens while the sheet shrinks. */
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -100lvh;
+        background-color: var(--frame);
+        visibility: visible;
+    }
+}
+
+.cornerLeft,
+.cornerRight {
+    --radius: 28px;
+
+    bottom: calc(100% - 1px);
+    background-color: var(--frame);
+    visibility: visible;
+}
+
+.cornerLeft {
+    left: 0;
+}
+
+.cornerRight {
+    right: 0;
+}
+
+.backdrop {
+    position: absolute;
+    inset: 72px 0 0;
+    overflow: clip;
+    animation: appear var(--motion-slow-effects);
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: calc(50% - 95px);
+        right: -48px;
+        width: 190px;
+        height: 190px;
+        background-color: color-mix(in srgb, var(--m3primaryContainer) 40%, var(--frame));
+        mask: var(--shape) center / contain no-repeat;
+        animation: turn var(--motion-default-spatial);
+    }
+}
+
+.head {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    margin-top: 8px;
+    padding: 0 20px;
+    translate: 0 -8px;
+    transition: translate var(--motion-default-spatial);
+
+    [data-open='true'] & {
+        translate: 0;
+    }
+}
+
+.shape {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--m3onSecondaryContainer);
+    visibility: visible;
+    transition: color var(--motion-slow-effects);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: color-mix(
+            in srgb,
+            var(--m3primary) var(--mix),
+            var(--m3secondaryContainer)
+        );
+        mask: var(--shape) center / contain no-repeat;
+        transition: --mix var(--motion-slow-effects);
+    }
+
+    > * {
+        position: relative;
+    }
+
+    [data-open='true'] & {
+        color: var(--m3onPrimary);
+
+        &::before {
+            --mix: 100%;
+        }
+    }
+}
+
+.title {
+    margin: 0;
+    color: var(--m3onSurface);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 32px;
+    opacity: 0;
+    transition: opacity var(--motion-default-effects);
+    animation: appear var(--motion-slow-effects);
+
+    [data-open='true'] & {
+        opacity: 1;
+    }
+}
+
+.pages {
+    --row: 48px;
+    --row-text: 16px;
+    --toc-gap: 10px;
+
+    position: relative;
+    min-height: 0;
+    padding: 4px 16px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    animation: appear var(--motion-slow-effects);
+}
+
+.groups {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--frame);
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline: 16px;
+        height: 1px;
+        background-color: var(--m3outlineVariant);
+    }
+}
+
+.group {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    color: color-mix(in srgb, var(--m3onSurface) var(--mix), var(--m3onSurfaceVariant));
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+    transition: --mix var(--motion-slow-effects);
+
+    &[aria-pressed='true'] {
+        --mix: 100%;
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.indicator {
+    @include controls.state-layer;
+
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 32px;
+    border-radius: 16px;
+    color: color-mix(in srgb, var(--m3onSecondaryContainer) var(--mix), var(--m3onSurfaceVariant));
+    transition: --mix var(--motion-slow-effects);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        background-color: var(--m3secondaryContainer);
+        opacity: 0;
+        scale: 0.5 1;
+        transition:
+            opacity var(--motion-default-effects),
+            scale var(--motion-default-effects);
+    }
+
+    :hover > &::after {
+        opacity: 0.08;
+    }
+
+    :focus-visible > &::after {
+        opacity: 0.1;
+    }
+
+    [aria-pressed='true'] > & {
+        --mix: 100%;
+
+        &::before {
+            opacity: 1;
+            scale: 1;
+        }
+    }
+
+    :focus-visible > & {
+        outline: 3px solid var(--m3secondary);
+    }
+}
+
+.icon {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    font-size: 24px;
+    font-variation-settings: 'FILL' 0;
+    line-height: 1;
+    white-space: nowrap;
+    transition: font-variation-settings var(--motion-default-effects);
+
+    [aria-pressed='true'] & {
+        font-variation-settings: 'FILL' 1;
+    }
+}
+
+.bar {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: var(--bar);
+    transition: opacity var(--motion-default-effects);
+
+    [data-open='true'] & {
+        opacity: 0;
+    }
+}
+
+.surface {
+    @include controls.state-layer;
+
+    --radius: 28px;
+    --rise: 27px;
+    --curve: transparent calc(100% - 0.5px), #000 calc(100% + 0.5px);
+
+    position: absolute;
+    inset: calc(-1 * var(--rise)) 0 0;
+    padding-top: var(--rise);
+    color: var(--m3onSurface);
+    mask:
+        linear-gradient(#000, #000) bottom / 100% calc(100% - var(--rise)) no-repeat,
+        radial-gradient(circle var(--radius) at 100% 0, var(--curve)) top left / var(--radius)
+            var(--radius) no-repeat,
+        radial-gradient(circle var(--radius) at 0 0, var(--curve)) top right / var(--radius)
+            var(--radius) no-repeat;
+    pointer-events: none;
+
+    &:has(:focus-visible)::after {
+        opacity: 0.1;
+    }
+}
+
+.trigger {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0 92px calc(var(--bar) - 64px) 80px;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+        outline-offset: -3px;
+    }
+}
+
+.page,
+.position {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page {
+    color: var(--m3onSurface);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.position {
+    color: var(--m3onSurfaceVariant);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.next {
+    @include controls.state-layer;
+
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 48px;
+    border-radius: 24px;
+    background-color: var(--m3primary);
+    color: var(--m3onPrimary);
+    transition: border-radius var(--motion-fast-spatial);
+
+    &:active {
+        border-radius: 12px;
+    }
+}
+
+:global(:root):has(.root[data-open='true']) {
+    overflow: hidden;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes turn {
+    from {
+        rotate: -30deg;
+        scale: 0.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .backdrop::before,
+    .title,
+    .pages {
+        animation: none;
+    }
+}
+
+@media (width >= 900px) {
+    .root {
+        display: none;
+    }
+}

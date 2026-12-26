@@ -95,6 +95,8 @@
     "warning": "Warning",
     "title": "Documentation",
     "intro": "Set up Caelestia, learn your way around and make it your own.",
-    "menu": "Menu"
+    "groups": "Groups",
+    "position": "{group} · {index} of {count}",
+    "nextPage": "Next: {page}"
   }
 }

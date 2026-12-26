@@ -30,8 +30,3 @@ export const loadSections = (): Promise<DocsSection[]> =>
             pages: await Promise.all(pages.map((page) => loadPage(group.id, page))),
         }))
     );
-
-export const nextPage = (sections: DocsSection[], href: string): DocsPage | undefined => {
-    const pages = sections.flatMap((section) => section.pages);
-    return pages[pages.findIndex((page) => page.href === href) + 1];
-};

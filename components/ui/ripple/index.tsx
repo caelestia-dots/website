@@ -10,10 +10,28 @@ const FADE = { duration: 300, easing: 'cubic-bezier(0.34, 0.88, 0.34, 1)' };
 // When GROW's curve reaches 99% of the end radius, the earliest a ripple may fade.
 const GROWN_AT = 501;
 
-const start = (ripple: HTMLElement, host: Element, { clientX, clientY }: PointerEvent) => {
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+/** The point itself, or the closest one on the edge when it is outside the host. */
+const pointWithin = (host: Element, { clientX, clientY }: PointerEvent) => {
   const { left, top, width, height } = host.getBoundingClientRect();
   const x = clientX - left;
   const y = clientY - top;
+  const radius = Math.min(
+    parseFloat(getComputedStyle(host).borderTopLeftRadius),
+    width / 2,
+    height / 2
+  );
+  const innerX = clamp(x, radius, width - radius);
+  const innerY = clamp(y, radius, height - radius);
+  const distance = Math.hypot(x - innerX, y - innerY);
+  const scale = distance > radius ? radius / distance : 1;
+  return { x: innerX + (x - innerX) * scale, y: innerY + (y - innerY) * scale };
+};
+
+const start = (ripple: HTMLElement, host: Element, event: PointerEvent) => {
+  const { width, height } = host.getBoundingClientRect();
+  const { x, y } = pointWithin(host, event);
   const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
 
   ripple.getAnimations().forEach((animation) => animation.cancel());
@@ -43,12 +61,18 @@ const start = (ripple: HTMLElement, host: Element, { clientX, clientY }: Pointer
   };
 };
 
-export const Ripple = () => {
+interface RippleProps {
+  /** Selector of an ancestor whose presses count, instead of only the parent's. */
+  within?: string;
+}
+
+export const Ripple = ({ within }: RippleProps) => {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const ripple = ref.current!;
     const host = ripple.parentElement!;
+    const target = within ? host.closest(within)! : host;
     let release: (() => void) | null = null;
 
     const onPointerDown = (event: Event) => {
@@ -60,15 +84,15 @@ export const Ripple = () => {
       release = null;
     };
 
-    host.addEventListener('pointerdown', onPointerDown);
+    target.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerEnd);
     window.addEventListener('pointercancel', onPointerEnd);
     return () => {
-      host.removeEventListener('pointerdown', onPointerDown);
+      target.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
     };
-  }, []);
+  }, [within]);
 
   return (
     <span

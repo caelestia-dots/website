@@ -5,7 +5,8 @@ import prose from '@/components/docs/mdx/prose.module.scss';
 import { NextLink } from '@/components/docs/next-link';
 import { Toc } from '@/components/docs/toc';
 import { GROUPS } from '@/lib/docs/groups';
-import { loadSections, nextPage } from '@/lib/docs/pages';
+import { nextPage } from '@/lib/docs/next-page';
+import { loadSections } from '@/lib/docs/pages';
 
 interface ArticleProps {
   params: Promise<{ group: string; page: string }>;

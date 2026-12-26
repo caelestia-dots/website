@@ -1,0 +1,32 @@
+@use '../../../app/controls';
+
+.pages {
+    display: grid;
+    gap: 2px;
+}
+
+.page {
+    @include controls.state-layer;
+
+    display: flex;
+    align-items: center;
+    height: var(--row, 36px);
+    padding: 0 16px;
+    border-radius: calc(var(--row, 36px) / 2);
+    background-color: color-mix(in srgb, var(--m3secondaryContainer) var(--mix), transparent);
+    color: color-mix(in srgb, var(--m3onSecondaryContainer) var(--mix), var(--m3onSurfaceVariant));
+    font-size: var(--row-text, 14px);
+    transition: --mix var(--motion-slow-effects);
+
+    &[aria-current] {
+        --mix: 100%;
+    }
+
+    &:focus-visible {
+        outline-offset: -3px;
+    }
+}
+
+.headings {
+    padding: 4px 0 4px 16px;
+}
