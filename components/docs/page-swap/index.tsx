@@ -3,6 +3,7 @@
 import { Component, createRef, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './page-swap.module.scss';
+import { GLIDE, glideScroll, stopGlide } from '@/lib/docs/glide';
 import { GROUPS } from '@/lib/docs/groups';
 
 const ORDER = GROUPS.flatMap(({ id, pages }) => pages.map((page) => `/docs/${id}/${page}`));
@@ -28,9 +29,6 @@ interface OldPage {
   parts: Part[];
   frame: DOMRect;
 }
-
-/** Matches --motion-extra-slow-effects. */
-const GLIDE = { duration: 600, easing: 'cubic-bezier(0.34, 0.88, 0.34, 1)' };
 
 const fadeOut = ({ element, rect, opacity }: Part, frame: DOMRect, layer: HTMLElement) => {
   const copy = element.cloneNode(true) as HTMLElement;
@@ -60,31 +58,13 @@ const glide = (frame: HTMLElement, page: Element, old: DOMRect) => {
   ].map((height) => `${height}px`);
   const layout = frame.parentElement!;
   const full = `${layout.offsetHeight}px`;
-  const animation = frame.animate({ minHeight: heights, maxHeight: heights }, GLIDE);
-  const room = [
+  glideScroll(from, [
+    frame.animate({ minHeight: heights, maxHeight: heights }, GLIDE),
     // Keeps the sticky columns in place while the scroll is still beyond the new page.
     page.animate({ minHeight: heights }, GLIDE),
     // Lets the user scroll as far as the new page goes.
     layout.animate({ minHeight: [full, full] }, GLIDE),
-  ];
-
-  const listeners = new AbortController();
-  const stop = () => {
-    listeners.abort();
-    [animation, ...room].forEach((each) => each.cancel());
-  };
-  for (const type of ['wheel', 'touchmove', 'keydown'])
-    addEventListener(type, stop, { passive: true, signal: listeners.signal });
-
-  const step = () => {
-    if (listeners.signal.aborted) return;
-    const progress = animation.effect!.getComputedTiming().progress ?? 1;
-    if (from !== to) scrollTo({ top: from + (to - from) * progress, behavior: 'instant' });
-    if (progress < 1) requestAnimationFrame(step);
-    else stop();
-  };
-  step();
-  return stop;
+  ]);
 };
 
 /** A class, as only getSnapshotBeforeUpdate can measure the old page before it goes. */
@@ -92,10 +72,15 @@ class Swap extends Component<SwapProps, SwapState> {
   state: SwapState = { path: this.props.path };
   content = createRef<HTMLDivElement>();
   leaving = createRef<HTMLDivElement>();
-  stop = () => {};
+  request = 0;
 
   get frame() {
     return this.content.current!.closest('main')!;
+  }
+
+  stop() {
+    cancelAnimationFrame(this.request);
+    stopGlide();
   }
 
   static getDerivedStateFromProps({ path }: SwapProps, state: SwapState): SwapState | null {
@@ -127,10 +112,9 @@ class Swap extends Component<SwapProps, SwapState> {
       .filter(({ element }) => !element.isConnected)
       .forEach((part) => fadeOut(part, old.frame, layer));
     // Going back, the browser has only restored the scroll by the next frame.
-    const request = requestAnimationFrame(() => {
-      this.stop = glide(this.frame, this.content.current!.lastElementChild!, old.frame);
-    });
-    this.stop = () => cancelAnimationFrame(request);
+    this.request = requestAnimationFrame(() =>
+      glide(this.frame, this.content.current!.lastElementChild!, old.frame)
+    );
   }
 
   componentWillUnmount() {

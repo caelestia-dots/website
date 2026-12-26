@@ -3,8 +3,10 @@
     display: block;
     padding: var(--toc-gap, 6px) 8px var(--toc-gap, 6px) 20px;
     border-radius: 8px;
+    color: color-mix(in srgb, var(--m3onSurface) var(--mix), var(--m3onSurfaceVariant));
     font-size: 14px;
     line-height: 20px;
+    transition: --mix var(--motion-slow-effects);
 
     &::before {
         content: '';
@@ -20,15 +22,11 @@
 
     &:hover,
     &[aria-current] {
-        color: var(--m3onSurface);
+        --mix: 100%;
     }
 
-    &[aria-current] {
-        font-weight: 500;
-
-        &::before {
-            --mix: 100%;
-        }
+    &[aria-current]::before {
+        --mix: 100%;
     }
 
     &:focus-visible {
