@@ -21,6 +21,7 @@ export const Header = async ({ borderless = false }: HeaderProps) => {
   return (
     <header
       className={styles.header}
+      style={{ viewTransitionName: 'site-header' }}
       data-blob-root
       data-borderless={borderless}
     >

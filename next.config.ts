@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
             },
         ];
     },
+    experimental: { viewTransition: true },
     pageExtensions: ['ts', 'tsx', 'mdx'],
     env: {
         BASE_URL: process.env.BASE_URL,

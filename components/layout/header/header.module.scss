@@ -28,6 +28,12 @@
         --border-top: 0px;
         --edge: 0px;
     }
+
+    /* Firefox leaves elements without a height out of view transitions. */
+    :global(:root:active-view-transition) & {
+        height: 320px;
+        margin-bottom: -320px;
+    }
 }
 
 .canvas {

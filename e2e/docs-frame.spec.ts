@@ -49,6 +49,7 @@ test('scheme picker follows the hero after leaving the docs', async ({ page }) =
     await page.goto(PAGE);
     await page.getByRole('link', { name: 'Caelestia' }).first().click();
     await expect(page.locator('#hero')).toBeVisible();
+    await expect(page.locator(':root:active-view-transition')).toHaveCount(0);
     await page.evaluate(() => scrollTo(0, 1200));
     await expect(page.locator('[data-past-hero]')).toHaveAttribute('data-past-hero', 'true');
 });

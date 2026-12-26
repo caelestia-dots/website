@@ -3,6 +3,7 @@ import { Hero } from '@/components/home/hero';
 import { Modules } from '@/components/home/modules';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { PageReveal } from '@/components/layout/page-reveal';
 
 export default function Home() {
   const jsonLd = {
@@ -21,12 +22,16 @@ export default function Home() {
         }}
       />
       <Header />
-      <main>
-        <Hero />
-        <Showcase />
-        <Modules />
-      </main>
-      <Footer />
+      <PageReveal>
+        <div>
+          <main>
+            <Hero />
+            <Showcase />
+            <Modules />
+          </main>
+          <Footer />
+        </div>
+      </PageReveal>
     </>
   );
 }

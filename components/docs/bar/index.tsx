@@ -109,7 +109,10 @@ const Bar = ({ sections, current, path }: BarProps) => {
         className={styles.scrim}
         onClick={close}
       />
-      <div className={styles.sheet}>
+      <div
+        className={styles.sheet}
+        style={{ viewTransitionName: 'docs-bar' }}
+      >
         <div
           ref={dialog}
           role="dialog"

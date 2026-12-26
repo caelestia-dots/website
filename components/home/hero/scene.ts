@@ -308,19 +308,27 @@ export const startScene = (canvas: HTMLCanvasElement) => {
         ripples = ripples.slice(-MAX_RIPPLES);
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-        ratio = Math.min(devicePixelRatio, 2);
-        width = canvas.clientWidth;
-        height = canvas.clientHeight;
+    const resize = () => {
+        const nextRatio = Math.min(devicePixelRatio, 2);
+        const { clientWidth, clientHeight } = canvas;
+        if (ratio === nextRatio && width === clientWidth && height === clientHeight) return;
+        ratio = nextRatio;
+        width = clientWidth;
+        height = clientHeight;
         canvas.width = width * ratio;
         canvas.height = height * ratio;
         ctx.scale(ratio, ratio);
-    });
+    };
+    const resizeObserver = new ResizeObserver(resize);
     const visibilityObserver = new IntersectionObserver(([{ isIntersecting }]) => {
         cancelAnimationFrame(request);
         if (isIntersecting) request = requestAnimationFrame(draw);
     });
 
+    resize();
+    draw(performance.now());
+    // The scroll may still be the last page's, so the next frame places the shapes afresh.
+    last = 0;
     resizeObserver.observe(canvas);
     visibilityObserver.observe(canvas);
     target.addEventListener('click', addRipple);

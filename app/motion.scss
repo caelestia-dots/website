@@ -43,7 +43,40 @@
         --m3shadow var(--motion-slow-effects);
 }
 
+@keyframes page-dim {
+    to {
+        opacity: 0.4;
+    }
+}
+
+::view-transition-old(.page) {
+    animation: page-dim var(--motion-extra-slow-effects) both;
+}
+
+/* Hidden until components/layout/page-reveal grows the clip. */
+::view-transition-new(.page) {
+    background-color: var(--m3surface);
+    clip-path: circle(0);
+    animation: none;
+}
+
+/* Page content is lifted above the rest while it animates. */
+::view-transition-group(site-header),
+::view-transition-group(docs-bar) {
+    z-index: 10;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    ::view-transition-new(.page) {
+        clip-path: none;
+    }
+
     *,
     *::before,
     *::after {

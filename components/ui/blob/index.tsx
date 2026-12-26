@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import styles from './blob.module.scss';
 import { mountSurface } from './surface';
 
@@ -12,7 +12,8 @@ interface BlobCanvasProps {
 export const BlobCanvas = ({ drawFrame = false, className = '' }: BlobCanvasProps) => {
   const canvas = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => mountSurface(canvas.current!, drawFrame), [drawFrame]);
+  // Draws before a page transition shows the page.
+  useLayoutEffect(() => mountSurface(canvas.current!, drawFrame), [drawFrame]);
 
   return (
     <canvas

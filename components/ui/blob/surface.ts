@@ -25,7 +25,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     };
 
     const render = () => {
-        if (!renderer) return false;
+        if (!renderer || !canvas.isConnected) return false;
         if (forcedColours.matches) {
             if (root.hasAttribute(READY)) showFallback();
             return false;
@@ -84,6 +84,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     forcedColours.addEventListener('change', wake);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
+    render();
 
     return () => {
         cancelAnimationFrame(request);

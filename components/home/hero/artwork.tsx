@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { startScene } from './scene';
 
 export const Artwork = ({ className }: { className?: string }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => startScene(ref.current!), []);
+  // Draws before a page transition shows the page.
+  useLayoutEffect(() => startScene(ref.current!), []);
 
   return (
     <canvas
