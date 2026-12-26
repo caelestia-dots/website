@@ -17,7 +17,7 @@
     height: 0;
     overflow-x: clip;
     @include surfaces.shadow;
-    clip-path: inset(var(--border-top) var(--edge) -600px var(--edge));
+    clip-path: inset(var(--border-top) var(--edge) -100lvh var(--edge));
     transition: --edge var(--motion-slow-effects);
 
     &:has([data-past-hero='true']) {

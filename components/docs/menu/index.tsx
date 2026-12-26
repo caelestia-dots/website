@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent, type SyntheticEvent } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import styles from './menu.module.scss';
 import { useTranslations } from 'next-intl';
 import { DocsNav } from '@/components/docs/nav';
@@ -10,70 +9,69 @@ import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
 import type { DocsSection } from '@/lib/docs/pages';
 
-/** Slides out first, as not every browser can animate a dialog that has closed. */
-const slideOut = async (dialog: HTMLDialogElement) => {
-  if (!dialog.open || 'closing' in dialog.dataset) return;
-  dialog.dataset.closing = '';
-  await Promise.allSettled(
-    dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)
-  );
-  dialog.close();
-};
-
 export const DocsMenu = ({ sections }: { sections: DocsSection[] }) => {
   const t = useTranslations('Docs');
-  const path = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const close = () => {
+    if (menu.current!.contains(document.activeElement)) button.current!.focus();
+    setOpen(false);
+  };
 
   useEffect(() => {
-    slideOut(dialog.current!);
-  }, [path]);
+    if (!open) return;
+    const links = panel.current!;
+    (links.querySelector<HTMLElement>('[aria-current]') ?? links.querySelector('a'))?.focus();
 
-  useEffect(() => {
     const wide = matchMedia('(width >= 900px)');
-    const close = () => dialog.current!.close();
+    const onFocusIn = ({ target }: FocusEvent) => {
+      if (!(target as Element).closest('header')) close();
+    };
+    const onKeyDown = ({ key }: KeyboardEvent) => {
+      if (key === 'Escape') close();
+    };
     wide.addEventListener('change', close);
-    return () => wide.removeEventListener('change', close);
-  }, []);
+    window.addEventListener('popstate', close);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      wide.removeEventListener('change', close);
+      window.removeEventListener('popstate', close);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
-  const open = () => {
-    dialog.current!.showModal();
-    panel.current!.querySelector<HTMLElement>('[aria-current]')?.focus();
-  };
-
-  const closeOutside = (event: MouseEvent) => {
-    if (!panel.current!.contains(event.target as Node)) slideOut(dialog.current!);
-  };
-
-  const closeOnLink = (event: MouseEvent) => {
-    if ((event.target as Element).closest('a')) slideOut(dialog.current!);
-  };
-
-  const closeOnCancel = (event: SyntheticEvent) => {
-    event.preventDefault();
-    slideOut(dialog.current!);
+  const closeOnClick = ({ target }: MouseEvent) => {
+    const element = target as Element;
+    if (!panel.current!.contains(element) || element.closest('a')) close();
   };
 
   return (
     <>
       <button
+        ref={button}
         type="button"
         className={styles.button}
         aria-label={t('menu')}
         aria-haspopup="dialog"
-        onClick={open}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
       >
         <MaskIcon src="/icons/menu.svg" />
         <Ripple />
       </button>
-      <dialog
-        ref={dialog}
+      <div
+        ref={menu}
+        role="dialog"
         className={styles.menu}
         aria-label={t('pages')}
-        onClick={closeOutside}
-        onCancel={closeOnCancel}
-        onClose={() => delete dialog.current!.dataset.closing}
+        data-open={open}
+        inert={!open}
+        onClick={closeOnClick}
       >
         <div className={styles.scrim} />
         <div className={styles.surface}>
@@ -81,7 +79,6 @@ export const DocsMenu = ({ sections }: { sections: DocsSection[] }) => {
           <div
             ref={panel}
             className={styles.panel}
-            onClick={closeOnLink}
           >
             <nav
               className={styles.pages}
@@ -102,7 +99,20 @@ export const DocsMenu = ({ sections }: { sections: DocsSection[] }) => {
             />
           </div>
         </div>
-      </dialog>
+      </div>
+      <div
+        aria-hidden
+        className={styles.seam}
+        data-open={open}
+      >
+        <div className={styles.window} />
+        <div className={styles.panel}>
+          <Corner
+            fill="tl"
+            className={styles.cornerTop}
+          />
+        </div>
+      </div>
     </>
   );
 };

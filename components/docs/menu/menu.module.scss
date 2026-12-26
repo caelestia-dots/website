@@ -22,20 +22,37 @@
     }
 }
 
-.menu {
-    position: fixed;
-    inset: 76px 0 0;
+.menu,
+.seam {
+    position: absolute;
+    top: 76px;
+    left: 0;
     width: 100%;
-    max-width: none;
-    height: auto;
-    max-height: none;
-    margin: 0;
     overflow: clip;
-    background: none;
+    visibility: hidden;
+    transition: visibility var(--motion-slow-effects);
 
-    &::backdrop {
-        background: none;
+    &[data-open='true'] {
+        visibility: visible;
+        transition: none;
     }
+}
+
+/* Under the nav's canvas, so the scheme drawer opens over it. */
+.menu {
+    z-index: -1;
+    height: calc(100dvh - 76px);
+}
+
+/* Hides the shadow the nav casts where the menu joins it. The sides reach further
+   down to cover the nav's rounded corners, within the page list's padding. */
+.seam {
+    height: 40px;
+    mask:
+        linear-gradient(#000 6px, transparent 14px),
+        linear-gradient(#000, #000) left / 16px 100% no-repeat,
+        linear-gradient(#000, #000) right / 16px 100% no-repeat;
+    pointer-events: none;
 }
 
 .scrim,
@@ -86,23 +103,15 @@
     }
 }
 
-.menu[open]:not([data-closing]) {
-    .scrim,
+[data-open='true'] {
+    > .scrim,
     .window {
         opacity: 1;
-
-        @starting-style {
-            opacity: 0;
-        }
     }
 
     .panel {
         translate: 0;
         transition: translate var(--motion-default-spatial);
-
-        @starting-style {
-            translate: calc(-100% - 28px) 0;
-        }
     }
 }
 
@@ -134,12 +143,14 @@
     bottom: 0;
 }
 
-:global(:root):has(.menu[open]:not([data-closing])) {
+:global(:root):has(.menu[data-open='true']) {
     overflow: hidden;
 }
 
 @media (width >= 900px) {
-    .button {
+    .button,
+    .menu,
+    .seam {
         display: none;
     }
 }

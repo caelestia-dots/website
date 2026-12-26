@@ -22,15 +22,18 @@ test('the menu lists every page and closes on Escape', async ({ page }) => {
     await expect(menuButton(page)).toBeFocused();
 });
 
-for (const [area, y] of [
-    ['page', 500],
-    ['nav', 30],
-] as const)
-    test(`a tap on the ${area} closes the menu`, async ({ page }) => {
-        await openMenu(page);
-        await page.mouse.click(390, y);
-        await expect(menu(page)).toBeHidden();
-    });
+test('a tap on the page closes the menu', async ({ page }) => {
+    await openMenu(page);
+    await page.mouse.click(390, 500);
+    await expect(menu(page)).toBeHidden();
+});
+
+test('a tap on the nav leaves the menu open', async ({ page }) => {
+    await openMenu(page);
+    await page.mouse.click(340, 70);
+    await page.waitForTimeout(700);
+    await expect(menu(page)).toBeVisible();
+});
 
 test('choosing a page closes the menu', async ({ page }) => {
     await openMenu(page);
@@ -45,18 +48,31 @@ test('choosing the current page closes the menu', async ({ page }) => {
     await expect(menu(page)).toBeHidden();
 });
 
-test('focus stays out of the page behind the menu', async ({ page }) => {
+test('the nav works and leaves the menu open', async ({ page }) => {
+    await page.goto('/docs/getting-started/updating');
+    await menuButton(page).click();
+    await page.getByRole('button', { name: 'Colour scheme' }).click();
+    await page.getByRole('button', { name: 'Light' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const main = page.getByRole('navigation', { name: 'Main', exact: true });
+    await main.getByRole('link', { name: 'Install' }).click();
+    await expect(page).toHaveURL(INSTALL);
+    await page.waitForTimeout(700);
+    await expect(menu(page)).toBeVisible();
+});
+
+test('the menu button closes the open menu', async ({ page }) => {
     await openMenu(page);
-    for (let i = 0; i < 20; i++) {
-        await page.keyboard.press('Tab');
-        expect(
-            await page.evaluate(
-                () =>
-                    document.activeElement === document.body ||
-                    !!document.activeElement!.closest('dialog')
-            )
-        ).toBe(true);
-    }
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+    await menuButton(page).click();
+    await expect(menu(page)).toBeHidden();
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('moving focus into the page closes the menu', async ({ page }) => {
+    await openMenu(page);
+    await page.getByRole('main').getByRole('link').first().focus();
+    await expect(menu(page)).toBeHidden();
 });
 
 test('the menu joins the nav and the left edge', async ({ page }) => {
@@ -69,7 +85,7 @@ test('the menu joins the nav and the left edge', async ({ page }) => {
 test('widening the window closes the menu and frees the page', async ({ page }) => {
     await openMenu(page);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(menu(page)).toBeHidden();
     await page.mouse.move(700, 500);
     await page.mouse.wheel(0, 300);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
@@ -181,19 +197,20 @@ for (const how of ['Escape', 'a link'])
         await openMenu(page);
         await page.waitForTimeout(700);
         await page.evaluate(() => {
-            const dialog = document.querySelector('dialog')!;
+            const dialog = document.querySelector('[role="dialog"]')!;
             const panel = dialog.querySelector('nav')!;
             const seen: number[] = [];
             Object.assign(window, { seen });
             const sample = () => {
-                if (dialog.open) seen.push(panel.getBoundingClientRect().x);
+                if (getComputedStyle(dialog).visibility === 'visible')
+                    seen.push(panel.getBoundingClientRect().x);
                 requestAnimationFrame(sample);
             };
             sample();
         });
         if (how === 'Escape') await page.keyboard.press('Escape');
         else await menu(page).getByRole('link', { name: 'Shell only' }).click();
-        await expect(page.locator('dialog[open]')).toHaveCount(0);
+        await expect(menu(page)).toBeHidden();
         const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
         expect(seen.filter((x) => x < -5 && x > -300).length).toBeGreaterThan(2);
     });

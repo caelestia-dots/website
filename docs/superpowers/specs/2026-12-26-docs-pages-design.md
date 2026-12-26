@@ -212,8 +212,8 @@ Under 900px:
 - It slides the page list out of the left edge, down to the bottom of
   the window. Inverted corners join it to the nav and the window edge.
 - The menu casts the nav's shadow and dims the page. It closes on a page
-  choice, a tap outside or Escape, sliding back out, and keeps keyboard
-  focus inside while open.
+  choice, a tap on the dimmed page, Escape or focus moving into the page,
+  sliding back out. The nav stays usable and leaves the menu open.
 - The current page's sections are listed under its name in the menu, in
   place of "On this page".
 - Docs landing cards stack in one column.
