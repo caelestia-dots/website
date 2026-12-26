@@ -156,3 +156,26 @@ test('scrolling takes over from the glide', async ({ page }) => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
     expect(await page.locator('main').evaluate((main) => main.getAnimations().length)).toBe(0);
 });
+
+test('the old page fades out where it was', async ({ page }) => {
+    // Entering through home loads the styles of the sidebar last.
+    await page.goto('/');
+    await page.locator('header a[href="/docs"]').click();
+    await page.locator(`main a[href="${INSTALL}"]`).click();
+    await expect(page.locator('main article')).toHaveCSS('opacity', '1');
+    await expect(page.locator('main [inert] > *')).toHaveCount(0);
+    const { before, leaving } = await page.evaluate(async () => {
+        const read = (selector: string) =>
+            [...document.querySelectorAll(selector)].map((part) => {
+                const { left, top } = part.getBoundingClientRect();
+                return [Math.round(left), Math.round(top)];
+            });
+        const before = read('main [data-swap]');
+        document.querySelector<HTMLElement>('header a[href="/docs"]')!.click();
+        while (!document.querySelector('main [inert] > *'))
+            await new Promise(requestAnimationFrame);
+        return { before, leaving: read('main [inert] > *') };
+    });
+    expect(before).toHaveLength(3);
+    expect(leaving).toEqual(before);
+});
