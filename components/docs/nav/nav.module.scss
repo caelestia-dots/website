@@ -1,38 +1,34 @@
 @use '../../../app/controls';
 
+@property --open {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
 .sections {
     display: grid;
-    gap: 16px;
+    gap: 4px;
 }
 
 .title {
-    display: block;
-    padding: 4px 16px 8px;
-    color: var(--m3primary);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-}
-
-.pages {
-    display: grid;
-    gap: 2px;
-}
-
-.page {
     @include controls.state-layer;
 
     display: flex;
     align-items: center;
-    height: var(--row, 36px);
-    padding: 0 16px;
-    border-radius: calc(var(--row, 36px) / 2);
+    justify-content: space-between;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 16px;
+    border-radius: 18px;
+    color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3onSurfaceVariant));
     font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: --mix var(--motion-slow-effects);
 
-    &[aria-current] {
-        background-color: var(--m3secondaryContainer);
-        color: var(--m3onSecondaryContainer);
-        font-weight: 500;
+    &[data-current='true'] {
+        --mix: 100%;
     }
 
     &:focus-visible {
@@ -40,6 +36,55 @@
     }
 }
 
-.headings {
-    padding: 4px 0 4px 16px;
+.arrow {
+    width: 18px;
+    height: 18px;
+    color: var(--m3onSurfaceVariant);
+    opacity: 0.5;
+    transition:
+        opacity var(--motion-default-effects),
+        rotate var(--motion-default-spatial);
+
+    .title:is(:hover, :focus-visible) > & {
+        opacity: 1;
+    }
+
+    .title[aria-expanded='true'] > & {
+        rotate: 180deg;
+    }
+}
+
+/* Firefox slows animations on elements with no visible area, such as a closed fold. */
+.section {
+    transition: --open var(--motion-default-spatial);
+
+    &:has(> .title[aria-expanded='true']) {
+        --open: 1;
+    }
+}
+
+/* The margin takes over below zero, so the groups under a closing one bounce too. */
+.fold {
+    --row: 36px;
+    --height: calc((var(--count) * (var(--row) + 2px) + 8px) * var(--open));
+
+    height: max(0px, var(--height));
+    margin-bottom: min(0px, var(--height));
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility var(--motion-default-spatial);
+
+    .title[aria-expanded='true'] + & {
+        visibility: visible;
+    }
+}
+
+.pages {
+    padding: 2px 0 8px;
+    opacity: 0;
+    transition: opacity var(--motion-default-effects);
+
+    .title[aria-expanded='true'] + .fold > & {
+        opacity: 1;
+    }
 }

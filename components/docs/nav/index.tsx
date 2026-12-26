@@ -1,53 +1,63 @@
 'use client';
 
-import { useId } from 'react';
-import Link from 'next/link';
+import { useId, useState, type CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './nav.module.scss';
-import { Toc } from '@/components/docs/toc';
+import { PageList } from '@/components/docs/page-list';
+import { MaskIcon } from '@/components/ui/mask-icon';
+import { Ripple } from '@/components/ui/ripple';
 import type { DocsSection } from '@/lib/docs/pages';
 
-interface DocsNavProps {
-  sections: DocsSection[];
-  /** Lists the headings of the current page under its link. */
-  showHeadings?: boolean;
-}
-
-export const DocsNav = ({ sections, showHeadings = false }: DocsNavProps) => {
+export const DocsNav = ({ sections }: { sections: DocsSection[] }) => {
   const path = usePathname();
   const prefix = useId();
+  const current = sections.find(({ pages }) => pages.some(({ href }) => href === path))?.id;
+  const [open, setOpen] = useState([current]);
+  const [lastCurrent, setLastCurrent] = useState(current);
+
+  if (current !== lastCurrent) {
+    setLastCurrent(current);
+    if (!open.includes(current)) setOpen([...open, current]);
+  }
+
+  const toggle = (id: string) =>
+    setOpen(open.includes(id) ? open.filter((other) => other !== id) : [...open, id]);
 
   return (
     <ul className={styles.sections}>
       {sections.map(({ id, title, pages }) => (
-        <li key={id}>
-          <span
-            className={styles.title}
+        <li
+          key={id}
+          className={styles.section}
+        >
+          <button
+            type="button"
             id={`${prefix}-${id}`}
+            className={styles.title}
+            aria-expanded={open.includes(id)}
+            aria-controls={`${prefix}-${id}-pages`}
+            data-current={id === current}
+            onClick={() => toggle(id)}
           >
             {title}
-          </span>
-          <ul
-            className={styles.pages}
-            aria-labelledby={`${prefix}-${id}`}
+            <MaskIcon
+              src="/icons/keyboard_arrow_down.svg"
+              className={styles.arrow}
+            />
+            <Ripple />
+          </button>
+          <div
+            id={`${prefix}-${id}-pages`}
+            className={styles.fold}
+            style={{ '--count': pages.length } as CSSProperties}
           >
-            {pages.map((page) => (
-              <li key={page.href}>
-                <Link
-                  href={page.href}
-                  className={styles.page}
-                  aria-current={page.href === path ? 'page' : undefined}
-                >
-                  {page.title}
-                </Link>
-                {showHeadings && page.href === path && page.headings.length > 0 && (
-                  <div className={styles.headings}>
-                    <Toc headings={page.headings} />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+            <div className={styles.pages}>
+              <PageList
+                pages={pages}
+                labelledBy={`${prefix}-${id}`}
+              />
+            </div>
+          </div>
         </li>
       ))}
     </ul>

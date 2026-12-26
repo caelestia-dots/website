@@ -7,6 +7,7 @@ const CONTRIBUTING = '/docs/help/contributing';
 const HREFS = GROUPS.flatMap(({ id, pages }) => pages.map((page) => `/docs/${id}/${page}`));
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Docs pages' });
+const fold = (page: Page, name: string) => sidebar(page).getByRole('button', { name, exact: true });
 const toc = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
 const next = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Next/ });
 
@@ -15,10 +16,113 @@ const spaceOutHeadings = (page: Page) =>
 
 test('sidebar lists every page and marks the current one', async ({ page }) => {
     await page.goto(INSTALL);
-    const links = sidebar(page).getByRole('link');
+    const links = sidebar(page).locator('a');
     await expect(links).toHaveCount(HREFS.length);
     expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(HREFS);
     await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Install']);
+});
+
+test('the sidebar opens the current group only', async ({ page }) => {
+    await page.goto(INSTALL);
+    await expect(sidebar(page).getByRole('link')).toHaveText([
+        'Install',
+        'First steps',
+        'Updating',
+    ]);
+    for (const { title } of GROUPS)
+        await expect(fold(page, title)).toHaveAttribute(
+            'aria-expanded',
+            String(title === 'Getting started')
+        );
+});
+
+test('groups in the sidebar fold on their own', async ({ page }) => {
+    await page.goto(INSTALL);
+    await fold(page, 'Help').click();
+    await expect(sidebar(page).getByRole('link', { name: 'FAQ' })).toBeVisible();
+    await expect(sidebar(page).getByRole('link', { name: 'Install' })).toBeVisible();
+    await fold(page, 'Getting started').click();
+    await expect(sidebar(page).getByRole('link', { name: 'Install' })).toBeHidden();
+    await expect(sidebar(page).getByRole('link', { name: 'FAQ' })).toBeVisible();
+});
+
+test('the sidebar bounces as a group opens and closes', async ({ page }) => {
+    await page.goto(INSTALL);
+    const tops = () =>
+        fold(page, 'Configuring').evaluate(async (button) => {
+            const below = button.closest('li')!.nextElementSibling!;
+            const list = button.nextElementSibling!;
+            (button as HTMLElement).click();
+            await new Promise(requestAnimationFrame);
+            const seen: number[] = [];
+            const animations = button.closest('li')!.getAnimations({ subtree: true });
+            for (let time = 0; time <= 500; time += 10) {
+                for (const animation of animations) {
+                    animation.pause();
+                    animation.currentTime = time;
+                }
+                seen.push(below.getBoundingClientRect().y);
+            }
+            for (const animation of animations) animation.finish();
+            return { seen, end: below.getBoundingClientRect().y, content: list.scrollHeight };
+        });
+    const opening = await tops();
+    expect(opening.end - opening.seen[0]).toBe(opening.content);
+    expect(Math.max(...opening.seen)).toBeGreaterThan(opening.end + 1);
+    const closing = await tops();
+    expect(closing.end).toBe(opening.seen[0]);
+    expect(Math.min(...closing.seen)).toBeLessThan(closing.end - 1);
+});
+
+test('group titles and page links in the sidebar ripple when pressed', async ({ page }) => {
+    await page.goto(INSTALL);
+    for (const target of [
+        fold(page, 'Help'),
+        sidebar(page).getByRole('link', { name: 'Updating' }),
+    ]) {
+        const ripple = target.locator('[data-ripple]');
+        await expect(ripple).toHaveCSS('opacity', '0');
+        await target.hover();
+        await page.mouse.down();
+        await expect(ripple).toHaveCSS('opacity', '0.1');
+        await page.mouse.move(700, 600);
+        await page.mouse.up();
+        await expect(ripple).toHaveCSS('opacity', '0');
+    }
+});
+
+test('the sidebar opens the group of the next page', async ({ page }) => {
+    await page.goto(UPDATING);
+    await next(page).click();
+    await expect(sidebar(page).getByRole('link', { name: 'Keybinds' })).toBeVisible();
+    await expect(sidebar(page).getByRole('link', { name: 'Updating' })).toBeVisible();
+});
+
+test('the highlight fades between pages and groups', async ({ page }) => {
+    await page.goto(UPDATING);
+    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Updating']);
+    await page.evaluate(() => {
+        const seen: Record<string, number> = {};
+        Object.assign(window, { seen });
+        document.addEventListener('transitionrun', ({ target, propertyName }) => {
+            const element = target as Element;
+            const animation = element
+                .getAnimations()
+                .find((item) => (item as CSSTransition).transitionProperty === propertyName);
+            if (propertyName === '--mix' && element.closest('nav[aria-label="Docs pages"]'))
+                seen[element.textContent!] = Number(animation?.effect!.getTiming().duration);
+        });
+    });
+    await next(page).click();
+    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Keybinds']);
+    await expect
+        .poll(() => page.evaluate(() => (window as unknown as { seen: object }).seen))
+        .toEqual({
+            Updating: 300,
+            Keybinds: 300,
+            'Getting started': 300,
+            'Using Caelestia': 300,
+        });
 });
 
 test('the article sits in the centre of the page', async ({ page }) => {
@@ -65,6 +169,14 @@ test('the end of the sidebar can be reached in a short window', async ({ page })
     await page.goto(INSTALL);
     await spaceOutHeadings(page);
     await page.evaluate(() => scrollTo(0, 600));
+    for (const name of ['Using Caelestia', 'Configuring', 'Advanced', 'Help']) {
+        await fold(page, name).click();
+        await sidebar(page).evaluate((element) =>
+            Promise.allSettled(
+                element.getAnimations({ subtree: true }).map(({ finished }) => finished)
+            )
+        );
+    }
     const link = sidebar(page).getByRole('link', { name: 'Contributing' });
     await link.hover();
     expect(await page.evaluate(() => scrollY)).toBe(600);
@@ -120,6 +232,7 @@ test('going back returns to the same place', async ({ page }) => {
 test('the sidebar keeps its place when the group changes', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 700 });
     await page.goto(INSTALL);
+    await fold(page, 'Help').click();
     const link = sidebar(page).getByRole('link', { name: 'FAQ' });
     await link.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('FAQ');
