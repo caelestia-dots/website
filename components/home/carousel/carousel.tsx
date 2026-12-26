@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { KeyboardEvent, WheelEvent } from 'react';
 import styles from './carousel.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
@@ -115,7 +122,8 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
     scroller.current!.style.scrollSnapType = '';
   }, []);
 
-  useEffect(() => {
+  // Stops observing as soon as the carousel is removed, which would count as a resize.
+  useLayoutEffect(() => {
     const element = scroller.current!;
     let frame = 0;
     const onScroll = () => {
@@ -150,6 +158,7 @@ export const Carousel = ({ clips, label, playLabel, pauseLabel }: CarouselProps)
       element.removeEventListener('scrollend', onScrollEnd);
       element.removeEventListener('touchstart', stopGlide);
       glide.current?.cancel();
+      glide.current = null;
       resize.disconnect();
       visibility.disconnect();
     };

@@ -413,3 +413,15 @@ test('a horizontal swipe snaps to the next clip before its momentum ends', async
     expect((await position(page)) - start).toBeCloseTo(1, 1);
     await expect.poll(async () => (await position(page)) - start).toBeCloseTo(1, 2);
 });
+
+test('leaving the page mid-glide throws nothing', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', ({ message }) => errors.push(message));
+    await page.getByRole('region', { name: 'Shell showcase' }).press('ArrowRight');
+    await page.evaluate(() =>
+        document.querySelector<HTMLElement>('header a[href="/docs"]')!.click()
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Documentation');
+    await page.waitForTimeout(1000);
+    expect(errors).toEqual([]);
+});
