@@ -22,7 +22,10 @@ export const GroupCard = ({ section, featured }: GroupCardProps) => (
     }
   >
     <div className={styles.about}>
-      <span className={styles.shape}>
+      <span
+        className={styles.shape}
+        data-testid="card-shape"
+      >
         <MaskIcon
           src={`/icons/${section.icon}-fill.svg`}
           className={styles.icon}
@@ -33,6 +36,15 @@ export const GroupCard = ({ section, featured }: GroupCardProps) => (
         <p className={styles.description}>{section.description}</p>
       </div>
     </div>
+    {/* Repeats the first page link, so it is hidden from keyboards and screen readers. */}
+    <Link
+      href={section.pages[0].href}
+      className={styles.cover}
+      tabIndex={-1}
+      aria-hidden
+    >
+      <Ripple />
+    </Link>
     <div className={styles.pages}>
       {section.pages.map(({ href, title }) => (
         <Link

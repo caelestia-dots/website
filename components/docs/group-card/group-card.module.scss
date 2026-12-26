@@ -1,6 +1,8 @@
 @use '../../../app/controls';
+@use '../../home/modules/shapes';
 
 .card {
+    position: relative;
     display: flex;
     flex: 1 1 var(--width);
     flex-direction: column;
@@ -16,6 +18,14 @@
 .about {
     display: flex;
     gap: 20px;
+}
+
+.cover {
+    @include controls.state-layer;
+
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
 }
 
 .shape {
@@ -92,8 +102,25 @@
         color: var(--m3onPrimary);
 
         &::before {
+            inset: calc(50% - shapes.$tile-size / 2);
             background-color: var(--m3primary);
+            mask: none;
+            clip-path: shapes.$tile-rest;
+            /* A multiple of the cookie's 40deg symmetry, so it looks upright. */
+            rotate: 120deg;
+            scale: calc(120px / shapes.$tile-size);
+            transition:
+                clip-path var(--motion-fast-spatial),
+                rotate var(--motion-fast-spatial),
+                translate var(--motion-fast-spatial);
         }
+    }
+
+    &:is(:hover, :has(:focus-visible), [data-lit]) .shape::before {
+        clip-path: shapes.$tile-hover;
+        rotate: 90deg;
+        /* Centres the arrow's weight on the icon. */
+        translate: 4px;
     }
 
     .icon {
@@ -129,6 +156,14 @@
         .shape {
             width: 80px;
             height: 80px;
+
+            &::before {
+                scale: calc(80px / shapes.$tile-size);
+            }
+        }
+
+        &:is(:hover, :has(:focus-visible), [data-lit]) .shape::before {
+            translate: 3px;
         }
 
         .icon {

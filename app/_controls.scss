@@ -12,7 +12,7 @@
         transition: opacity var(--motion-default-effects);
     }
 
-    &:hover::after {
+    &:is(:hover, [data-lit])::after {
         opacity: 0.08;
     }
 

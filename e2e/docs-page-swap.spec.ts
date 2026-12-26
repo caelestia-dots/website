@@ -161,7 +161,7 @@ test('the old page fades out where it was', async ({ page }) => {
     // Entering through home loads the styles of the sidebar last.
     await page.goto('/');
     await page.locator('header a[href="/docs"]').click();
-    await page.locator(`main a[href="${INSTALL}"]`).click();
+    await page.getByRole('main').getByRole('link', { name: 'Install', exact: true }).click();
     await expect(page.locator('main article')).toHaveCSS('opacity', '1');
     await expect(page.locator('main [inert] > *')).toHaveCount(0);
     const { before, leaving } = await page.evaluate(async () => {
@@ -177,5 +177,50 @@ test('the old page fades out where it was', async ({ page }) => {
         return { before, leaving: read('main [inert] > *') };
     });
     expect(before).toHaveLength(3);
+    expect(leaving).toEqual(before);
+});
+
+test('a hovered card keeps its look while the old page fades out', async ({ page }) => {
+    await page.goto('/docs');
+    const card = page
+        .locator('main li')
+        .filter({ has: page.locator('h2') })
+        .first();
+    await card.hover({ position: { x: 10, y: 100 } });
+    await expect
+        .poll(() =>
+            card
+                .getByTestId('card-shape')
+                .evaluate(
+                    (shape) =>
+                        shape.getAnimations({ subtree: true }).length === 0 &&
+                        getComputedStyle(shape, '::before').rotate
+                )
+        )
+        .toBe('90deg');
+    await expect
+        .poll(() =>
+            card
+                .locator('a[aria-hidden]')
+                .evaluate((cover) => getComputedStyle(cover, '::after').opacity)
+        )
+        .toBe('0.08');
+    const looks = page.evaluate(async () => {
+        const read = (root: string) => {
+            const card = document.querySelector(`${root} li:has(h2)`)!;
+            const { clipPath, rotate, translate } = getComputedStyle(
+                card.querySelector('[data-testid="card-shape"]')!,
+                '::before'
+            );
+            const { opacity } = getComputedStyle(card.querySelector('a[aria-hidden]')!, '::after');
+            return { clipPath, rotate, translate, opacity };
+        };
+        const before = read('main');
+        while (!document.querySelector('main [inert] li')) await new Promise(requestAnimationFrame);
+        return [before, read('main [inert]')];
+    });
+    await page.mouse.down();
+    await page.mouse.up();
+    const [before, leaving] = await looks;
     expect(leaving).toEqual(before);
 });

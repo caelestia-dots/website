@@ -19,8 +19,12 @@ interface SwapState {
   direction?: 'up' | 'down';
 }
 
+/** What is lit up by the pointer or the keyboard. */
+const LIT = ':hover, :focus-visible, :has(:focus-visible)';
+
 interface Part {
   element: HTMLElement;
+  lit: Element[];
   rect: DOMRect;
   opacity: string;
 }
@@ -30,7 +34,9 @@ interface OldPage {
   frame: DOMRect;
 }
 
-const fadeOut = ({ element, rect, opacity }: Part, frame: DOMRect, layer: HTMLElement) => {
+const fadeOut = ({ element, lit, rect, opacity }: Part, frame: DOMRect, layer: HTMLElement) => {
+  // The copy is out of reach of the pointer, so its styles need this to stay lit.
+  lit.forEach((part) => part.setAttribute('data-lit', ''));
   const copy = element.cloneNode(true) as HTMLElement;
   Object.assign(copy.style, {
     top: `${rect.top - frame.top}px`,
@@ -94,6 +100,7 @@ class Swap extends Component<SwapProps, SwapState> {
     return {
       parts: [...parts].map((element) => ({
         element,
+        lit: [...element.querySelectorAll(LIT)],
         rect: element.getBoundingClientRect(),
         opacity: getComputedStyle(element).opacity,
       })),
