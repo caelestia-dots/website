@@ -49,6 +49,12 @@
     }
 }
 
+@keyframes page-brighten {
+    from {
+        opacity: 0.4;
+    }
+}
+
 ::view-transition-old(.page) {
     animation: page-dim var(--motion-extra-slow-effects) both;
 }
@@ -58,6 +64,20 @@
     background-color: var(--m3surface);
     clip-path: circle(0);
     animation: none;
+}
+
+/* Going back, the old page shrinks away on top of the new one. */
+::view-transition-group(.page-closing) {
+    z-index: 1;
+}
+
+::view-transition-old(.page-closing) {
+    background-color: var(--m3surface);
+    animation: none;
+}
+
+::view-transition-new(.page-uncovered) {
+    animation: page-brighten var(--motion-extra-slow-effects) both;
 }
 
 /* Page content is lifted above the rest while it animates. */

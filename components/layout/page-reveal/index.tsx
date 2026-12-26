@@ -1,7 +1,14 @@
 'use client';
 
-import { ViewTransition, type ReactNode, type ViewTransitionInstance } from 'react';
+import {
+  useLayoutEffect,
+  ViewTransition,
+  type ReactNode,
+  type ViewTransitionInstance,
+} from 'react';
+import { useRouter } from 'next/navigation';
 import { OUTLINES } from '@/components/home/hero/outlines';
+import { animateTraversals, enterPage, type Point } from './traversal';
 
 const TIMING = { duration: 600, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
 const TURN = -Math.PI / 4;
@@ -10,13 +17,10 @@ const STEPS = 16;
 /** From the centre of the outline to its notches, as a part of its size. */
 const NOTCH = 0.43;
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-/** The centre of the last link followed. Unset if that was before the page had loaded. */
+/** The centre of the link that leads to the next page. Unset if it is not known. */
 let followed: Point | undefined;
+/** How far the page was scrolled when going back from it. */
+let leftAt = 0;
 
 const trackLink = ({ target }: MouseEvent) => {
   const link = (target as Element).closest('a');
@@ -26,7 +30,13 @@ const trackLink = ({ target }: MouseEvent) => {
 };
 
 // Outside the component, to catch links followed while the first page is still hydrating.
-if (typeof window !== 'undefined') addEventListener('click', trackLink, { capture: true });
+if (typeof window !== 'undefined') {
+  addEventListener('click', trackLink, { capture: true });
+  animateTraversals((origin) => {
+    followed = origin;
+    leftAt = scrollY;
+  });
+}
 
 const outlineAt = (origin: Point, size: number, angle: number) => {
   const cos = (Math.cos(angle) * size) / 100;
@@ -39,25 +49,23 @@ const outlineAt = (origin: Point, size: number, angle: number) => {
   return `path('${path}')`;
 };
 
-const reveal = ({ new: page }: ViewTransitionInstance) => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const origin = followed ?? { x: innerWidth / 2, y: innerHeight / 2 };
-  const reach = Math.hypot(
-    Math.max(origin.x, innerWidth - origin.x),
-    Math.max(origin.y, innerHeight - origin.y)
+/** Clips a page to the shape as it grows from a link, for a page scrolled this far. */
+const clipsAt = (scroll: number) => {
+  const { x, y } = followed ?? { x: innerWidth / 2, y: innerHeight / 2 };
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  return Array.from({ length: STEPS + 1 }, (_, i) =>
+    outlineAt({ x, y: y + scroll }, (reach / NOTCH) * (i / STEPS), TURN * (1 - i / STEPS))
   );
+};
+
+const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const grow = ({ new: page }: ViewTransitionInstance, types: string[]) => {
+  if (types.includes('back') || prefersReducedMotion()) return;
+  const animation = page.animate({ clipPath: clipsAt(scrollY) }, { ...TIMING, fill: 'both' });
   // The clip moves with the page, so scrolling has to shift it back into place.
-  const clipInView = () => ({
-    clipPath: Array.from({ length: STEPS + 1 }, (_, i) =>
-      outlineAt(
-        { x: origin.x, y: origin.y + scrollY },
-        (reach / NOTCH) * (i / STEPS),
-        TURN * (1 - i / STEPS)
-      )
-    ),
-  });
-  const animation = page.animate(clipInView(), { ...TIMING, fill: 'both' });
-  const followScroll = () => (animation.effect as KeyframeEffect).setKeyframes(clipInView());
+  const followScroll = () =>
+    (animation.effect as KeyframeEffect).setKeyframes({ clipPath: clipsAt(scrollY) });
   addEventListener('scroll', followScroll, { passive: true });
   return () => {
     removeEventListener('scroll', followScroll);
@@ -65,14 +73,27 @@ const reveal = ({ new: page }: ViewTransitionInstance) => {
   };
 };
 
-/** Reveals a page through a shape that grows from the link that led to it. */
-export const PageReveal = ({ children }: { children: ReactNode }) => (
-  <ViewTransition
-    enter="page"
-    exit="page"
-    default="none"
-    onEnter={reveal}
-  >
-    {children}
-  </ViewTransition>
-);
+const shrink = ({ old: page }: ViewTransitionInstance, types: string[]) => {
+  if (!types.includes('back') || prefersReducedMotion()) return;
+  const clipPath = clipsAt(leftAt).reverse();
+  const animation = page.animate({ clipPath }, { ...TIMING, fill: 'both' });
+  return () => animation.cancel();
+};
+
+/** Reveals a page through a shape that grows from the link that led to it, and shrinks when going back. */
+export const PageReveal = ({ children }: { children: ReactNode }) => {
+  const router = useRouter();
+  useLayoutEffect(() => enterPage(router, followed), [router]);
+
+  return (
+    <ViewTransition
+      enter={{ back: 'page-uncovered', default: 'page' }}
+      exit={{ back: 'page-closing', default: 'page' }}
+      default="none"
+      onEnter={grow}
+      onExit={shrink}
+    >
+      {children}
+    </ViewTransition>
+  );
+};
