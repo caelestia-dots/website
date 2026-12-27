@@ -25,6 +25,8 @@
 .sheet {
     @include surfaces.shadow;
 
+    --frame: var(--m3surfaceContainerHigh);
+
     inset-inline: 0;
     bottom: 0;
     translate: 0 calc(100% - var(--bar));
