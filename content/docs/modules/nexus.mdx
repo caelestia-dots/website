@@ -1,6 +1,58 @@
 export const metadata = {
   title: 'Nexus',
-  description: 'The settings app for the shell, network, sound and more.',
+  description: 'The settings app, for changing how the shell looks and works without editing files.',
 };
 
-This page is still being written.
+Nexus is where you change settings without touching a config file. It opens in its own window. There
+are a few ways to open it:
+
+- Choose Settings in the [launcher](/docs/modules/launcher).
+- Click the settings button in the [utilities](/docs/modules/utilities).
+- Bind a key to the `caelestia:nexus` global shortcut.
+- Run `caelestia shell nexus open`.
+
+Changes apply straight away. Nexus covers the most common settings, and the rest are in these docs.
+
+## Pages
+
+- **Wallpaper & style**: your wallpaper, colour scheme, dark theme, transparency and blur.
+- **Network**: Wi-Fi, ethernet and VPNs.
+- **Connected devices**: pair and manage Bluetooth devices.
+- **Audio**: choose the output and input, and set the volume of each app.
+- **Panels**: settings for the dashboard, taskbar, launcher, sidebar, utilities and OSD.
+- **Apps**: your default apps, and which ones the launcher favours or hides.
+- **Services**: notifications, lyrics, volume and brightness steps, and how often things refresh.
+- **Language & region**: the shell's language, units and clock format.
+- **About**: details about your system and the version of the shell.
+
+This example shows more wallpapers in each row, and more Wi-Fi networks before you have to ask for the
+rest:
+
+```json
+{
+  "nexus": {
+    "wallpapersPerRow": 6,
+    "maxNetworksShown": 10
+  }
+}
+```
+
+## Settings
+
+<Setting name="nexus.wallpapersPerRow" type="integer" default="4">
+
+How many wallpapers are in each row when you pick one.
+
+</Setting>
+
+<Setting name="nexus.maxNetworksShown" type="integer" default="5">
+
+How many Wi-Fi networks the Network page lists before the button that shows all of them.
+
+</Setting>
+
+<Setting name="nexus.networkRescanInterval" type="integer" default="15000" globalOnly>
+
+How often to look for Wi-Fi networks while they are on screen, in milliseconds.
+
+</Setting>

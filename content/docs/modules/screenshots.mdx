@@ -1,6 +1,65 @@
 export const metadata = {
   title: 'Screenshots',
-  description: 'Capture a region, a window or the whole screen.',
+  description: 'Capture a screen, a window or a region, then draw on it before you save.',
 };
 
-This page is still being written.
+There are two ways to take a screenshot in the full Caelestia desktop:
+
+- <kbd>Print</kbd> captures the monitor you are on and copies it.
+- <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> lets you pick a region and draw on it.
+
+## Picking a region
+
+The screen freezes while you choose. Click a window to capture just that window, or drag to select any
+other area. Right click to start the selection again, or press <kbd>Esc</kbd> to cancel.
+
+The toolbar has buttons to show a crosshair, stop picking out windows, and cancel.
+
+## Drawing on it
+
+After you pick a region, its handles let you resize it. Hold <kbd>Ctrl</kbd> and drag to move it. The
+toolbar has these tools, each with its own key:
+
+- <kbd>V</kbd>: select and move what you have drawn
+- <kbd>1</kbd>: pencil
+- <kbd>2</kbd>: highlighter
+- <kbd>3</kbd>: line
+- <kbd>4</kbd>: arrow
+- <kbd>5</kbd>: rectangle
+- <kbd>6</kbd>: ellipse
+- <kbd>7</kbd>: text
+- <kbd>8</kbd>: numbered markers
+- <kbd>9</kbd>: blur
+- <kbd>0</kbd>: pixelate
+
+<kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes and <kbd>Ctrl</kbd> + <kbd>Y</kbd> redoes. To change something
+you have drawn, select it, then press <kbd>Delete</kbd> to remove it or <kbd>Ctrl</kbd> +
+<kbd>D</kbd> to duplicate it.
+
+When you are done, choose Copy to put it on the clipboard, or Save to choose where it goes. The file
+picker starts in `Screenshots` in your pictures folder.
+
+## Afterwards
+
+A notification appears with the screenshot. If you have not saved it yet, you can do that from there,
+and one from <kbd>Print</kbd> can be drawn on too.
+
+## From the terminal
+
+Use `caelestia screenshot` to bind your own keys or write scripts:
+
+```sh
+# The current monitor, copied to the clipboard
+caelestia screenshot screen --clipboard
+
+# Pick a region and draw on it
+caelestia screenshot region --edit
+
+# Pick a region and save it straight to a file
+caelestia screenshot region --save ~/Pictures/region.png
+
+# A fixed region, 800 by 600, starting at 100, 100
+caelestia screenshot region --geometry '100,100 800x600' --clipboard
+```
+
+Add `--quiet` to skip the notification.

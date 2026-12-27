@@ -1,7 +1,131 @@
 export const metadata = {
   title: 'Lock screen',
-  description:
-    'Keeps the desktop locked, with the clock, weather, media and notifications in view.',
+  description: 'Unlock with a password, fingerprint or face, with the essentials still in view.',
 };
 
-This page is still being written.
+The lock screen covers every monitor until you unlock it. There are a few ways to lock:
+
+- Press <kbd>Super</kbd> + <kbd>L</kbd> in the full Caelestia desktop.
+- Choose Lock in the [launcher](/docs/modules/launcher).
+- Bind a key to the `caelestia:lock` global shortcut.
+- Run `caelestia shell lock lock`.
+
+## What is on it
+
+The time and the password box are in the middle. Around them are the weather, some details about your
+system, the current song, how busy your computer is, and your notifications.
+
+## Unlocking
+
+Type your password and press <kbd>Enter</kbd>. To clear what you have typed, press <kbd>Ctrl</kbd> +
+<kbd>U</kbd> or <kbd>Ctrl</kbd> + <kbd>Backspace</kbd>.
+
+### Fingerprint
+
+Install `fprintd` and add a finger with `fprintd-enroll`. The lock screen then listens for it the
+whole time, so there is nothing to press.
+
+### Face
+
+Install and set up either [Howdy](https://github.com/boltgolt/howdy) or Visage, along with its PAM
+module, and choose which one to use with `lock.faceAuthProvider`. Press <kbd>Enter</kbd> with the
+password box empty to scan your face. It also scans by itself when your computer wakes from sleep.
+
+This example uses the wallpaper as the background, and hides your notifications:
+
+```json
+{
+  "lock": {
+    "useWallpaper": true,
+    "hideNotifs": true
+  }
+}
+```
+
+## General
+
+<Setting name="lock.enabled" type="boolean" default="true" globalOnly>
+
+Whether the shell can lock the screen. Turn it off if you use another lock screen.
+
+</Setting>
+
+<Setting name="lock.hidden" type="boolean" default="false">
+
+Shows only the blurred background, without the password box or anything else. This is meant for extra
+monitors, so leave it off on at least one.
+
+</Setting>
+
+<Setting name="lock.useWallpaper" type="boolean" default="false">
+
+Blurs your wallpaper for the background, instead of what was on the screen when you locked it.
+
+</Setting>
+
+<Setting name="lock.recolourLogo" type="boolean" default="true">
+
+Matches your distro's logo to the colour scheme. When off, it keeps its own colours.
+
+</Setting>
+
+<Setting name="lock.hideNotifs" type="boolean" default="false">
+
+Hides your notifications until you unlock.
+
+</Setting>
+
+<Setting name="lock.enableSessionControls" type="boolean" default="false" globalOnly>
+
+Shows the log out, shut down, hibernate and reboot buttons when you hover over the system usage. Anyone
+can use them without unlocking. They run the commands from
+[`session.commands`](/docs/modules/osd-session#session-commands).
+
+</Setting>
+
+## Fingerprint settings
+
+<Setting name="lock.enableFprint" type="boolean" default="true" globalOnly>
+
+Allows unlocking with a fingerprint. It does nothing if `fprintd` is not installed.
+
+</Setting>
+
+<Setting name="lock.maxFprintTries" type="integer" default="3" globalOnly>
+
+How many times a fingerprint can fail before you have to unlock another way.
+
+</Setting>
+
+## Face settings
+
+<Setting name="lock.enableFaceAuth" type="boolean" default="true" globalOnly>
+
+Allows unlocking with your face. It does nothing if the program in `lock.faceAuthProvider` is not
+installed.
+
+</Setting>
+
+<Setting
+  name="lock.faceAuthProvider"
+  type="string"
+  default={'"Howdy"'}
+  values={['Howdy', 'Visage']}
+  globalOnly
+>
+
+The program that recognises your face.
+
+</Setting>
+
+<Setting name="lock.maxFaceAuthTries" type="integer" default="3" globalOnly>
+
+How many times a face scan can fail before you have to unlock another way.
+
+</Setting>
+
+<Setting name="lock.triggerFaceAuthOnWake" type="boolean" default="true" globalOnly>
+
+Scans your face as soon as your computer wakes from sleep. When off, press <kbd>Enter</kbd> to start.
+
+</Setting>

@@ -1,6 +1,219 @@
 export const metadata = {
   title: 'Background',
-  description: 'The wallpaper, with an optional clock and audio visualiser on top.',
+  description: 'Your wallpaper, with a clock and an audio visualiser on top if you want them.',
 };
 
-This page is still being written.
+The background sits behind your windows on every monitor. It shows your wallpaper, and can add a clock
+and a visualiser.
+
+## Changing the wallpaper
+
+- Type `>wallpaper` and a space in the [launcher](/docs/modules/launcher).
+- Pick one in [Nexus](/docs/modules/nexus), under Wallpaper & style.
+- Run `caelestia shell wallpaper random` for a random one.
+
+Moving wallpapers pause by themselves while a fullscreen window covers them or the screen is locked. To
+pause them yourself, use the toggle in the [utilities](/docs/modules/utilities).
+
+This example adds a large clock in the centre and turns on the visualiser:
+
+```json
+{
+  "background": {
+    "desktopClock": {
+      "enabled": true,
+      "position": "middle-center",
+      "scale": 1.5
+    },
+    "visualiser": {
+      "enabled": true
+    }
+  }
+}
+```
+
+## Wallpaper
+
+<Setting name="background.enabled" type="boolean" default="true">
+
+Whether to draw the background at all. The clock and visualiser need it.
+
+</Setting>
+
+<Setting name="background.wallpaperEnabled" type="boolean" default="true">
+
+Draws the wallpaper. Turn it off to use another wallpaper program and keep the clock and visualiser on
+top of it.
+
+</Setting>
+
+<Setting
+  name="background.wallpaperTransition"
+  type="string"
+  default={'"Crossfade"'}
+  values={[
+    'ChromaticBloom',
+    'ColourDistance',
+    'Crossfade',
+    'Crosshatch',
+    'Crosswarp',
+    'Directional',
+    'DirectionalWipe',
+    'FadeColour',
+    'Glitch',
+    'GlitchDisplace',
+    'HeatMelt',
+    'InkSplash',
+    'InkwellDrop',
+    'Iris',
+    'Morph',
+    'ParametricGlitch',
+    'Perlin',
+    'Pixelate',
+    'PixelfadeWave',
+    'PlasmaFlow',
+    'PolkaDotsCurtain',
+    'PuzzleRight',
+    'RandomSquares',
+    'Smoke',
+    'SoftWarpFade',
+    'VoronoiShatter',
+    'ZoomBlurPull',
+  ]}
+>
+
+The animation between one wallpaper and the next.
+
+</Setting>
+
+## Desktop clock
+
+<Setting name="background.desktopClock.enabled" type="boolean" default="false">
+
+Shows the time and date on the wallpaper.
+
+</Setting>
+
+<Setting
+  name="background.desktopClock.position"
+  type="string"
+  default={'"bottom-right"'}
+  values={[
+    'top-left',
+    'top-center',
+    'top-right',
+    'middle-left',
+    'middle-center',
+    'middle-right',
+    'bottom-left',
+    'bottom-center',
+    'bottom-right',
+  ]}
+>
+
+Where the clock goes.
+
+</Setting>
+
+<Setting name="background.desktopClock.scale" type="number" default="1.0">
+
+The size of the clock, where `2.0` is twice as big.
+
+</Setting>
+
+<Setting name="background.desktopClock.invertColors" type="boolean" default="false">
+
+Swaps the clock's light and dark colours. Try it if the clock is hard to read on your wallpaper.
+
+</Setting>
+
+<Setting name="background.desktopClock.background.enabled" type="boolean" default="false">
+
+Draws a panel behind the clock.
+
+</Setting>
+
+<Setting
+  name="background.desktopClock.background.opacity"
+  type="number"
+  default="0.7"
+  range="0 to 1"
+>
+
+How solid the panel is, where `0` is invisible.
+
+</Setting>
+
+<Setting name="background.desktopClock.background.blur" type="boolean" default="true">
+
+Blurs the wallpaper behind the panel. Game mode turns this off for as long as it is on.
+
+</Setting>
+
+<Setting name="background.desktopClock.shadow.enabled" type="boolean" default="true">
+
+Draws a shadow under the clock.
+
+</Setting>
+
+<Setting
+  name="background.desktopClock.shadow.opacity"
+  type="number"
+  default="0.7"
+  range="0 to 1"
+>
+
+How dark the shadow is, where `0` is invisible.
+
+</Setting>
+
+<Setting name="background.desktopClock.shadow.blur" type="number" default="0.4" range="0 to 1">
+
+How soft the edge of the shadow is.
+
+</Setting>
+
+## Visualiser
+
+<Setting name="background.visualiser.enabled" type="boolean" default="false">
+
+Shows bars along the bottom of the wallpaper that move with whatever is playing.
+
+</Setting>
+
+<Setting name="background.visualiser.autoHide" type="boolean" default="true">
+
+Hides the visualiser when the workspace has a tiled window on it. Floating windows do not count.
+
+</Setting>
+
+<Setting name="background.visualiser.blur" type="boolean" default="false">
+
+Blurs the wallpaper behind the bars.
+
+</Setting>
+
+<Setting name="services.visualiserBars" type="integer" default="60" globalOnly>
+
+How many bars are on each side. It also sets how many go around the cover art in the
+[dashboard](/docs/modules/dashboard).
+
+</Setting>
+
+<Setting name="background.visualiser.rounding" type="number" default="1">
+
+How round the tops of the bars are. It multiplies the usual amount, so `0` makes them square.
+
+</Setting>
+
+<Setting name="background.visualiser.spacing" type="number" default="1">
+
+How much space is between the bars. It multiplies the usual amount, so `0` removes the gaps.
+
+</Setting>
+
+<Setting name="background.visualiser.centerGap" type="number" default="0.2" range="0 to 1">
+
+How much of the width to leave empty in the middle, where `0.2` is 20%.
+
+</Setting>
