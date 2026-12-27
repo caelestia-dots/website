@@ -35,26 +35,28 @@ export const Setting = ({
       className={styles.setting}
       aria-labelledby={label}
     >
-      <h3
-        id={id}
-        className={styles.title}
-      >
-        <a
-          id={label}
-          href={`#${id}`}
-          className={styles.link}
+      <div className={styles.header}>
+        <h3
+          id={id}
+          className={styles.title}
         >
-          {name}
-        </a>
-      </h3>
-      {globalOnly && (
-        <p
-          className={styles.global}
-          title={t('globalOnlyHint')}
-        >
-          {t('globalOnly')}
-        </p>
-      )}
+          <a
+            id={label}
+            href={`#${id}`}
+            className={styles.link}
+          >
+            {name}
+          </a>
+        </h3>
+        {globalOnly && (
+          <p
+            className={styles.global}
+            title={t('globalOnlyHint')}
+          >
+            {t('globalOnly')}
+          </p>
+        )}
+      </div>
       <dl className={styles.facts}>
         <div>
           <dt>{t('type')}</dt>

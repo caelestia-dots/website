@@ -4,7 +4,7 @@ const OSD = '/docs/modules/osd-session';
 const DASHBOARD = '/docs/modules/dashboard';
 
 const setting = (page: Page, name: string) =>
-    page.getByRole('region', { name, exact: true }).filter({ has: page.locator('> h3') });
+    page.getByRole('region', { name, exact: true }).filter({ has: page.locator('h3') });
 const fact = (page: Page, name: string, label: string) =>
     setting(page, name).locator('> dl > div').filter({ hasText: label }).locator('dd');
 
@@ -35,6 +35,18 @@ test('settings that ignore monitors are marked', async ({ page }) => {
     await page.goto(OSD);
     await expect(setting(page, 'services.maxVolume')).toContainText('Global only');
     await expect(setting(page, 'osd.enabled')).not.toContainText('Global only');
+});
+
+test('the global only chip sits to the right of the name', async ({ page }) => {
+    await page.goto(OSD);
+    const option = setting(page, 'services.maxVolume');
+    const chip = (await option.getByText('Global only').boundingBox())!;
+    const title = (await option.getByRole('heading').boundingBox())!;
+    const box = (await option.boundingBox())!;
+    expect(title.height).toBe(26);
+    expect(chip.x).toBeGreaterThan(title.x + title.width);
+    expect(chip.x + chip.width).toBeCloseTo(box.x + box.width, 0);
+    expect(chip.y + chip.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
 });
 
 test('a link to a setting opens it below the nav', async ({ page }) => {

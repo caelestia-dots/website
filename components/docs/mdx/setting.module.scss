@@ -14,15 +14,24 @@
     }
 }
 
-.title {
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
     margin: 16px 0 8px;
+}
+
+.title {
+    margin: 0;
     font-family: var(--font-caskaydia-cove), monospace;
     font-size: 18px;
     font-weight: 600;
     line-height: 26px;
     overflow-wrap: anywhere;
 
-    .setting .setting > & {
+    .setting .setting > .header > & {
         font-size: 16px;
     }
 }
@@ -33,7 +42,8 @@
 
     &::after {
         content: '#' / '';
-        margin-inline: 0.5ch -1.5ch;
+        position: absolute;
+        margin-left: 0.5ch;
         color: var(--m3primary);
         opacity: 0;
         transition: opacity var(--motion-default-effects);
@@ -45,12 +55,11 @@
 }
 
 .global {
-    width: fit-content;
-    margin: 0 0 8px;
+    margin: 0;
     padding: 2px 10px;
     border-radius: 12px;
-    background-color: var(--m3secondaryContainer);
-    color: var(--m3onSecondaryContainer);
+    background-color: var(--m3primaryContainer);
+    color: var(--m3onPrimaryContainer);
     font-size: 12px;
     font-weight: 500;
     line-height: 20px;
