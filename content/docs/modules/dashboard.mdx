@@ -3,4 +3,269 @@ export const metadata = {
   description: 'The calendar, media, system performance and weather at a glance.',
 };
 
-This page is still being written.
+The dashboard drops down from the top of the screen. There are a few ways to open it:
+
+- Move the pointer to the middle of the top edge.
+- Drag down from the same place, which also works on a touchscreen.
+- Press <kbd>Super</kbd> + <kbd>K</kbd> in the full Caelestia desktop, which opens the launcher, OSD
+  and utilities with it.
+- Bind a key to the `caelestia:dashboard` global shortcut.
+- Run `caelestia shell drawers toggle dashboard`.
+
+It has four tabs. Click one to switch to it, or scroll over them.
+
+## Dashboard
+
+An overview of everything else: the weather, time, calendar, system usage and what is playing. Scroll
+over the calendar to change month, and middle click it to come back to today.
+
+Click your profile picture to choose a new one. It is saved to `~/.face`, so you can also put an image
+there yourself.
+
+## Media
+
+Controls for the current player, with the cover art and synced lyrics. Click a line of the lyrics to
+jump to it. If more than one app is playing, pick which one to control from the menu.
+
+## Performance
+
+How busy your processor, graphics card, memory, storage and network are, with temperatures for the
+first two. Laptops get a battery card too.
+
+## Weather
+
+The current weather, sunrise and sunset, and a forecast for the next seven days.
+
+This example hides the Performance tab and sets the location by hand:
+
+```json
+{
+  "dashboard": {
+    "showPerformance": false
+  },
+  "services": {
+    "weatherLocation": "Sydney",
+    "weatherUnits": "Celsius"
+  }
+}
+```
+
+## General
+
+<Setting name="dashboard.enabled" type="boolean" default="true">
+
+Whether the dashboard can open.
+
+</Setting>
+
+<Setting name="dashboard.showOnHover" type="boolean" default="true">
+
+Opens the dashboard when the pointer touches the middle of the top edge.
+
+</Setting>
+
+<Setting name="dashboard.dragThreshold" type="integer" default="50">
+
+How far you have to drag from the top edge to open or close the dashboard, in pixels.
+
+</Setting>
+
+<Setting name="dashboard.showClockSeconds" type="boolean" default="false">
+
+Shows seconds on the clock in the Dashboard tab.
+
+</Setting>
+
+<Setting name="dashboard.resourceUpdateInterval" type="integer" default="1000" globalOnly>
+
+How often to measure system usage, in milliseconds. It applies everywhere the shell shows usage,
+including the lock screen. Has to be more than 0.
+
+</Setting>
+
+## Tabs
+
+<Setting name="dashboard.showDashboard" type="boolean" default="true">
+
+Shows the Dashboard tab.
+
+</Setting>
+
+<Setting name="dashboard.showMedia" type="boolean" default="true">
+
+Shows the Media tab.
+
+</Setting>
+
+<Setting name="dashboard.showPerformance" type="boolean" default="true">
+
+Shows the Performance tab.
+
+</Setting>
+
+<Setting name="dashboard.showWeather" type="boolean" default="true">
+
+Shows the Weather tab.
+
+</Setting>
+
+## Performance cards
+
+<Setting name="dashboard.performance.showCpu" type="boolean" default="true">
+
+Shows the processor card.
+
+</Setting>
+
+<Setting name="dashboard.performance.showGpu" type="boolean" default="true">
+
+Shows the graphics card's card. It stays hidden if no supported graphics card is found.
+
+</Setting>
+
+<Setting name="dashboard.performance.showMemory" type="boolean" default="true">
+
+Shows the memory card.
+
+</Setting>
+
+<Setting name="dashboard.performance.showStorage" type="boolean" default="true">
+
+Shows the storage card.
+
+</Setting>
+
+<Setting name="dashboard.performance.showNetwork" type="boolean" default="true">
+
+Shows the network card.
+
+</Setting>
+
+<Setting name="dashboard.performance.showBattery" type="boolean" default="true">
+
+Shows the battery card. It only appears on devices with a battery.
+
+</Setting>
+
+<Setting
+  name="services.gpuType"
+  type="string"
+  default={'"Auto"'}
+  values={['Auto', 'Nvidia', 'Generic', 'None']}
+  globalOnly
+>
+
+How to read the usage of your graphics card:
+
+- `"Auto"`: uses `"Nvidia"` if `nvidia-smi` finds a card, then `"Generic"` if the driver supports it.
+- `"Nvidia"`: asks `nvidia-smi`.
+- `"Generic"`: reads it from the kernel, which works for AMD cards.
+- `"None"`: does not read it, and hides the card.
+
+</Setting>
+
+## Weather and units
+
+<Setting name="services.weatherLocation" type="string" default={'""'} globalOnly>
+
+Where to show the weather for. It can be the name of a city, such as `"Sydney"`, or a latitude and
+longitude with a comma in between, such as `"-33.87,151.21"`. Coordinates are more exact, and avoid
+mix-ups between cities with the same name.
+
+When empty, your location is worked out from your IP address using [ip-api.com](https://ip-api.com).
+That can be some way off, especially on a VPN.
+
+</Setting>
+
+<Setting
+  name="services.weatherUnits"
+  type="string"
+  default={'"Auto"'}
+  values={['Auto', 'Celsius', 'Fahrenheit', 'Kelvin']}
+  globalOnly
+>
+
+The unit for temperatures in the weather. `"Auto"` follows your system's region, and picks Fahrenheit
+if it uses imperial units or Celsius otherwise.
+
+</Setting>
+
+<Setting
+  name="services.sensorUnits"
+  type="string"
+  default={'"Celsius"'}
+  values={['Auto', 'Celsius', 'Fahrenheit', 'Kelvin']}
+  globalOnly
+>
+
+The unit for the temperatures of your hardware. `"Auto"` works the same way as in
+`services.weatherUnits`.
+
+</Setting>
+
+<Setting
+  name="services.dataUnits"
+  type="string"
+  default={'"Binary"'}
+  values={['Binary', 'Decimal']}
+  globalOnly
+>
+
+How to count sizes of memory, storage and network traffic. `"Binary"` uses steps of 1024, as in KiB
+and GiB. `"Decimal"` uses steps of 1000, as in KB and GB.
+
+</Setting>
+
+## Media and lyrics
+
+<Setting name="services.defaultPlayer" type="string" default={'"Spotify"'} globalOnly>
+
+The player to control when several are open and you have not picked one. Use the name shown in the
+player menu. If it is empty or not running, the first player found is used.
+
+</Setting>
+
+<Setting name="services.playerAliases" type="list of objects" globalOnly>
+
+Gives players a nicer name. Your list replaces the default one, which is:
+
+```json
+[{ "from": "com.github.th_ch.youtube_music", "to": "YT Music" }]
+```
+
+<Setting name="services.playerAliases[].from" type="string" default={'""'} globalOnly>
+
+The name the player gives itself. It has to match exactly.
+
+</Setting>
+
+<Setting name="services.playerAliases[].to" type="string" default={'""'} globalOnly>
+
+The name to show instead. Use this one in `services.defaultPlayer` too.
+
+</Setting>
+
+</Setting>
+
+<Setting
+  name="services.lyricsBackend"
+  type="string"
+  default={'"Auto"'}
+  values={['Auto', 'Local', 'LRCLIB', 'NetEase']}
+  globalOnly
+>
+
+Where to get synced lyrics from:
+
+- `"Auto"`: tries the others in the order below, until one has lyrics.
+- `"Local"`: `.lrc` files on your computer, from `~/Music/Lyrics` unless you change `paths.lyricsDir`.
+- `"LRCLIB"`: [lrclib.net](https://lrclib.net).
+- `"NetEase"`: NetEase Cloud Music.
+
+</Setting>
+
+<Setting name="dashboard.mediaUpdateInterval" type="integer" default="500" globalOnly>
+
+How often to update the progress of the current track, in milliseconds.
+
+</Setting>

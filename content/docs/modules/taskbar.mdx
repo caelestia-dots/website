@@ -3,4 +3,528 @@ export const metadata = {
   description: 'Your workspaces, windows, tray and status icons, along the edge of the screen.',
 };
 
-This page is still being written.
+The taskbar runs down the left edge of the screen. It stays there unless you tell it to hide, and gets
+out of the way when a window goes fullscreen.
+
+## What is on it
+
+From top to bottom, unless you change the order:
+
+- **Logo:** click it to open the [launcher](/docs/modules/launcher).
+- **Workspaces:** click one to go to it. Click the current one to open your special workspace. While a
+  special workspace is open, this shows your special workspaces instead.
+- **Active window:** the title of the window you are using.
+- **Tray:** icons of apps running in the background.
+- **Clock**
+- **Status icons:** network, Bluetooth and battery, along with Caps Lock and Num Lock when they are
+  on. Volume, microphone and keyboard layout are available too.
+- **Power button:** opens the [session menu](/docs/modules/osd-session#session).
+
+## Popouts
+
+Hover over a status icon to open a panel with more details and controls. From there you can join a
+Wi-Fi network, connect a Bluetooth device, pick an audio output, change the power profile or switch
+keyboard layout.
+
+Hover over a tray icon to open its menu, or over the active window for a live preview of it. The arrow
+in the preview opens a larger window panel, where you can move the window to another workspace, float,
+pin or kill it.
+
+## Scrolling
+
+- Over the workspaces, scroll to move between them.
+- Anywhere else on the top half, scroll to change the volume.
+- Anywhere else on the bottom half, scroll to change the brightness of that monitor.
+
+This example hides the taskbar until you hover over the edge, shows ten workspaces by number and adds
+a volume icon:
+
+```json
+{
+  "bar": {
+    "persistent": false,
+    "workspaces": {
+      "shown": 10,
+      "displayType": "Text",
+      "label": "",
+      "occupiedLabel": "",
+      "activeLabel": ""
+    },
+    "statusIcons": [
+      { "id": "audio" },
+      { "id": "network" },
+      { "id": "bluetooth" },
+      { "id": "battery" }
+    ]
+  }
+}
+```
+
+## General
+
+<Setting name="bar.persistent" type="boolean" default="true">
+
+Keeps the taskbar on screen and reserves space for it. When off, it hides and windows use the whole
+width of the screen.
+
+</Setting>
+
+<Setting name="bar.showOnHover" type="boolean" default="true">
+
+Shows a hidden taskbar when the pointer touches the left edge. Only matters when `bar.persistent` is
+off.
+
+</Setting>
+
+<Setting name="bar.dragThreshold" type="integer" default="20">
+
+How far you have to drag from the left edge to show or hide the taskbar, in pixels. Unlike hovering,
+dragging keeps it open until you drag it back. Only matters when `bar.persistent` is off.
+
+</Setting>
+
+<Setting name="bar.excludedScreens" type="list of strings" default="[]">
+
+Monitors that should not have a taskbar. Each item is the name of a monitor, such as `"DP-1"`, or a
+regular expression that starts with `^` and ends with `$`, such as `"^HDMI-.*$"`. Run
+`hyprctl monitors` to see the names.
+
+</Setting>
+
+## Entries
+
+<Setting name="bar.entries" type="list of objects">
+
+What is on the taskbar, from top to bottom. Your list replaces the default one, so anything you leave
+out is not shown. The default is:
+
+```json
+[
+  { "id": "logo", "enabled": true },
+  { "id": "workspaces", "enabled": true },
+  { "id": "spacer", "enabled": true },
+  { "id": "activeWindow", "enabled": true },
+  { "id": "spacer", "enabled": true },
+  { "id": "tray", "enabled": true },
+  { "id": "clock", "enabled": true },
+  { "id": "statusIcons", "enabled": true },
+  { "id": "power", "enabled": true }
+]
+```
+
+<Setting
+  name="bar.entries[].id"
+  type="string"
+  default={'""'}
+  values={['logo', 'workspaces', 'spacer', 'activeWindow', 'tray', 'clock', 'statusIcons', 'power']}
+>
+
+Which entry this is. A `spacer` takes up the free space, and you can have more than one to share it
+out.
+
+</Setting>
+
+<Setting name="bar.entries[].enabled" type="boolean" default="true">
+
+Turn this off to hide an entry while keeping its place in the list.
+
+</Setting>
+
+</Setting>
+
+## Workspaces
+
+<Setting name="bar.workspaces.shown" type="integer" default="5">
+
+How many workspaces to show at once, with a minimum of 1. With 5, going to workspace 6 switches the
+list to workspaces 6 to 10.
+
+</Setting>
+
+<Setting name="bar.workspaces.showUnoccupied" type="boolean" default="true">
+
+Shows workspaces that have no windows. When off, only the current workspace and those with windows are
+listed, up to the number in `bar.workspaces.shown`.
+
+</Setting>
+
+<Setting name="bar.workspaces.perMonitor" type="boolean" default="true">
+
+Treats each monitor as having its own workspaces. When off, workspaces on other monitors are dimmed
+instead of looking like the rest. It also adds other monitors' workspaces to the lists that only show
+existing workspaces, which are the special workspaces and the list with `bar.workspaces.showUnoccupied`
+off.
+
+</Setting>
+
+<Setting name="bar.workspaces.activeIndicator" type="boolean" default="true">
+
+Highlights the current workspace with a pill.
+
+</Setting>
+
+<Setting name="bar.workspaces.activeTrail" type="boolean" default="true">
+
+Lets the highlight stretch as it moves, by having its back end arrive later than its front. Needs
+`bar.workspaces.activeIndicator`.
+
+</Setting>
+
+<Setting name="bar.workspaces.occupiedBg" type="boolean" default="false">
+
+Draws a background behind workspaces that have windows. Neighbouring ones are joined together.
+
+</Setting>
+
+<Setting name="bar.workspaces.showWindows" type="boolean" default="true">
+
+Shows an icon for each window under its workspace.
+
+</Setting>
+
+<Setting name="bar.workspaces.showWindowsOnSpecialWorkspaces" type="boolean" default="true">
+
+The same as `bar.workspaces.showWindows`, for special workspaces.
+
+</Setting>
+
+<Setting name="bar.workspaces.maxWindowIcons" type="integer" default="5">
+
+The most window icons to show for one workspace. `0` hides them all.
+
+</Setting>
+
+<Setting
+  name="bar.workspaces.displayType"
+  type="string"
+  default={'"Shapes"'}
+  values={['Shapes', 'Text', 'Icons']}
+>
+
+What stands for each workspace:
+
+- `"Shapes"`: a circle when empty, a square when it has windows, and a random shape when it is the
+  current one.
+- `"Text"`: one of the labels below, or the workspace's number if they are empty.
+- `"Icons"`: an icon from `bar.workspaces.workspaceIcons`, or the same as `"Text"` if none match.
+
+</Setting>
+
+<Setting
+  name="bar.workspaces.specialDisplayType"
+  type="string"
+  default={'"Icons"'}
+  values={['Shapes', 'Text', 'Icons']}
+>
+
+The same as `bar.workspaces.displayType`, for special workspaces. Its icons come from
+`bar.workspaces.specialWorkspaceIcons`, and its text is always the first letter of the workspace's
+name.
+
+</Setting>
+
+<Setting name="bar.workspaces.label" type="string" default={'"\\uf444  "'}>
+
+The text for a workspace when it is displayed as text. The default is a dot from Nerd Fonts. Leave it
+empty to use the workspace's number, or the first letter of its name if it has one.
+
+</Setting>
+
+<Setting name="bar.workspaces.occupiedLabel" type="string" default={'"\\udb82\\udfaf"'}>
+
+The text for a workspace that has windows. The default is a symbol from Nerd Fonts. Leave it empty to
+use `bar.workspaces.label`.
+
+</Setting>
+
+<Setting name="bar.workspaces.activeLabel" type="string" default={'"\\udb82\\udfaf"'}>
+
+The text for the current workspace. The default is a symbol from Nerd Fonts. Leave it empty to use
+`bar.workspaces.occupiedLabel`.
+
+</Setting>
+
+<Setting
+  name="bar.workspaces.capitalisation"
+  type="string"
+  default={'"Preserve"'}
+  values={['Preserve', 'Upper', 'Lower']}
+>
+
+How to write the first letter of a workspace's name: as it is in the name, in upper case or in lower
+case. It does not affect labels.
+
+</Setting>
+
+<Setting name="bar.workspaces.ignoredTags" type="list of strings" default={'["hide_in_bar", "xwl_popup"]'} globalOnly>
+
+Windows with any of these Hyprland tags are left out, so they get no icon and do not make a workspace
+count as having windows. Add a tag to a window with a window rule in your Hyprland config.
+
+</Setting>
+
+## Icon rules
+
+These lists choose an icon by name. The first rule that matches is used. Your list replaces the
+default one, so copy over any default rules you want to keep.
+
+<Setting name="bar.workspaces.workspaceIcons" type="list of objects" default="[]" globalOnly>
+
+Icons for normal workspaces, matched on the workspace's name. Unless you renamed it, that is its
+number. Used when `bar.workspaces.displayType` is `"Icons"`.
+
+```json
+{
+  "bar": {
+    "workspaces": {
+      "displayType": "Icons",
+      "workspaceIcons": [
+        { "name": "1", "icon": "web" },
+        { "regex": "^[2-4]$", "icon": "code" }
+      ]
+    }
+  }
+}
+```
+
+<Setting name="bar.workspaces.workspaceIcons[].name" type="string" default={'""'} globalOnly>
+
+The exact name to match. Ignored if the rule has a `regex`.
+
+</Setting>
+
+<Setting name="bar.workspaces.workspaceIcons[].regex" type="string" default={'""'} globalOnly>
+
+A JavaScript regular expression to match the name with. It can match any part of the name, unless you
+add `^` and `$`.
+
+</Setting>
+
+<Setting name="bar.workspaces.workspaceIcons[].flags" type="string" default={'""'} globalOnly>
+
+Flags for the `regex`, such as `"i"` to ignore case.
+
+</Setting>
+
+<Setting name="bar.workspaces.workspaceIcons[].icon" type="string" default={'""'} globalOnly>
+
+The name of the [Material Symbol](https://fonts.google.com/icons) to show, such as `"code"`. A rule
+without an icon is skipped.
+
+</Setting>
+
+</Setting>
+
+<Setting name="bar.workspaces.specialWorkspaceIcons" type="list of objects" globalOnly>
+
+Icons for special workspaces, matched on the workspace's name without `special:` in front. The rules
+have the same fields as those in `bar.workspaces.workspaceIcons`. Used when
+`bar.workspaces.specialDisplayType` is `"Icons"`. The default is:
+
+```json
+[
+  { "name": "special", "icon": "star" },
+  { "name": "communication", "icon": "forum" },
+  { "name": "music", "icon": "music_cast" },
+  { "name": "todo", "icon": "checklist" },
+  { "name": "sysmon", "icon": "monitor_heart" }
+]
+```
+
+</Setting>
+
+<Setting name="bar.workspaces.windowIcons" type="list of objects" globalOnly>
+
+Icons for windows, both under the workspaces and beside the active window's title. They are matched on
+the window's class, which `hyprctl clients` lists. The rules have the same fields as those in
+`bar.workspaces.workspaceIcons`. Windows that match no rule get an icon for the kind of app they are.
+The default is:
+
+```json
+[{ "regex": "steam(_app_(default|[0-9]+))?", "icon": "sports_esports" }]
+```
+
+</Setting>
+
+## Active window
+
+<Setting name="bar.activeWindow.compact" type="boolean" default="false">
+
+Shortens titles made of parts with dashes in between to the last part, which is usually the app's
+name. For example, "Inbox - Mail - Firefox" becomes "Firefox".
+
+</Setting>
+
+<Setting name="bar.activeWindow.inverted" type="boolean" default="false">
+
+Turns the title around, so that it reads from bottom to top.
+
+</Setting>
+
+<Setting name="bar.activeWindow.showOnHover" type="boolean" default="true">
+
+Opens the window's preview when you hover over the title. When off, click the title to open or close
+it.
+
+</Setting>
+
+## Tray
+
+<Setting name="bar.tray.background" type="boolean" default="false">
+
+Draws a background behind the tray.
+
+</Setting>
+
+<Setting name="bar.tray.recolour" type="boolean" default="false">
+
+Tints the icons to match your colour scheme.
+
+</Setting>
+
+<Setting name="bar.tray.compact" type="boolean" default="false">
+
+Folds the tray into an arrow that expands when you hover over it. Needs `bar.popouts.tray`, or the
+tray will not expand.
+
+</Setting>
+
+<Setting name="bar.tray.hiddenIcons" type="list of strings" default="[]" globalOnly>
+
+IDs of tray icons to hide. An ID has to match exactly.
+
+</Setting>
+
+<Setting name="bar.tray.iconSubs" type="list of objects" default="[]" globalOnly>
+
+Replaces the icons of apps in the tray.
+
+<Setting name="bar.tray.iconSubs[].id" type="string" default={'""'} globalOnly>
+
+The ID of the tray icon to replace. It has to match exactly.
+
+</Setting>
+
+<Setting name="bar.tray.iconSubs[].icon" type="string" default={'""'} globalOnly>
+
+The name of an icon in your icon theme, such as `"discord"`.
+
+</Setting>
+
+<Setting name="bar.tray.iconSubs[].image" type="string" default={'""'} globalOnly>
+
+The full path of an image to use instead, starting with `file://`. Used over `icon` if both are set.
+
+</Setting>
+
+</Setting>
+
+## Clock
+
+<Setting name="bar.clock.background" type="boolean" default="false">
+
+Draws a background behind the clock.
+
+</Setting>
+
+<Setting name="bar.clock.showDate" type="boolean" default="false">
+
+Shows the day of the week and the date above the time.
+
+</Setting>
+
+<Setting name="bar.clock.showIcon" type="boolean" default="true">
+
+Shows a calendar icon at the top of the clock.
+
+</Setting>
+
+<Setting name="bar.clock.showSeconds" type="boolean" default="false">
+
+Shows seconds under the minutes.
+
+</Setting>
+
+## Status icons
+
+<Setting name="bar.statusIcons" type="list of objects">
+
+The status icons, from top to bottom. Your list replaces the default one, so anything you leave out is
+not shown. The default is:
+
+```json
+[
+  { "id": "lockStatus", "enabled": true },
+  { "id": "audio", "enabled": false },
+  { "id": "microphone", "enabled": false },
+  { "id": "kbLayout", "enabled": false },
+  { "id": "network", "enabled": true },
+  { "id": "bluetooth", "enabled": true },
+  { "id": "battery", "enabled": true }
+]
+```
+
+<Setting
+  name="bar.statusIcons[].id"
+  type="string"
+  default={'""'}
+  values={['lockStatus', 'audio', 'microphone', 'kbLayout', 'network', 'bluetooth', 'battery']}
+>
+
+Which icon this is. `lockStatus` shows whether Caps Lock and Num Lock are on, and takes up no space
+when both are off.
+
+</Setting>
+
+<Setting name="bar.statusIcons[].enabled" type="boolean" default="true">
+
+Turn this off to hide an icon while keeping its place in the list.
+
+</Setting>
+
+</Setting>
+
+## Scroll actions
+
+<Setting name="bar.scrollActions.workspaces" type="boolean" default="true">
+
+Scrolling over the workspaces moves between them. If a special workspace is open, it closes that
+first.
+
+</Setting>
+
+<Setting name="bar.scrollActions.volume" type="boolean" default="true">
+
+Scrolling on the top half changes the volume, by
+[`services.audioIncrement`](/docs/modules/osd-session#services-audioincrement).
+
+</Setting>
+
+<Setting name="bar.scrollActions.brightness" type="boolean" default="true">
+
+Scrolling on the bottom half changes the brightness, by
+[`services.brightnessIncrement`](/docs/modules/osd-session#services-brightnessincrement). If
+`bar.scrollActions.volume` is off, this works on the top half as well.
+
+</Setting>
+
+## Popout settings
+
+<Setting name="bar.popouts.activeWindow" type="boolean" default="true">
+
+Opens the window's preview when you hover over the active window. It has no effect when
+`bar.activeWindow.showOnHover` is off, as the preview then opens with a click.
+
+</Setting>
+
+<Setting name="bar.popouts.tray" type="boolean" default="true">
+
+Opens the menu of a tray icon when you hover over it.
+
+</Setting>
+
+<Setting name="bar.popouts.statusIcons" type="boolean" default="true">
+
+Opens a panel with details when you hover over a status icon.
+
+</Setting>

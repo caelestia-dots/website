@@ -19,13 +19,11 @@ test('a setting shows its facts under a title that links to itself', async ({ pa
 });
 
 test('an empty default is shown as an empty string', async ({ page }) => {
-    test.fixme();
     await page.goto(DASHBOARD);
     await expect(fact(page, 'services.weatherLocation', 'Default')).toHaveText('""');
 });
 
 test('fixed values are listed in quotes', async ({ page }) => {
-    test.fixme();
     await page.goto(DASHBOARD);
     await expect(fact(page, 'services.dataUnits', 'Values').locator('code')).toHaveText([
         '"Binary"',
