@@ -47,6 +47,6 @@ test('module screenshots keep their shape on a narrow phone', async ({ page }) =
     await page.goto('/docs/modules/dashboard');
     const { width, height } = (await page.locator('main article').getByRole('img').boundingBox())!;
     expect(width).toBeLessThanOrEqual(328);
-    expect(width / height).toBeCloseTo(2173 / 766, 1);
+    expect(width / height).toBeCloseTo(2, 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

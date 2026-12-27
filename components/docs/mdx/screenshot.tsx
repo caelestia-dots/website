@@ -4,11 +4,13 @@ import styles from './screenshot.module.scss';
 interface ScreenshotProps {
   name: string;
   alt: string;
+  /** Crops the sides to this width over height. */
+  ratio?: number;
 }
 
 const MODES = ['dark', 'light'] as const;
 
-export const Screenshot = async ({ name, alt }: ScreenshotProps) => {
+export const Screenshot = async ({ name, alt, ratio }: ScreenshotProps) => {
   const images = await Promise.all(
     MODES.map(async (mode) => ({
       mode,
@@ -27,8 +29,9 @@ export const Screenshot = async ({ name, alt }: ScreenshotProps) => {
           key={mode}
           src={src}
           alt=""
-          sizes="(width < 900px) 100vw, 800px"
+          sizes={ratio ? '(width < 900px) 150vw, 1200px' : '(width < 900px) 100vw, 800px'}
           className={styles.image}
+          style={{ aspectRatio: ratio }}
           data-mode={mode}
         />
       ))}
