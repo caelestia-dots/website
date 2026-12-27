@@ -54,7 +54,6 @@ const followLink = (page: Page, link: string, scroll = 0, point?: [number, numbe
                 corner: [x, y],
                 scrolled: scrollY,
                 header: stacking('site-header'),
-                bar: stacking('docs-bar'),
             };
         },
         [link, scroll, point] as const
@@ -96,11 +95,21 @@ test('the reveal stays in place while the page scrolls', async ({ page }) => {
     }
 });
 
-test('the docs bar stays above the page on phones', async ({ page }) => {
+test('the docs bar is revealed and covered with its page on phones', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    const { bar } = await followLink(page, 'header a[href="/docs/getting-started/install"]');
-    expect(bar).toBe('10');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    for (const link of ['header a[href="/docs/getting-started/install"]', 'header a[href="/"]']) {
+        expect((await followLink(page, link)).clips, link).toBeGreaterThan(2);
+        const layers = await page.evaluate(() =>
+            document
+                .getAnimations()
+                .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
+                .filter((layer) => layer.startsWith('::view-transition-'))
+        );
+        expect(layers.join(), link).toContain('site-header');
+        expect(layers.join(), link).not.toContain('docs-bar');
+        await settled(page);
+    }
 });
 
 test('pages swap without motion when it is reduced', async ({ page }) => {

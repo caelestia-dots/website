@@ -1,6 +1,9 @@
 /** Matches --motion-extra-slow-effects. */
 export const GLIDE = { duration: 600, easing: 'cubic-bezier(0.34, 0.88, 0.34, 1)' };
 
+/** Matches --motion-slow-effects. */
+export const FADE = { duration: 300, easing: 'cubic-bezier(0.34, 0.88, 0.34, 1)' };
+
 /** Ends the running glide, if any, leaving the scroll where it is. */
 export let stopGlide = () => {};
 

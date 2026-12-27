@@ -81,8 +81,7 @@
 }
 
 /* Page content is lifted above the rest while it animates. */
-::view-transition-group(site-header),
-::view-transition-group(docs-bar) {
+::view-transition-group(site-header) {
     z-index: 10;
 }
 

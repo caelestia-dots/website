@@ -6,7 +6,7 @@ export interface DocsGroup {
     description: string;
     /** Has a `-fill` file in public/icons and a glyph in app/assets/GroupIcons.woff2. */
     icon: string;
-    /** File name in public/shapes. */
+    /** File name in public/shapes, also in components/docs/bar/_shapes.scss. */
     shape: string;
     /** Preferred card width in px. */
     width: number;

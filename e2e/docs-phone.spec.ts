@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FADE, GLIDE } from '../lib/docs/glide';
 import { GROUPS } from '../lib/docs/groups';
 import { pixels } from './pixels';
 
@@ -197,6 +198,114 @@ test('choosing a page in another group opens it', async ({ page }) => {
     await expect(bar(page)).toHaveText('CLI Configuring · 2 of 5');
 });
 
+test('the shape morphs between groups', async ({ page }) => {
+    await openSheet(page);
+    await settle(page);
+    const shape = sheet(page).locator('[data-shape]');
+    const outline = () =>
+        shape.evaluate((element) => getComputedStyle(element, '::before').clipPath);
+    const outlines = new Set<string>();
+    for (const { title } of [...GROUPS].reverse()) {
+        const before = await outline();
+        await group(page, title).click();
+        const middle = await shape.evaluate((element) => {
+            const morph = element
+                .getAnimations({ subtree: true })
+                .find((a) => (a as CSSTransition).transitionProperty === 'clip-path')!;
+            morph.pause();
+            morph.currentTime = 60;
+            const { clipPath } = getComputedStyle(element, '::before');
+            morph.finish();
+            return clipPath;
+        });
+        const after = await outline();
+        for (const value of [before, middle, after]) expect(value).toMatch(/^polygon/);
+        expect(new Set([before, middle, after]).size).toBe(3);
+        outlines.add(after);
+    }
+    expect(outlines.size).toBe(GROUPS.length);
+});
+
+test('the title and position animate when the page changes', async ({ page }) => {
+    await page.goto(INSTALL);
+    await expect(bar(page).locator('[data-before]')).toHaveCount(0);
+    await next(page).click();
+    await expect(bar(page)).toHaveText('First steps Getting started · 2 of 3');
+    const lines = bar(page).locator('[data-before]');
+    await expect(lines).toHaveCount(2);
+    await expect(lines.nth(0)).toHaveAttribute('data-before', 'Installation');
+    await expect(lines.nth(1)).toHaveAttribute('data-before', 'Getting started · 1 of 3');
+    const read = () =>
+        lines.evaluateAll((all) =>
+            all.map((line) => [
+                getComputedStyle(line, '::before').opacity,
+                getComputedStyle(line.firstElementChild!).opacity,
+            ])
+        );
+    await expect.poll(read).toEqual([
+        ['0', '1'],
+        ['0', '1'],
+    ]);
+});
+
+test('the next button fades with the last page', async ({ page }) => {
+    await page.goto('/docs/help/faq');
+    const button = page.locator('[data-docs-bar] a').last();
+    const middle = () =>
+        button.evaluate((element) => {
+            const fade = element
+                .getAnimations()
+                .find((a) => (a as CSSTransition).transitionProperty === 'opacity')!;
+            fade.pause();
+            fade.currentTime = 40;
+            const { opacity } = getComputedStyle(element);
+            fade.finish();
+            return Number(opacity);
+        });
+    await next(page).click();
+    await expect(button).toHaveAttribute('inert');
+    const leaving = await middle();
+    expect(leaving).toBeGreaterThan(0);
+    expect(leaving).toBeLessThan(1);
+    await expect(button).toBeHidden();
+    await page.mouse.click(364, 885);
+    await expect(sheet(page)).toBeVisible();
+    await sheet(page).getByRole('link', { name: 'FAQ' }).click();
+    await expect(button).not.toHaveAttribute('inert');
+    const entering = await middle();
+    expect(entering).toBeGreaterThan(0);
+    expect(entering).toBeLessThan(1);
+    await expect(next(page)).toBeVisible();
+});
+
+test('the title comes from below going forward and from above going back', async ({ page }) => {
+    await page.goto(INSTALL);
+    const start = (title: string) =>
+        bar(page)
+            .getByText(title, { exact: true })
+            .evaluate((text) => {
+                const [animation] = text.getAnimations();
+                animation.pause();
+                animation.currentTime = 0;
+                return getComputedStyle(text).translate;
+            });
+    await next(page).click();
+    await expect(bar(page)).toContainText('First steps');
+    expect(await start('First steps')).toBe('0px 8px');
+    await page.goBack();
+    await expect(bar(page)).toContainText('Installation');
+    expect(await start('Installation')).toBe('0px -8px');
+});
+
+test('the old title is left out with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(INSTALL);
+    await next(page).click();
+    const line = bar(page).locator('[data-before]').first();
+    await expect(line).toHaveText('First steps');
+    expect(await line.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('none');
+});
+
 test('a long group can be scrolled to its last page', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await openSheet(page);
@@ -341,12 +450,79 @@ for (const width of [899, 640, 360])
         );
     });
 
-for (const path of ['/', '/docs'])
-    test(`there is no bar on ${path}`, async ({ page }) => {
-        await page.goto(path);
-        await expect(page.getByRole('link', { name: 'Caelestia' }).first()).toBeVisible();
-        await expect(bar(page)).toHaveCount(0);
-    });
+test('there is no bar on the home page', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Caelestia' }).first()).toBeVisible();
+    await expect(bar(page)).toHaveCount(0);
+});
+
+test('the bar is out of reach on the docs index', async ({ page }) => {
+    await page.goto('/docs');
+    await expect(bar(page)).not.toBeInViewport();
+    await expect(page.locator('[data-docs-bar]')).toHaveAttribute('inert');
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const footer = (await page.locator('footer').boundingBox())!;
+    expect(Math.round(footer.y + footer.height)).toBe(917);
+});
+
+test('the content of the bar fades as it slides', async ({ page }) => {
+    await page.goto('/docs');
+    const fades = () =>
+        page.locator('[data-docs-bar]').evaluate((root) =>
+            root
+                .getAnimations({ subtree: true })
+                .filter((a) => (a as CSSTransition).transitionProperty === 'opacity')
+                .map((animation) => {
+                    animation.pause();
+                    animation.currentTime = 60;
+                    const { target } = animation.effect as KeyframeEffect;
+                    const { opacity } = getComputedStyle(target!);
+                    animation.finish();
+                    const { duration, easing } = animation.effect!.getTiming();
+                    const between = Number(opacity) > 0 && Number(opacity) < 1;
+                    return { duration, easing, between, end: getComputedStyle(target!).opacity };
+                })
+        );
+    await page.getByRole('main').getByRole('link', { name: 'Taskbar' }).click();
+    await expect(page.locator('[data-docs-bar]')).not.toHaveAttribute('inert');
+    const shown = { ...FADE, between: true, end: '1' };
+    expect(await fades()).toEqual([shown, shown]);
+    await page.goBack();
+    await expect(page.locator('[data-docs-bar]')).toHaveAttribute('inert');
+    const hidden = { ...FADE, between: true, end: '0' };
+    expect(await fades()).toEqual([hidden, hidden]);
+});
+
+test('the bar slides in from the docs index and back out', async ({ page }) => {
+    await page.goto('/docs');
+    const slide = page.locator('[data-docs-bar] > div').last();
+    const middle = async () => {
+        const top = await slide.evaluate((element, GLIDE) => {
+            const animation = element
+                .getAnimations()
+                .find((a) => (a as CSSTransition).transitionProperty === 'transform')!;
+            const { duration, easing } = animation.effect!.getTiming();
+            if (duration !== GLIDE.duration || easing !== GLIDE.easing) return NaN;
+            animation.pause();
+            animation.currentTime = 60;
+            const { y } = element.querySelector('[aria-haspopup]')!.getBoundingClientRect();
+            animation.finish();
+            return y;
+        }, GLIDE);
+        expect(top).toBeGreaterThan(853);
+        expect(top).toBeLessThan(957);
+    };
+    await page.getByRole('main').getByRole('link', { name: 'Taskbar' }).click();
+    await expect(bar(page)).toHaveText('Taskbar Modules · 1 of 10');
+    await middle();
+    await expect(bar(page).locator('[data-before]')).toHaveCount(0);
+    expect((await bar(page).boundingBox())!.y).toBe(853);
+    await page.goBack();
+    await expect(page.locator('[data-docs-bar]')).toHaveAttribute('inert');
+    await middle();
+    await expect(bar(page)).toHaveText('Taskbar Modules · 1 of 10');
+    await expect(bar(page)).not.toBeInViewport();
+});
 
 test('the sheet slides back into the bar', async ({ page }) => {
     await openSheet(page);

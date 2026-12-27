@@ -144,6 +144,34 @@ test('the footer glides in and out as the height of the page changes', async ({ 
     expect(leaves.filter((top) => top < 1075 && top > leaves[0] + 5).length).toBeGreaterThan(3);
 });
 
+test('the content of the footer fades as it glides in and out', async ({ page }) => {
+    await page.goto(INSTALL);
+    const fade = (swap: string) =>
+        page.evaluate(async (swap) => {
+            const content = document.querySelector('footer > :last-child')!;
+            if (swap === 'back') history.back();
+            else document.querySelector<HTMLElement>(swap)!.click();
+            while (!content.getAnimations().length) await new Promise(requestAnimationFrame);
+            const seen: number[] = [];
+            while (content.getAnimations().length) {
+                seen.push(Number(getComputedStyle(content).opacity));
+                await new Promise(requestAnimationFrame);
+            }
+            return { seen, end: getComputedStyle(content).opacity };
+        }, swap);
+    const rises = (values: number[]) => values.every((v, i) => !i || v >= values[i - 1]);
+
+    const enters = await fade(UPDATING);
+    expect(enters.seen[0]).toBeLessThan(0.5);
+    expect(rises(enters.seen)).toBe(true);
+    expect(enters.end).toBe('1');
+    const leaves = await fade('back');
+    expect(leaves.seen[0]).toBeGreaterThan(0.5);
+    expect(rises(leaves.seen.reverse())).toBe(true);
+    expect(leaves.seen[0]).toBe(0);
+    expect(leaves.end).toBe('1');
+});
+
 test('scrolling takes over from the glide', async ({ page }) => {
     await page.goto(UPDATING_PAGE);
     await page.evaluate(() => {

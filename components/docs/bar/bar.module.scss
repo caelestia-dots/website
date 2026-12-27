@@ -1,6 +1,8 @@
 @use '../../../app/controls';
 @use '../../../app/scroll-edges';
 @use '../../../app/surfaces';
+@use 'sass:string';
+@use './shapes';
 
 .scrim,
 .sheet {
@@ -30,10 +32,18 @@
     inset-inline: 0;
     bottom: 0;
     translate: 0 calc(100% - var(--bar));
-    transition: translate var(--motion-default-spatial);
+    /* The transform hides the bar, in step with the glide of the footer. */
+    transition:
+        translate var(--motion-default-spatial),
+        transform var(--motion-extra-slow-effects);
 
     [data-open='true'] > & {
         translate: 0;
+    }
+
+    /* Leaves room for the corners and the shadow. */
+    [inert] > & {
+        transform: translateY(calc(var(--bar) + 40px));
     }
 
     /* Covers the edge while the slide overshoots. */
@@ -129,6 +139,21 @@
     }
 }
 
+/* Fades with the slide of the bar. */
+.fading {
+    visibility: visible;
+    transition: opacity var(--motion-slow-effects);
+
+    .bar > & {
+        position: absolute;
+        inset: 0;
+    }
+
+    .root[inert] & {
+        opacity: 0;
+    }
+}
+
 .shape {
     position: relative;
     display: grid;
@@ -149,12 +174,25 @@
             var(--m3primary) var(--mix),
             var(--m3secondaryContainer)
         );
-        mask: var(--shape) center / contain no-repeat;
-        transition: --mix var(--motion-slow-effects);
+        transition:
+            clip-path var(--motion-fast-spatial),
+            --mix var(--motion-slow-effects);
+    }
+
+    @each $name, $polygon in shapes.$polygons {
+        &[data-shape='#{$name}']::before {
+            clip-path: string.unquote($polygon);
+        }
     }
 
     > * {
         position: relative;
+        grid-area: 1 / 1;
+        transition: opacity var(--motion-default-effects);
+    }
+
+    > .hidden {
+        opacity: 0;
     }
 
     [data-open='true'] & {
@@ -350,10 +388,38 @@
 
 .page,
 .position {
+    position: relative;
+    display: block;
+}
+
+.text,
+[data-before]::before {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-before]::before {
+        content: attr(data-before);
+        content: attr(data-before) / '';
+        position: absolute;
+        inset: 0;
+        animation: leave var(--motion-default-effects) both;
+    }
+
+    [data-direction='down'] > .text {
+        --offset: 8px;
+    }
+
+    [data-direction='up'] > .text {
+        --offset: -8px;
+    }
+
+    [data-before] > .text {
+        animation: enter var(--motion-slow-effects) 200ms both;
+    }
 }
 
 .page {
@@ -382,10 +448,18 @@
     border-radius: 24px;
     background-color: var(--m3primary);
     color: var(--m3onPrimary);
-    transition: border-radius var(--motion-fast-spatial);
+    transition:
+        border-radius var(--motion-fast-spatial),
+        opacity var(--motion-default-effects),
+        visibility var(--motion-default-effects);
 
     &:active {
         border-radius: 12px;
+    }
+
+    &[inert] {
+        opacity: 0;
+        visibility: hidden;
     }
 }
 
@@ -396,6 +470,19 @@
 @keyframes appear {
     from {
         opacity: 0;
+    }
+}
+
+@keyframes leave {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        translate: 0 var(--offset);
     }
 }
 

@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from 'react';
 import localFont from 'next/font/local';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -27,13 +35,55 @@ const RESIZE = { duration: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' };
 const shapeOf = ({ shape }: DocsSection) =>
   ({ '--shape': `url('/shapes/${shape}.svg')` }) as CSSProperties;
 
+interface SwapTextProps {
+  className: string;
+  /** Where the page comes in the docs. */
+  order: number;
+  children: string;
+}
+
+interface SwapTextState {
+  order: number;
+  now: string;
+  /** These are unset until the page changes, so the first text does not animate. */
+  before?: string;
+  direction?: 'up' | 'down';
+}
+
+/** Fades the old text out and slides the new one in, from below for a later page. */
+const SwapText = ({ className, order, children }: SwapTextProps) => {
+  const [text, setText] = useState<SwapTextState>({ order, now: children });
+  if (order !== text.order)
+    setText({
+      order,
+      now: children,
+      before: text.now,
+      direction: order > text.order ? 'down' : 'up',
+    });
+
+  return (
+    <span
+      key={text.order}
+      className={className}
+      data-before={text.before}
+      data-direction={text.direction}
+    >
+      <span className={styles.text}>{text.now}</span>
+    </span>
+  );
+};
+
 interface BarProps {
   sections: DocsSection[];
   current: DocsSection;
   path: string;
+  /** Slides the bar out of the window. */
+  away: boolean;
+  /** Changes whenever the bar comes back, so it does so already showing the new page. */
+  visit: number;
 }
 
-const Bar = ({ sections, current, path }: BarProps) => {
+const Bar = ({ sections, current, path, away, visit }: BarProps) => {
   const t = useTranslations('Docs');
   const titleId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -46,6 +96,7 @@ const Bar = ({ sections, current, path }: BarProps) => {
   const viewed = sections.find(({ id }) => id === viewedId)!;
   const marked = open ? viewed : current;
   const index = current.pages.findIndex(({ href }) => href === path);
+  const order = sections.flatMap(({ pages }) => pages).findIndex(({ href }) => href === path);
   const next = nextPage(sections, path);
 
   const show = () => {
@@ -104,15 +155,13 @@ const Bar = ({ sections, current, path }: BarProps) => {
       className={styles.root}
       data-docs-bar
       data-open={open}
+      inert={away}
     >
       <div
         className={styles.scrim}
         onClick={close}
       />
-      <div
-        className={styles.sheet}
-        style={{ viewTransitionName: 'docs-bar' }}
-      >
+      <div className={styles.sheet}>
         <div
           ref={dialog}
           role="dialog"
@@ -140,11 +189,20 @@ const Bar = ({ sections, current, path }: BarProps) => {
               style={shapeOf(viewed)}
             />
             <div className={styles.head}>
-              <span
-                className={styles.shape}
-                style={shapeOf(marked)}
-              >
-                <MaskIcon src={`/icons/${marked.icon}-fill.svg`} />
+              <span className={styles.fading}>
+                <span
+                  key={visit}
+                  className={styles.shape}
+                  data-shape={marked.shape}
+                >
+                  {sections.map(({ id, icon }) => (
+                    <MaskIcon
+                      key={id}
+                      src={`/icons/${icon}-fill.svg`}
+                      className={id === marked.id ? undefined : styles.hidden}
+                    />
+                  ))}
+                </span>
               </span>
               <h2
                 key={viewed.id}
@@ -198,36 +256,47 @@ const Bar = ({ sections, current, path }: BarProps) => {
           className={styles.bar}
           inert={open}
         >
-          <div className={styles.surface}>
-            <button
-              ref={trigger}
-              type="button"
-              className={styles.trigger}
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              onClick={show}
-            >
-              <span className={styles.page}>{current.pages[index].title}</span>{' '}
-              <span className={styles.position}>
-                {t('position', {
-                  group: current.title,
-                  index: index + 1,
-                  count: current.pages.length,
-                })}
-              </span>
-            </button>
-            <Ripple />
+          <div className={styles.fading}>
+            <Fragment key={visit}>
+              <div className={styles.surface}>
+                <button
+                  ref={trigger}
+                  type="button"
+                  className={styles.trigger}
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                  onClick={show}
+                >
+                  <SwapText
+                    className={styles.page}
+                    order={order}
+                  >
+                    {current.pages[index].title}
+                  </SwapText>{' '}
+                  <SwapText
+                    className={styles.position}
+                    order={order}
+                  >
+                    {t('position', {
+                      group: current.title,
+                      index: index + 1,
+                      count: current.pages.length,
+                    })}
+                  </SwapText>
+                </button>
+                <Ripple />
+              </div>
+              <Link
+                href={next?.href ?? path}
+                className={styles.next}
+                aria-label={next && t('nextPage', { page: next.title })}
+                inert={!next}
+              >
+                <MaskIcon src="/icons/arrow_forward.svg" />
+                <Ripple />
+              </Link>
+            </Fragment>
           </div>
-          {next && (
-            <Link
-              href={next.href}
-              className={styles.next}
-              aria-label={t('nextPage', { page: next.title })}
-            >
-              <MaskIcon src="/icons/arrow_forward.svg" />
-              <Ripple />
-            </Link>
-          )}
         </div>
       </div>
     </div>
@@ -237,15 +306,22 @@ const Bar = ({ sections, current, path }: BarProps) => {
 /** The phone's way around the docs: a bar that grows into a sheet of pages. */
 export const DocsBar = ({ sections }: { sections: DocsSection[] }) => {
   const path = usePathname();
-  const current = sections.find(({ pages }) => pages.some(({ href }) => href === path));
+  const sectionOf = (page: string) =>
+    sections.find(({ pages }) => pages.some(({ href }) => href === page));
+  const away = !sectionOf(path);
+  const [last, setLast] = useState({ path: sections[0].pages[0].href, away, visit: 0 });
+  const shown = {
+    path: away ? last.path : path,
+    away,
+    visit: last.away && !away ? last.visit + 1 : last.visit,
+  };
+  if (shown.path !== last.path || shown.away !== last.away) setLast(shown);
 
   return (
-    current && (
-      <Bar
-        sections={sections}
-        current={current}
-        path={path}
-      />
-    )
+    <Bar
+      sections={sections}
+      current={sectionOf(shown.path)!}
+      {...shown}
+    />
   );
 };

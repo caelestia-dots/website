@@ -14,4 +14,4 @@ clang++ -std=c++20 -fPIC -Wall -Wextra -I"$m3shapes/include" \
     scripts/generate-shapes.cpp "$m3shapes"/src/{core,morph,shapes}/*.cpp \
     "${qt_flags[@]}" -o "$build/generate-shapes"
 "$build/generate-shapes"
-npx prettier --write components/{home/modules,layout/header}/_shapes.scss components/home/hero/outlines.ts
+npx prettier --write components/{home/modules,layout/header,docs/bar}/_shapes.scss components/home/hero/outlines.ts

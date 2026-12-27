@@ -3,7 +3,7 @@
 import { Component, createRef, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './page-swap.module.scss';
-import { GLIDE, glideScroll, stopGlide } from '@/lib/docs/glide';
+import { FADE, GLIDE, glideScroll, stopGlide } from '@/lib/docs/glide';
 import { GROUPS } from '@/lib/docs/groups';
 
 const ORDER = GROUPS.flatMap(({ id, pages }) => pages.map((page) => `/docs/${id}/${page}`));
@@ -51,6 +51,14 @@ const fadeOut = ({ element, lit, rect, opacity }: Part, frame: DOMRect, layer: H
   );
 };
 
+/** Fades the content of the footer if the glide brings it into the window or takes it out. */
+const fadeFooter = (layout: Element, old: DOMRect, now: DOMRect) => {
+  const [before, after] = [old, now].map(({ bottom }) => bottom < innerHeight);
+  if (before === after) return [];
+  const content = layout.querySelector('footer > :last-child')!;
+  return [content.animate({ opacity: [+before, +after] }, { ...FADE, fill: 'forwards' })];
+};
+
 /** Eases the scroll and the height of the frame from the old page's, until the user scrolls. */
 const glide = (frame: HTMLElement, page: Element, old: DOMRect) => {
   const now = frame.getBoundingClientRect();
@@ -70,6 +78,7 @@ const glide = (frame: HTMLElement, page: Element, old: DOMRect) => {
     page.animate({ minHeight: heights }, GLIDE),
     // Lets the user scroll as far as the new page goes.
     layout.animate({ minHeight: [full, full] }, GLIDE),
+    ...fadeFooter(layout, old, now),
   ]);
 };
 

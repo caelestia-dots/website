@@ -8,9 +8,13 @@
 }
 
 @media (width < 900px) {
-    .layout:has([data-docs-bar]) {
+    .layout {
         --bar: calc(64px + env(safe-area-inset-bottom, 0px));
 
         padding-bottom: var(--bar);
+
+        &:has([data-docs-bar][inert]) {
+            padding-bottom: 0;
+        }
     }
 }
