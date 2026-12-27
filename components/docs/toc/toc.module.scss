@@ -34,3 +34,9 @@
         outline-offset: -3px;
     }
 }
+
+@media (width < 900px) {
+    .link {
+        transition: --mix var(--motion-default-effects);
+    }
+}
