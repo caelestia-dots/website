@@ -1,6 +1,345 @@
 export const metadata = {
   title: 'Utilities',
-  description: 'Quick toggles, screen recording and keeping the screen awake.',
+  description: 'Quick toggles, a screen recorder and a switch that keeps your computer awake.',
 };
 
-This page is still being written.
+The utilities panel sits in the bottom right corner of the screen. There are a few ways to open it:
+
+- Move the pointer into the bottom right corner.
+- Press <kbd>Super</kbd> + <kbd>K</kbd> in the full Caelestia desktop, which opens the launcher,
+  dashboard and OSD with it.
+- Bind a key to the `caelestia:utilities` global shortcut.
+- Run `caelestia shell drawers toggle utilities`.
+
+It also opens below the [sidebar](/docs/modules/sidebar-notifications).
+
+## Keep awake
+
+Stops your computer from going to sleep until you switch it off again.
+
+## Screen recorder
+
+Records the whole screen or a region, with or without sound. Pick a mode from the menu on the button.
+While recording, you can pause it or stop it.
+
+Your recordings are listed below the button, where you can play one, open its folder or delete it.
+They are saved to `Recordings` in your videos folder.
+
+In the full Caelestia desktop, you can also start and stop with these keys:
+
+- <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd>: the whole screen
+- <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd>: the whole screen with sound
+- <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd>: a region
+
+## Quick toggles
+
+Buttons for Wi-Fi, Bluetooth, the microphone, game mode, playing wallpapers and do not disturb, plus
+one that opens [Nexus](/docs/modules/nexus). There is one for a VPN too, once you set one up.
+
+Game mode turns off animations, blur, shadows and gaps to give games more of your graphics card.
+
+## Toasts
+
+Toasts are short messages from the shell itself, such as when you plug in a charger. They appear in
+the bottom right corner. Click one to close it.
+
+This example adds the VPN toggle for a WireGuard connection called `wg0`, and shows a toast when the
+song changes:
+
+```json
+{
+  "utilities": {
+    "quickToggles": [
+      { "id": "wifi" },
+      { "id": "bluetooth" },
+      { "id": "mic" },
+      { "id": "settings" },
+      { "id": "vpn" }
+    ],
+    "vpn": {
+      "provider": [{ "name": "wireguard", "interface": "wg0" }]
+    },
+    "toasts": {
+      "nowPlaying": true
+    }
+  }
+}
+```
+
+## General
+
+<Setting name="utilities.enabled" type="boolean" default="true">
+
+Whether the panel can open by itself. It still appears below the sidebar when this is off.
+
+</Setting>
+
+<Setting name="utilities.showOnHover" type="boolean" default="true">
+
+Opens the panel when the pointer moves into the bottom right corner.
+
+</Setting>
+
+## Cards
+
+<Setting name="utilities.cards.keepAwake" type="boolean" default="true">
+
+Shows the Keep awake card.
+
+</Setting>
+
+<Setting name="utilities.cards.recorder" type="boolean" default="true">
+
+Shows the Screen recorder card.
+
+</Setting>
+
+<Setting name="utilities.cards.quickToggles" type="boolean" default="true">
+
+Shows the Quick toggles card.
+
+</Setting>
+
+## Quick toggle settings
+
+<Setting name="utilities.quickToggles" type="list of objects">
+
+The quick toggles, in order. Your list replaces the default one, so anything you leave out is not
+shown. With more than six, they split into two rows. The default is:
+
+```json
+[
+  { "id": "wifi", "enabled": true },
+  { "id": "bluetooth", "enabled": true },
+  { "id": "mic", "enabled": true },
+  { "id": "settings", "enabled": true },
+  { "id": "gameMode", "enabled": true },
+  { "id": "wallpaperPlaying", "enabled": true },
+  { "id": "dnd", "enabled": true },
+  { "id": "vpn", "enabled": false }
+]
+```
+
+<Setting
+  name="utilities.quickToggles[].id"
+  type="string"
+  default={'""'}
+  values={[
+    'wifi',
+    'bluetooth',
+    'mic',
+    'settings',
+    'gameMode',
+    'wallpaperPlaying',
+    'dnd',
+    'vpn',
+  ]}
+>
+
+Which toggle this is. `settings` opens Nexus, `wallpaperPlaying` pauses and plays moving wallpapers,
+and `dnd` is do not disturb. `vpn` only appears once you add a provider to `utilities.vpn.provider`.
+
+</Setting>
+
+<Setting name="utilities.quickToggles[].enabled" type="boolean" default="true">
+
+Turn this off to hide a toggle while keeping its place in the list.
+
+</Setting>
+
+</Setting>
+
+## Toast settings
+
+<Setting name="utilities.maxToasts" type="integer" default="4">
+
+How many toasts are visible at once. The rest wait for their turn.
+
+</Setting>
+
+<Setting
+  name="utilities.toasts.fullscreen"
+  type="string"
+  default={'"off"'}
+  values={['off', 'important', 'all']}
+  globalOnly
+>
+
+Which toasts appear while any monitor has a fullscreen window. `important` only shows warnings and
+errors.
+
+</Setting>
+
+<Setting name="utilities.toasts.configLoaded" type="boolean" default="true" globalOnly>
+
+Shows a toast when your settings are loaded, with the number of problems found in them.
+
+</Setting>
+
+<Setting name="utilities.toasts.chargingChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when you plug in or unplug the charger.
+
+</Setting>
+
+<Setting name="utilities.toasts.gameModeChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when game mode turns on or off.
+
+</Setting>
+
+<Setting name="utilities.toasts.dndChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when do not disturb turns on or off.
+
+</Setting>
+
+<Setting name="utilities.toasts.audioOutputChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when sound moves to another output, such as headphones.
+
+</Setting>
+
+<Setting name="utilities.toasts.audioInputChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when another microphone is used.
+
+</Setting>
+
+<Setting name="utilities.toasts.capsLockChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when caps lock turns on or off.
+
+</Setting>
+
+<Setting name="utilities.toasts.numLockChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when num lock turns on or off.
+
+</Setting>
+
+<Setting name="utilities.toasts.kbLayoutChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast with the new keyboard layout when you switch.
+
+</Setting>
+
+<Setting name="utilities.toasts.kbLimit" type="boolean" default="true" globalOnly>
+
+Warns you if you have more than four keyboard layouts, which is the most that can be used at once.
+
+</Setting>
+
+<Setting name="utilities.toasts.vpnChanged" type="boolean" default="true" globalOnly>
+
+Shows a toast when the VPN connects, disconnects or fails.
+
+</Setting>
+
+<Setting name="utilities.toasts.nowPlaying" type="boolean" default="false" globalOnly>
+
+Shows a toast with the artist and title when the song changes.
+
+</Setting>
+
+## VPN
+
+You can also set these up in Nexus.
+
+<Setting name="utilities.vpn.enabled" type="boolean" default="false" globalOnly>
+
+Connects to the VPN when the shell starts. The shell changes this as you connect and disconnect, so it
+goes back to how you left it.
+
+</Setting>
+
+<Setting name="utilities.vpn.selectedProvider" type="string" default={'""'} globalOnly>
+
+The `id` of the provider to use. If it is empty or does not match one, the shell picks the first
+provider and saves it here.
+
+</Setting>
+
+<Setting name="utilities.vpn.provider" type="list of objects" default="[]" globalOnly>
+
+The VPNs you can switch between. WireGuard, Cloudflare WARP, NetBird and Tailscale work without
+writing any commands. For another VPN, fill in the commands yourself.
+
+<Setting name="utilities.vpn.provider[].name" type="string" default={'""'} globalOnly>
+
+Which VPN this is: `wireguard`, `warp`, `netbird` or `tailscale`. Anything else is treated as a custom
+one.
+
+</Setting>
+
+<Setting name="utilities.vpn.provider[].displayName" type="string" default={'""'} globalOnly>
+
+The name to show. When empty, it uses the VPN's own name, or the interface for WireGuard.
+
+</Setting>
+
+<Setting name="utilities.vpn.provider[].interface" type="string" default={'""'} globalOnly>
+
+The network interface the VPN uses. WireGuard needs this, and it is the name of your config, such as
+`wg0`. The other three already know theirs. For a custom VPN, it is how the shell tells whether you are
+connected, and uses `name` when empty.
+
+</Setting>
+
+<Setting
+  name="utilities.vpn.provider[].connectCmd"
+  type="list of strings"
+  default="[]"
+  globalOnly
+>
+
+The command that connects, with the program first and each argument as its own item. When empty, it
+uses the right one for the VPN. A custom VPN runs its `name` followed by `up`.
+
+</Setting>
+
+<Setting
+  name="utilities.vpn.provider[].disconnectCmd"
+  type="list of strings"
+  default="[]"
+  globalOnly
+>
+
+The command that disconnects, written the same way. When empty, a custom VPN runs its `name` followed
+by `down`.
+
+</Setting>
+
+<Setting name="utilities.vpn.provider[].id" type="string" default={'""'} globalOnly>
+
+What `utilities.vpn.selectedProvider` refers to. Any text works, as long as no two are the same. When
+empty, the shell makes one up and saves it.
+
+</Setting>
+
+</Setting>
+
+## Game mode
+
+<Setting name="utilities.gameMode.options" type="object" globalOnly>
+
+The Hyprland options to change while game mode is on. Your object replaces the default one. Each key is
+the option's [full name](https://wiki.hypr.land/Configuring/Variables/), with a colon between each part.
+Turning game mode off reloads your Hyprland config. The default is:
+
+```json
+{
+  "animations:enabled": 0,
+  "decoration:shadow:enabled": 0,
+  "decoration:blur:enabled": 0,
+  "general:gaps_in": 0,
+  "general:gaps_out": 0,
+  "general:border_size": 1,
+  "decoration:rounding": 0,
+  "general:allow_tearing": 1
+}
+```
+
+The shell squares off its own corners too while `decoration:rounding` is `0`.
+
+</Setting>

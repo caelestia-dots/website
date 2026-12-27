@@ -3,4 +3,295 @@ export const metadata = {
   description: 'Open apps, run actions and switch wallpapers from one search box.',
 };
 
-This page is still being written.
+The launcher comes up from the bottom of the screen. There are a few ways to open it:
+
+- Tap <kbd>Super</kbd> in the full Caelestia desktop.
+- Drag up from the middle of the bottom edge. Drag down to close it again.
+- Bind a key to the `caelestia:launcher` global shortcut.
+- Run `caelestia shell drawers toggle launcher`.
+
+Move through the results with the arrow keys, press <kbd>Enter</kbd> to choose one, or <kbd>Esc</kbd>
+to close the launcher.
+
+## Finding apps
+
+Type part of an app's name to find it. Before you type anything, your favourite apps come first, then
+the ones you open the most.
+
+To search by something other than the name, start with one of these and a space:
+
+- `@i`: the app's id, such as `org.gnome.Nautilus`
+- `@c`: its categories
+- `@d`: its description
+- `@e`: the command it runs
+- `@w`: its window class
+- `@g`: its generic name, such as "Web Browser"
+- `@k`: its keywords
+- `@t`: only apps that run in a terminal, searched by name
+
+## Actions
+
+Type `>` to see the actions. Three of them carry on in the launcher:
+
+- `>calc` works out a sum as you type. Press <kbd>Enter</kbd> to copy the answer.
+- `>scheme` switches to another colour scheme.
+- `>wallpaper` previews each wallpaper as you move through them. Press <kbd>Enter</kbd> to keep one.
+
+The rest do something straight away, such as picking a random wallpaper, switching between light and
+dark, or locking the screen. Shutdown, Reboot and Logout are hidden until you turn on
+`launcher.enableDangerousActions`.
+
+This example pins two apps, hides another and turns on the hidden actions:
+
+```json
+{
+  "launcher": {
+    "favouriteApps": ["firefox", "org.gnome.Nautilus"],
+    "hiddenApps": ["^avahi-.*$"],
+    "enableDangerousActions": true
+  }
+}
+```
+
+## General
+
+<Setting name="launcher.enabled" type="boolean" default="true">
+
+Whether the launcher can open.
+
+</Setting>
+
+<Setting name="launcher.showOnHover" type="boolean" default="false">
+
+Opens the launcher when the pointer touches the middle of the bottom edge. This replaces dragging it
+open and closed.
+
+</Setting>
+
+<Setting name="launcher.dragThreshold" type="integer" default="50">
+
+How far you have to drag from the bottom edge to open or close the launcher, in pixels.
+
+</Setting>
+
+<Setting name="launcher.maxShown" type="integer" default="7">
+
+How many results are visible at once. Scroll to see the rest.
+
+</Setting>
+
+<Setting name="launcher.maxWallpapers" type="integer" default="9">
+
+How many wallpapers are visible at once. There is always one in the centre, so an even number shows
+one fewer. You may also see fewer if they do not fit on the screen.
+
+</Setting>
+
+<Setting name="launcher.vimKeybinds" type="boolean" default="false" globalOnly>
+
+Adds more keys for moving through the results: <kbd>Ctrl</kbd> + <kbd>J</kbd> or <kbd>N</kbd> to go
+down, and <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>P</kbd> to go up. <kbd>Tab</kbd> and
+<kbd>Shift</kbd> + <kbd>Tab</kbd> work as well.
+
+</Setting>
+
+## Search
+
+<Setting name="launcher.specialPrefix" type="string" default={'"@"'} globalOnly>
+
+What to type before the letter when searching apps by something other than their name.
+
+</Setting>
+
+<Setting name="launcher.actionPrefix" type="string" default={'">"'} globalOnly>
+
+What to type to see the actions.
+
+</Setting>
+
+<Setting name="launcher.favouriteApps" type="list of strings" default="[]" globalOnly>
+
+Apps to mark with a heart and list first. Each item is an app's id, which is the name of its desktop
+file without `.desktop`, such as `firefox`. To match several apps, use a regular expression that starts
+with `^` and ends with `$`, such as `^org\.kde\..*$`. In JSON, write each `\` twice.
+
+</Setting>
+
+<Setting name="launcher.hiddenApps" type="list of strings" default="[]" globalOnly>
+
+Apps to leave out of the launcher. It takes the same ids and regular expressions as
+`launcher.favouriteApps`.
+
+</Setting>
+
+The next four choose how each search matches what you type. When off, it uses the
+[fzf](https://github.com/junegunn/fzf) algorithm. When on, it uses
+[fuzzysort](https://github.com/farzher/fuzzysort), which can put results in a different order.
+
+<Setting name="launcher.useFuzzy.apps" type="boolean" default="false" globalOnly>
+
+Uses fuzzysort for apps.
+
+</Setting>
+
+<Setting name="launcher.useFuzzy.actions" type="boolean" default="false" globalOnly>
+
+Uses fuzzysort for actions.
+
+</Setting>
+
+<Setting name="launcher.useFuzzy.schemes" type="boolean" default="false" globalOnly>
+
+Uses fuzzysort for colour schemes.
+
+</Setting>
+
+<Setting name="launcher.useFuzzy.wallpapers" type="boolean" default="false" globalOnly>
+
+Uses fuzzysort for wallpapers.
+
+</Setting>
+
+## Action settings
+
+<Setting name="launcher.enableDangerousActions" type="boolean" default="false" globalOnly>
+
+Shows the actions marked as `dangerous`. By default these are Shutdown, Reboot and Logout.
+
+</Setting>
+
+<Setting name="launcher.actions" type="list of objects" globalOnly>
+
+The actions in the launcher. Your list replaces the default one, so copy across any you want to keep.
+
+<details>
+<summary>Default actions</summary>
+
+```json
+[
+  {
+    "name": "Calculator",
+    "icon": "calculate",
+    "description": "Do simple maths equations (powered by Qalc)",
+    "command": ["autocomplete", "calc"]
+  },
+  {
+    "name": "Scheme",
+    "icon": "palette",
+    "description": "Change the current colour scheme",
+    "command": ["autocomplete", "scheme"]
+  },
+  {
+    "name": "Wallpaper",
+    "icon": "image",
+    "description": "Change the current wallpaper",
+    "command": ["autocomplete", "wallpaper"]
+  },
+  {
+    "name": "Random",
+    "icon": "casino",
+    "description": "Switch to a random wallpaper",
+    "command": ["ipc", "wallpaper", "random"]
+  },
+  {
+    "name": "Light",
+    "icon": "light_mode",
+    "description": "Change the scheme to light mode",
+    "command": ["setMode", "light"]
+  },
+  {
+    "name": "Dark",
+    "icon": "dark_mode",
+    "description": "Change the scheme to dark mode",
+    "command": ["setMode", "dark"]
+  },
+  {
+    "name": "Shutdown",
+    "icon": "power_settings_new",
+    "description": "Shutdown the system",
+    "command": ["poweroff"],
+    "dangerous": true
+  },
+  {
+    "name": "Reboot",
+    "icon": "cached",
+    "description": "Reboot the system",
+    "command": ["reboot"],
+    "dangerous": true
+  },
+  {
+    "name": "Logout",
+    "icon": "exit_to_app",
+    "description": "Log out of the current session",
+    "command": ["logout"],
+    "dangerous": true
+  },
+  {
+    "name": "Lock",
+    "icon": "lock",
+    "description": "Lock the current session",
+    "command": ["loginctl", "lock-session"]
+  },
+  {
+    "name": "Sleep",
+    "icon": "bedtime",
+    "description": "Suspend then hibernate",
+    "command": ["suspendThenHibernate"]
+  },
+  {
+    "name": "Settings",
+    "icon": "settings",
+    "description": "Configure the shell",
+    "command": ["ipc", "nexus", "open"]
+  }
+]
+```
+
+</details>
+
+<Setting name="launcher.actions[].name" type="string" default={'""'} globalOnly>
+
+The name of the action. This is what the search looks at.
+
+</Setting>
+
+<Setting name="launcher.actions[].description" type="string" default={'""'} globalOnly>
+
+The smaller text under the name.
+
+</Setting>
+
+<Setting name="launcher.actions[].icon" type="string" default={'""'} globalOnly>
+
+The name of a [Material Symbol](https://fonts.google.com/icons), written in lowercase with
+underscores.
+
+</Setting>
+
+<Setting name="launcher.actions[].command" type="list of strings" default="[]" globalOnly>
+
+What the action runs, with the program first and each argument as its own item. It does not go through
+a shell. Some commands are built in:
+
+- `["autocomplete", "calc"]` fills in the search box with `>calc`. It works with any text.
+- `["setMode", "dark"]` switches to dark mode, and `"light"` to light mode.
+- `["ipc", "nexus", "open"]` calls the shell, the same as running `caelestia shell nexus open`. Add any
+  arguments to the end.
+- `["logout"]`, `["suspend"]`, `["suspendThenHibernate"]`, `["hibernate"]`, `["poweroff"]` and
+  `["reboot"]` control your session.
+
+</Setting>
+
+<Setting name="launcher.actions[].enabled" type="boolean" default="true" globalOnly>
+
+Turn this off to hide the action without removing it.
+
+</Setting>
+
+<Setting name="launcher.actions[].dangerous" type="boolean" default="false" globalOnly>
+
+Hides the action unless `launcher.enableDangerousActions` is on. It does not ask before running.
+
+</Setting>
+
+</Setting>

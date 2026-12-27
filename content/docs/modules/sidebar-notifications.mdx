@@ -1,6 +1,142 @@
 export const metadata = {
   title: 'Sidebar & notifications',
-  description: 'See notifications as they arrive, and catch up on the ones you missed.',
+  description: 'Notifications as they arrive, and a sidebar that keeps the ones you missed.',
 };
 
-This page is still being written.
+New notifications pop up in the top right corner. The sidebar keeps them until you clear them.
+
+## Sidebar
+
+The sidebar slides in from the right edge of the screen, with the
+[utilities](/docs/modules/utilities) below it. There are a few ways to open it:
+
+- Drag left from the right edge, above or below the middle. Drag right to close it again.
+- Press <kbd>Super</kbd> + <kbd>N</kbd> in the full Caelestia desktop.
+- Bind a key to the `caelestia:sidebar` global shortcut.
+- Run `caelestia shell drawers toggle sidebar`.
+
+Notifications are grouped by app. To clear all of them, click the button in the bottom corner, press
+<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> in the full Caelestia desktop, or run
+`caelestia shell notifs clear`.
+
+## Notifications
+
+These work on popups and in the sidebar:
+
+- Drag up or down, or right click, to expand or collapse a group.
+- Drag or flick left or right to put it away. A popup stays in the sidebar, but doing this in the
+  sidebar clears it.
+- Middle click to clear it completely.
+
+An expanded notification has buttons to close it and copy its text, along with any the app adds. A
+popup does not time out while the pointer is over it.
+
+Popups are held back while the sidebar is open or do not disturb is on, but you can still find them in
+the sidebar. Turn do not disturb on and off from the utilities, with the `caelestia:toggleDnd` global
+shortcut, or by running `caelestia shell notifs toggleDnd`.
+
+This example keeps popups for ten seconds, and opens the app when you click one:
+
+```json
+{
+  "notifs": {
+    "defaultExpireTimeout": 10000,
+    "actionOnClick": true
+  }
+}
+```
+
+## Sidebar settings
+
+<Setting name="sidebar.enabled" type="boolean" default="true">
+
+Whether the sidebar can open.
+
+</Setting>
+
+<Setting name="sidebar.showOnHover" type="boolean" default="false">
+
+Opens the sidebar when the pointer touches the top of the right edge, and closes it when the pointer
+leaves. You can still drag it.
+
+</Setting>
+
+<Setting name="sidebar.minHoverThreshold" type="integer" default="200">
+
+How far down the right edge the pointer can open the sidebar when `sidebar.showOnHover` is on, in
+pixels from the top. If popups reach further down than this, it goes as far as they do.
+
+</Setting>
+
+<Setting name="sidebar.dragThreshold" type="integer" default="80">
+
+How far you have to drag from the right edge to open or close the sidebar, in pixels.
+
+</Setting>
+
+## Notification settings
+
+<Setting name="notifs.expire" type="boolean" default="true" globalOnly>
+
+Hides popups after a while. When off, they stay until you put them away.
+
+</Setting>
+
+<Setting name="notifs.defaultExpireTimeout" type="integer" default="5000" globalOnly>
+
+How long a popup stays, in milliseconds. Apps can ask for their own time, which is used instead.
+
+</Setting>
+
+<Setting name="notifs.fullscreen" type="string" default={'"On"'} values={['On', 'Off']} globalOnly>
+
+Whether popups appear on a monitor with a fullscreen window. Those that do not are still in the
+sidebar.
+
+</Setting>
+
+<Setting name="notifs.fullscreenExpireTimeout" type="integer" default="2000" globalOnly>
+
+How long a popup stays over a fullscreen window, in milliseconds. Like `notifs.defaultExpireTimeout`,
+apps can ask for their own time.
+
+</Setting>
+
+<Setting name="notifs.actionOnClick" type="boolean" default="false" globalOnly>
+
+Runs a notification's default action when you click it, which usually opens the app. If it has no
+default, its first action is used.
+
+</Setting>
+
+<Setting name="notifs.openExpanded" type="boolean" default="false">
+
+Shows popups already expanded.
+
+</Setting>
+
+<Setting name="notifs.groupPreviewNum" type="integer" default="3">
+
+How many notifications a group shows before you expand it.
+
+</Setting>
+
+<Setting name="notifs.expandThreshold" type="integer" default="20">
+
+How far you have to drag up or down to expand or collapse a notification, in pixels.
+
+</Setting>
+
+<Setting name="notifs.clearThreshold" type="number" default="0.3">
+
+How far you have to drag a notification sideways to put it away, as a share of its width. `0.3` is
+30%.
+
+</Setting>
+
+<Setting name="notifs.clearVelocity" type="integer" default="1000">
+
+How fast you have to flick a notification to put it away without dragging it all that way, in pixels
+per second.
+
+</Setting>
