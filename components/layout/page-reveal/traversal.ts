@@ -22,7 +22,7 @@ interface NavigateEvent extends Event {
 
 /** How far each history entry was scrolled, as the browser only notes it once the page is gone. */
 const positions = new Map<string, number>();
-/** Where the link that opened each history entry was. */
+/** Where the page behind each history entry grew from. */
 const origins = new Map<string, Point>();
 let router: Router | undefined;
 let destinationKey: string | undefined;

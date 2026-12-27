@@ -17,14 +17,18 @@ const STEPS = 16;
 /** From the centre of the outline to its notches, as a part of its size. */
 const NOTCH = 0.43;
 
-/** The centre of the link that leads to the next page. Unset if it is not known. */
+/** Where the link to the next page was clicked, or its centre from the keyboard. Unset if unknown. */
 let followed: Point | undefined;
 /** How far the page was scrolled when going back from it. */
 let leftAt = 0;
 
-const trackLink = ({ target }: MouseEvent) => {
+const trackLink = ({ target, detail, clientX, clientY }: MouseEvent) => {
   const link = (target as Element).closest('a');
   if (!link) return;
+  if (detail > 0) {
+    followed = { x: clientX, y: clientY };
+    return;
+  }
   const { x, y, width, height } = link.getBoundingClientRect();
   followed = { x: x + width / 2, y: y + height / 2 };
 };

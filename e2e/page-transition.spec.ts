@@ -1,9 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Follows a link, then reads where the next page grows from and how the layers stack. */
-const followLink = (page: Page, link: string, scroll = 0) =>
+/**
+ * Follows a link, then reads where the next page grows from and how the layers stack. With a point,
+ * the link is clicked that far from its top left corner instead of followed from the keyboard.
+ */
+const followLink = (page: Page, link: string, scroll = 0, point?: [number, number]) =>
     page.evaluate(
-        async ([selector, top]) => {
+        async ([selector, top, offset]) => {
             const element = document.querySelector<HTMLElement>(selector)!;
             const { x, y, width, height } = element.getBoundingClientRect();
             const start = document.startViewTransition.bind(document);
@@ -14,7 +17,16 @@ const followLink = (page: Page, link: string, scroll = 0) =>
                     return started;
                 };
             });
-            element.click();
+            const [clientX, clientY] = offset ? [x + offset[0], y + offset[1]] : [0, 0];
+            element.dispatchEvent(
+                new MouseEvent('click', {
+                    bubbles: true,
+                    cancelable: true,
+                    detail: offset ? 1 : 0,
+                    clientX,
+                    clientY,
+                })
+            );
             await (
                 await transition
             ).ready;
@@ -39,12 +51,13 @@ const followLink = (page: Page, link: string, scroll = 0) =>
                     .slice(0, 2)
                     .map(Number),
                 link: [x + width / 2, y + height / 2],
+                corner: [x, y],
                 scrolled: scrollY,
                 header: stacking('site-header'),
                 bar: stacking('docs-bar'),
             };
         },
-        [link, scroll] as const
+        [link, scroll, point] as const
     );
 
 const settled = (page: Page) => expect(page.locator(':root:active-view-transition')).toHaveCount(0);
@@ -57,6 +70,16 @@ test('home and docs grow out of the link that leads to them', async ({ page }) =
         expect(Math.abs(followed.from[0] - followed.link[0]), link).toBeLessThan(1);
         expect(Math.abs(followed.from[1] - followed.link[1]), link).toBeLessThan(1);
         expect(followed.header, link).toBe('10');
+        await settled(page);
+    }
+});
+
+test('a clicked link grows the next page from the pointer', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    for (const link of ['header a[href="/docs"]', 'header a[href="/"]']) {
+        const { from, corner } = await followLink(page, link, 0, [12, 7]);
+        expect(Math.abs(from[0] - corner[0] - 12), link).toBeLessThan(1);
+        expect(Math.abs(from[1] - corner[1] - 7), link).toBeLessThan(1);
         await settled(page);
     }
 });
