@@ -6,18 +6,39 @@ import { ModuleCard } from './module-card';
 
 const ROWS = [
   [
-    { id: 'nexus', shape: 'sunny', icon: 'nexus', radius: 32, anchor: 'left' },
-    { id: 'launcher', shape: 'cookie-9', icon: 'launcher', radius: 24, maxWidth: 600 },
-    { id: 'utilities', shape: 'cookie-4', icon: 'build', radius: 24, maxWidth: 500 },
+    { id: 'nexus', docs: 'nexus', shape: 'sunny', icon: 'nexus', radius: 32, anchor: 'left' },
+    {
+      id: 'launcher',
+      docs: 'launcher',
+      shape: 'cookie-9',
+      icon: 'launcher',
+      radius: 24,
+      maxWidth: 600,
+    },
+    {
+      id: 'utilities',
+      docs: 'utilities',
+      shape: 'cookie-4',
+      icon: 'build',
+      radius: 24,
+      maxWidth: 500,
+    },
   ],
   [
-    { id: 'dashboard', shape: 'cookie-6', icon: 'dashboard', radius: 40 },
-    { id: 'lock', shape: 'pentagon', icon: 'lock', radius: 32, maxWidth: 783 },
+    { id: 'dashboard', docs: 'dashboard', shape: 'cookie-6', icon: 'dashboard', radius: 40 },
+    { id: 'lock', docs: 'lock-screen', shape: 'pentagon', icon: 'lock', radius: 32, maxWidth: 783 },
   ],
   [
-    { id: 'screenshot', shape: 'clover-4', icon: 'screenshot_region', radius: 36 },
+    {
+      id: 'screenshot',
+      docs: 'screenshots',
+      shape: 'clover-4',
+      icon: 'screenshot_region',
+      radius: 36,
+    },
     {
       id: 'session',
+      docs: 'osd-session',
       shape: 'cookie-9',
       icon: 'power_settings_new',
       radius: 24,
@@ -46,10 +67,11 @@ export const Modules = async () => {
               key={row[0].id}
               className={styles.row}
             >
-              {row.map((module, column) => (
+              {row.map(({ docs, ...module }, column) => (
                 <ModuleCard
                   key={module.id}
                   {...module}
+                  href={`/docs/modules/${docs}`}
                   order={ROWS.slice(0, i).flat().length + column}
                   title={t(`${module.id}.title`)}
                   description={t(`${module.id}.description`)}

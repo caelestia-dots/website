@@ -10,6 +10,28 @@ test('rows match the design', async ({ page }) => {
     expect(widths).toEqual([720, 600, 500, 1047, 783, 880, 700]);
 });
 
+test('cards link to their docs', async ({ page }) => {
+    await page.goto('/');
+    const hrefs = await page
+        .getByTestId('module-card')
+        .evaluateAll((all) => all.map((card) => card.getAttribute('href')));
+    expect(hrefs).toEqual(
+        [
+            'nexus',
+            'launcher',
+            'utilities',
+            'dashboard',
+            'lock-screen',
+            'screenshots',
+            'osd-session',
+        ].map((slug) => `/docs/modules/${slug}`)
+    );
+    const nexus = page.getByRole('link', { name: /^Nexus/ });
+    await nexus.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/docs/modules/nexus');
+});
+
 test('hover zooms the preview', async ({ page }) => {
     await page.goto('/');
     const card = page.getByTestId('module-card').first();
@@ -21,7 +43,7 @@ test('hover zooms the preview', async ({ page }) => {
 test('the all modules tile morphs on hover', async ({ page }) => {
     await page.goto('/');
     const tile = page.getByRole('link', { name: 'All modules' });
-    await expect(tile).toHaveAttribute('href', /\/tree\/main\/modules$/);
+    await expect(tile).toHaveAttribute('href', '/docs/modules/taskbar');
     const shape = tile.getByTestId('tile-shape');
     const outline = () => shape.evaluate((element) => getComputedStyle(element).clipPath);
     const resting = await outline();

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
@@ -16,6 +17,7 @@ export interface Module {
 const MODES = ['dark', 'light'] as const;
 
 interface ModuleCardProps extends Module {
+  href: string;
   order: number;
   title: string;
   description: string;
@@ -28,11 +30,13 @@ export const ModuleCard = ({
   radius,
   maxWidth,
   anchor,
+  href,
   order,
   title,
   description,
 }: ModuleCardProps) => (
-  <article
+  <Link
+    href={href}
     className={styles.card}
     style={{ borderRadius: radius, maxWidth, ...fadeOrder(order) }}
     data-testid="module-card"
@@ -69,5 +73,5 @@ export const ModuleCard = ({
       </div>
     </div>
     <Ripple />
-  </article>
+  </Link>
 );

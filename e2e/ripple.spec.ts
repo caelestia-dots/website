@@ -59,6 +59,7 @@ test('module cards ripple and have a hover layer under their content', async ({ 
     await expect(card).toHaveCSS('translate', 'none');
     const [cardBox, rippleBox] = [await card.boundingBox(), await ripple(card).boundingBox()];
     expect(rippleBox).toEqual(cardBox);
+    await page.mouse.move(0, 500);
     await page.mouse.up();
     await expect(ripple(card)).toHaveCSS('opacity', '0');
 });

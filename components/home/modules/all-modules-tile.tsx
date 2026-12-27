@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
@@ -11,7 +12,7 @@ interface AllModulesTileProps {
 }
 
 export const AllModulesTile = ({ order, title, description }: AllModulesTileProps) => (
-  <a
+  <Link
     href={LINKS.modules}
     className={styles.tile}
     data-fade="content"
@@ -30,5 +31,5 @@ export const AllModulesTile = ({ order, title, description }: AllModulesTileProp
     <span className={styles.cardTitle}>{title}</span>
     <span className={styles.cardText}>{description}</span>
     <Ripple />
-  </a>
+  </Link>
 );
