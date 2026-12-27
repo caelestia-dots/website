@@ -3,4 +3,193 @@ export const metadata = {
   description: 'Sliders for volume and brightness, and a menu for logging out or powering off.',
 };
 
-This page is still being written.
+Both of these sit on the right edge of the screen, and slide out next to each other when they are open
+at the same time.
+
+## OSD
+
+The on-screen display has a slider for volume and another for brightness. You can add one for the
+microphone too. It appears by itself whenever one of them changes, then hides again after a moment. It stays away while the utilities panel is open.
+
+To open it yourself, move the pointer to the middle of the right edge. Drag a slider or scroll over
+it to change its value.
+
+Brightness works per monitor. Laptop screens need `brightnessctl`, external monitors need `ddcutil`, and
+Apple displays need `asdbctl`.
+
+## Session
+
+The session menu has four buttons: log out, shut down, hibernate and reboot. There are a few ways to
+open it:
+
+- Click the power button at the end of the taskbar.
+- Drag left from the middle of the right edge. Drag right to close it again.
+- Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Delete</kbd> in the full Caelestia desktop.
+- Bind a key to the `caelestia:session` global shortcut.
+- Run `caelestia shell drawers toggle session`.
+
+Move between the buttons with the arrow keys, press <kbd>Enter</kbd> to choose one, or
+<kbd>Esc</kbd> to close the menu.
+
+This example lets the volume go up to 150%, adds the microphone slider and locks the screen instead of
+hibernating:
+
+```json
+{
+  "services": {
+    "maxVolume": 1.5
+  },
+  "osd": {
+    "enableMicrophone": true
+  },
+  "session": {
+    "icons": {
+      "hibernate": "lock"
+    },
+    "commands": {
+      "hibernate": ["loginctl", "lock-session"]
+    }
+  }
+}
+```
+
+## OSD settings
+
+<Setting name="osd.enabled" type="boolean" default="true">
+
+Whether the OSD can appear at all. The volume and brightness keys still work without it.
+
+</Setting>
+
+<Setting name="osd.showOnHover" type="boolean" default="true">
+
+Opens the OSD when the pointer touches the middle of the right edge. When off, it only appears after a
+change in volume or brightness.
+
+</Setting>
+
+<Setting name="osd.hideDelay" type="integer" default="2000">
+
+How long the OSD stays after the last change, in milliseconds. It never hides while the pointer is
+over it.
+
+</Setting>
+
+<Setting name="osd.enableBrightness" type="boolean" default="true">
+
+Shows the brightness slider.
+
+</Setting>
+
+<Setting name="osd.enableMicrophone" type="boolean" default="false">
+
+Shows the microphone slider. If the brightness slider is on as well, the microphone slider makes way
+while the session menu is open.
+
+</Setting>
+
+<Setting name="services.audioIncrement" type="number" default="0.1" globalOnly>
+
+How much one scroll step changes the volume of the speakers or microphone, where `0.1` is 10%. It
+applies to the sliders here, to scrolling on the taskbar and to the volume sliders in Nexus.
+
+</Setting>
+
+<Setting name="services.brightnessIncrement" type="number" default="0.1" globalOnly>
+
+How much one scroll step or press of a brightness key changes the brightness, where `0.1` is 10%.
+
+</Setting>
+
+<Setting name="services.maxVolume" type="number" default="1.0" globalOnly>
+
+The highest volume the shell will set, for speakers, the microphone and single apps. `1.0` is 100%.
+Go above it to amplify quiet audio, though it may distort.
+
+</Setting>
+
+## Session settings
+
+<Setting name="session.enabled" type="boolean" default="true">
+
+Whether the session menu can open.
+
+</Setting>
+
+<Setting name="session.dragThreshold" type="integer" default="30">
+
+How far you have to drag from the right edge to open or close the menu, in pixels.
+
+</Setting>
+
+<Setting name="session.vimKeybinds" type="boolean" default="false">
+
+Adds more keys for moving between the buttons: <kbd>Ctrl</kbd> + <kbd>J</kbd> or <kbd>N</kbd> to go
+down, and <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>P</kbd> to go up. <kbd>Tab</kbd> and
+<kbd>Shift</kbd> + <kbd>Tab</kbd> work as well.
+
+</Setting>
+
+## Session icons
+
+The icon of each button. Each one takes the name of a
+[Material Symbol](https://fonts.google.com/icons), written in lowercase with underscores, such as
+`power_settings_new`.
+
+<Setting name="session.icons.logout" type="string" default={'"logout"'}>
+
+The icon of the first button.
+
+</Setting>
+
+<Setting name="session.icons.shutdown" type="string" default={'"power_settings_new"'}>
+
+The icon of the second button.
+
+</Setting>
+
+<Setting name="session.icons.hibernate" type="string" default={'"downloading"'}>
+
+The icon of the third button.
+
+</Setting>
+
+<Setting name="session.icons.reboot" type="string" default={'"cached"'}>
+
+The icon of the last button.
+
+</Setting>
+
+## Session commands
+
+What each button runs. Write a command as a list, with the program first and each argument as its own
+item, such as `["systemctl", "suspend"]`. It does not go through a shell, so pipes and variables only
+work if you run one yourself, as in `["sh", "-c", "..."]`.
+
+A few names are built in, and need no program: `logout`, `suspend`, `suspendThenHibernate`,
+`hibernate`, `poweroff` and `reboot`.
+
+<Setting name="session.commands.logout" type="list of strings" default={'["logout"]'}>
+
+What the first button runs. By default it ends your session.
+
+</Setting>
+
+<Setting name="session.commands.shutdown" type="list of strings" default={'["poweroff"]'}>
+
+What the second button runs. By default it powers off the computer.
+
+</Setting>
+
+<Setting name="session.commands.hibernate" type="list of strings" default={'["hibernate"]'}>
+
+What the third button runs. By default it hibernates, or shows a warning if hibernation is not set up
+on your system.
+
+</Setting>
+
+<Setting name="session.commands.reboot" type="list of strings" default={'["reboot"]'}>
+
+What the last button runs. By default it restarts the computer.
+
+</Setting>

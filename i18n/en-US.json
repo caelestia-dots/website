@@ -97,6 +97,14 @@
     "intro": "Set up Caelestia, learn your way around and make it your own.",
     "groups": "Groups",
     "position": "{group} · {index} of {count}",
-    "nextPage": "Next: {page}"
+    "nextPage": "Next: {page}",
+    "setting": {
+      "type": "Type",
+      "default": "Default",
+      "values": "Values",
+      "range": "Range",
+      "globalOnly": "Global only",
+      "globalOnlyHint": "Ignored in the config of a single monitor"
+    }
   }
 }
