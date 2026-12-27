@@ -191,10 +191,18 @@ test('the sheet opens on the current group again', async ({ page }) => {
 test('choosing a page in another group opens it', async ({ page }) => {
     await openSheet(page);
     await group(page, 'Configuring').click();
-    await sheet(page).getByRole('link', { name: 'Hyprland' }).click();
-    await expect(page).toHaveURL('/docs/configuring/hyprland');
+    await sheet(page).getByRole('link', { name: 'CLI' }).click();
+    await expect(page).toHaveURL('/docs/configuring/cli');
     await expect(sheet(page)).toBeHidden();
-    await expect(bar(page)).toHaveText('Hyprland Configuring · 2 of 4');
+    await expect(bar(page)).toHaveText('CLI Configuring · 2 of 5');
+});
+
+test('a long group can be scrolled to its last page', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await openSheet(page);
+    await group(page, 'Modules').click();
+    await sheet(page).getByRole('link', { name: 'Background' }).click();
+    await expect(page).toHaveURL('/docs/modules/background');
 });
 
 test('Escape closes the sheet and returns focus to the bar', async ({ page }) => {

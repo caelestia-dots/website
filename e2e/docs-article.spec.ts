@@ -94,7 +94,7 @@ test('group titles and page links in the sidebar ripple when pressed', async ({ 
 test('the sidebar opens the group of the next page', async ({ page }) => {
     await page.goto(UPDATING);
     await next(page).click();
-    await expect(sidebar(page).getByRole('link', { name: 'Keybinds' })).toBeVisible();
+    await expect(sidebar(page).getByRole('link', { name: 'Taskbar' })).toBeVisible();
     await expect(sidebar(page).getByRole('link', { name: 'Updating' })).toBeVisible();
 });
 
@@ -114,14 +114,14 @@ test('the highlight fades between pages and groups', async ({ page }) => {
         });
     });
     await next(page).click();
-    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Keybinds']);
+    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Taskbar']);
     await expect
         .poll(() => page.evaluate(() => (window as unknown as { seen: object }).seen))
         .toEqual({
             Updating: 300,
-            Keybinds: 300,
+            Taskbar: 300,
             'Getting started': 300,
-            'Using Caelestia': 300,
+            Modules: 300,
         });
 });
 
@@ -169,7 +169,7 @@ test('the end of the sidebar can be reached in a short window', async ({ page })
     await page.goto(INSTALL);
     await spaceOutHeadings(page);
     await page.evaluate(() => scrollTo(0, 600));
-    for (const name of ['Using Caelestia', 'Configuring', 'Advanced', 'Help']) {
+    for (const name of ['Modules', 'Configuring', 'Advanced', 'Help']) {
         await fold(page, name).click();
         await sidebar(page).evaluate((element) =>
             Promise.allSettled(
@@ -186,7 +186,7 @@ test('the end of the sidebar can be reached in a short window', async ({ page })
 
 test('the next page continues into the following group', async ({ page }) => {
     await page.goto(UPDATING);
-    await expect(next(page)).toHaveAttribute('href', '/docs/using-caelestia/keybinds');
+    await expect(next(page)).toHaveAttribute('href', '/docs/modules/taskbar');
     await page.goto(CONTRIBUTING);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contributing');
     await expect(next(page)).toHaveCount(0);
