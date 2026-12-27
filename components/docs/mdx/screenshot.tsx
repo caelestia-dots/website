@@ -1,0 +1,37 @@
+import Image from 'next/image';
+import styles from './screenshot.module.scss';
+
+interface ScreenshotProps {
+  name: string;
+  alt: string;
+}
+
+const MODES = ['dark', 'light'] as const;
+
+export const Screenshot = async ({ name, alt }: ScreenshotProps) => {
+  const images = await Promise.all(
+    MODES.map(async (mode) => ({
+      mode,
+      src: (await import(`../../../public/images/modules/${name}-${mode}.webp`)).default,
+    }))
+  );
+
+  return (
+    <div
+      role="img"
+      aria-label={alt}
+      className={styles.screenshot}
+    >
+      {images.map(({ mode, src }) => (
+        <Image
+          key={mode}
+          src={src}
+          alt=""
+          sizes="(width < 900px) 100vw, 800px"
+          className={styles.image}
+          data-mode={mode}
+        />
+      ))}
+    </div>
+  );
+};
