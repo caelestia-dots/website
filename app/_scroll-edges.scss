@@ -1,0 +1,54 @@
+@property --fade-top {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --fade-bottom {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes fade-top {
+    from {
+        --fade-top: 0px;
+    }
+
+    to {
+        --fade-top: 32px;
+    }
+}
+
+@keyframes fade-bottom {
+    from {
+        --fade-bottom: 32px;
+    }
+
+    to {
+        --fade-bottom: 0px;
+    }
+}
+
+/* Fades each end of a scrollable element while there is more to see past it. */
+@mixin fade($also: none) {
+    scroll-padding-block: 32px;
+    mask: linear-gradient(
+        transparent,
+        #000 var(--fade-top),
+        #000 calc(100% - var(--fade-bottom)),
+        transparent
+    );
+
+    @supports (animation-timeline: scroll()) {
+        animation:
+            fade-top linear both,
+            fade-bottom linear both,
+            $also;
+        animation-timeline: scroll(self), scroll(self), auto;
+        animation-range:
+            0px 32px,
+            calc(100% - 32px) 100%,
+            normal;
+    }
+}

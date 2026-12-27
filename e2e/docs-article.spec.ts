@@ -173,7 +173,10 @@ test('the end of the sidebar can be reached in a short window', async ({ page })
         await fold(page, name).click();
         await sidebar(page).evaluate((element) =>
             Promise.allSettled(
-                element.getAnimations({ subtree: true }).map(({ finished }) => finished)
+                element
+                    .getAnimations({ subtree: true })
+                    .filter(({ timeline }) => timeline === document.timeline)
+                    .map(({ finished }) => finished)
             )
         );
     }

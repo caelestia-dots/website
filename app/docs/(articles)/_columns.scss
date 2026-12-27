@@ -1,8 +1,13 @@
+@use '../../scroll-edges';
+
 @mixin side-column {
+    @include scroll-edges.fade;
+
     position: sticky;
     top: 100px;
     align-self: start;
-    max-height: calc(100svh - 116px);
+    /* Fits below the 148px above the columns, so the end is in view before the page scrolls. */
+    max-height: calc(100svh - 164px);
     overflow-y: auto;
     scrollbar-width: thin;
 }
