@@ -192,6 +192,28 @@ test('the next page continues into the following group', async ({ page }) => {
     await expect(next(page)).toHaveCount(0);
 });
 
+test('the next page button morphs, lights up and ripples', async ({ page }) => {
+    await page.goto(INSTALL);
+    const link = next(page);
+    const arrow = (property: 'clipPath' | 'rotate') =>
+        link
+            .getByTestId('next-shape')
+            .evaluate((element, name) => getComputedStyle(element, '::before')[name], property);
+    const resting = await arrow('clipPath');
+    expect(resting).toMatch(/^path/);
+    await link.hover();
+    await expect.poll(() => arrow('rotate')).toBe('90deg');
+    expect(await arrow('clipPath')).not.toBe(resting);
+    await expect
+        .poll(() => link.evaluate((element) => getComputedStyle(element, '::after').opacity))
+        .toBe('0.08');
+    await page.mouse.down();
+    await expect(link.locator('[data-ripple]')).toHaveCSS('opacity', '0.1');
+    await page.mouse.move(0, 500);
+    await page.mouse.up();
+    await expect(link.locator('[data-ripple]')).toHaveCSS('opacity', '0');
+});
+
 test('"On this page" is left out when there are no headings', async ({ page }) => {
     await page.goto(UPDATING);
     await expect(sidebar(page)).toBeVisible();

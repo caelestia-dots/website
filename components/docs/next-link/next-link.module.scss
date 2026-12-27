@@ -1,4 +1,5 @@
 @use '../../../app/controls';
+@use '../../home/modules/shapes';
 
 .link {
     @include controls.state-layer;
@@ -12,6 +13,11 @@
     border-radius: 32px;
     background-color: var(--m3primaryContainer);
     color: var(--m3onPrimaryContainer);
+    isolation: isolate;
+
+    &::after {
+        z-index: -1;
+    }
 }
 
 .label,
@@ -42,12 +48,26 @@
     &::before {
         content: '';
         position: absolute;
-        inset: 0;
+        inset: calc(50% - shapes.$tile-size / 2);
         background-color: var(--m3primary);
-        mask: url('/shapes/cookie-9.svg') center / contain no-repeat;
+        clip-path: shapes.$tile-rest;
+        /* A multiple of the cookie's 40deg symmetry, so it looks upright. */
+        rotate: 120deg;
+        scale: calc(56px / shapes.$tile-size);
+        transition:
+            clip-path var(--motion-fast-spatial),
+            rotate var(--motion-fast-spatial),
+            translate var(--motion-fast-spatial);
     }
 
     > * {
         position: relative;
     }
+}
+
+.link:is(:hover, :focus-visible, [data-lit]) .arrow::before {
+    clip-path: shapes.$tile-hover;
+    rotate: 90deg;
+    /* Centres the arrow's weight on the icon. */
+    translate: 2px;
 }
