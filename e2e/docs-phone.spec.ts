@@ -12,7 +12,8 @@ const bar = (page: Page) => page.locator('[data-docs-bar] button[aria-haspopup="
 const next = (page: Page) => page.locator('[data-docs-bar]').getByRole('link', { name: /^Next/ });
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'Docs pages' });
 const group = (page: Page, name: string) => sheet(page).getByRole('button', { name, exact: true });
-const pageLinks = (page: Page) => sheet(page).locator('a[href^="/docs/"]');
+const pageLinks = (page: Page) =>
+    sheet(page).getByRole('link').and(page.locator('a[href^="/docs/"]'));
 
 const openSheet = async (page: Page, path = INSTALL) => {
     await page.goto(path);
@@ -198,32 +199,128 @@ test('choosing a page in another group opens it', async ({ page }) => {
     await expect(bar(page)).toHaveText('CLI Configuring · 2 of 5');
 });
 
-test('the shape morphs between groups', async ({ page }) => {
+for (const [name, selector] of [
+    ['icon', '[data-shape]:not(:empty)'],
+    ['backdrop', '[data-shape]:empty'],
+])
+    test(`the ${name} shape morphs between groups`, async ({ page }) => {
+        await openSheet(page);
+        await settle(page);
+        const shape = sheet(page).locator(selector);
+        const outline = () =>
+            shape.evaluate((element) => getComputedStyle(element, '::before').clipPath);
+        const outlines = new Set<string>();
+        for (const { title } of [...GROUPS].reverse()) {
+            const before = await outline();
+            await group(page, title).click();
+            const middle = await shape.evaluate((element) => {
+                const morph = element
+                    .getAnimations({ subtree: true })
+                    .find((a) => (a as CSSTransition).transitionProperty === 'clip-path')!;
+                morph.pause();
+                morph.currentTime = 60;
+                const { clipPath } = getComputedStyle(element, '::before');
+                morph.finish();
+                return clipPath;
+            });
+            const after = await outline();
+            for (const value of [before, middle, after]) expect(value).toMatch(/^polygon/);
+            expect(new Set([before, middle, after]).size).toBe(3);
+            outlines.add(after);
+        }
+        expect(outlines.size).toBe(GROUPS.length);
+    });
+
+test('the old and new groups crossfade while the sheet changes height', async ({ page }) => {
     await openSheet(page);
     await settle(page);
-    const shape = sheet(page).locator('[data-shape]');
-    const outline = () =>
-        shape.evaluate((element) => getComputedStyle(element, '::before').clipPath);
-    const outlines = new Set<string>();
+    const [start, middle] = await sheet(page).evaluate((dialog) => {
+        const body = dialog.querySelector('nav')!.parentElement!;
+        const top = () => body.getBoundingClientRect().top;
+        const before = top();
+        dialog.querySelector<HTMLElement>('button[aria-label="Help"]')!.click();
+        const content = [...dialog.querySelectorAll('h2, nav')];
+        [body, ...content]
+            .flatMap((element) => element.getAnimations())
+            .filter(({ timeline }) => timeline === document.timeline)
+            .forEach((animation) => {
+                animation.pause();
+                animation.currentTime = 60;
+            });
+        const styles = content.map((element) => getComputedStyle(element));
+        return [
+            { top: before },
+            {
+                top: top(),
+                opacity: styles.map(({ opacity }) => Number(opacity)),
+                translate: styles.map(({ translate }) => translate),
+            },
+        ];
+    });
+    expect(middle.top).toBeGreaterThan(start.top + 20);
+    const [title, list, oldTitle, oldList] = middle.opacity!;
+    expect(title).toBeGreaterThan(0);
+    expect(title).toBeLessThan(1);
+    expect(list).toBeCloseTo(title);
+    expect(oldTitle).toBeCloseTo(1 - title);
+    expect(oldList).toBeCloseTo(1 - title);
+    expect(new Set(middle.translate)).toEqual(new Set(['none']));
+});
+
+test('the old group fades out where it was', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 480 });
+    await openSheet(page);
+    await group(page, 'Modules').click();
+    await settle(page);
+    const [old, copy, count] = await sheet(page).evaluate((dialog) => {
+        const read = (nav: Element) => {
+            const { x, y, width, height } = nav.getBoundingClientRect();
+            return [x, y, width, height, nav.scrollTop].map(Math.round);
+        };
+        const nav = dialog.querySelector('nav')!;
+        nav.scrollTop = 60;
+        const before = read(nav);
+        dialog.querySelector<HTMLElement>('button[aria-label="Help"]')!.click();
+        const copies = dialog.querySelectorAll('[inert] > *');
+        return [before, read(copies[1]), copies.length];
+    });
+    expect(copy).toEqual(old);
+    expect((old as number[])[4]).toBe(60);
+    expect(count).toBe(2);
+    await expect(sheet(page).locator('[inert] > *')).toHaveCount(0);
+});
+
+test('the backdrop shape is whole and does not jump between groups', async ({ page }) => {
+    await openSheet(page);
+    await settle(page);
     for (const { title } of [...GROUPS].reverse()) {
-        const before = await outline();
-        await group(page, title).click();
-        const middle = await shape.evaluate((element) => {
-            const morph = element
-                .getAnimations({ subtree: true })
-                .find((a) => (a as CSSTransition).transitionProperty === 'clip-path')!;
-            morph.pause();
-            morph.currentTime = 60;
-            const { clipPath } = getComputedStyle(element, '::before');
-            morph.finish();
-            return clipPath;
-        });
-        const after = await outline();
-        for (const value of [before, middle, after]) expect(value).toMatch(/^polygon/);
-        expect(new Set([before, middle, after]).size).toBe(3);
-        outlines.add(after);
+        const [before, after] = await sheet(page).evaluate((dialog, label) => {
+            const shape = dialog.querySelector('[data-shape]:empty')!;
+            const top = () => shape.getBoundingClientRect().top;
+            const start = top();
+            dialog.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!.click();
+            return [start, top()];
+        }, title);
+        expect(after).toBeCloseTo(before, 0);
+        await settle(page);
+        const shape = (await sheet(page).locator('[data-shape]:empty').boundingBox())!;
+        const frame = (await sheet(page).boundingBox())!;
+        const groups = (await sheet(page).getByRole('group').boundingBox())!;
+        expect(shape.y).toBeGreaterThanOrEqual(frame.y);
+        expect(shape.y + shape.height).toBeLessThanOrEqual(groups.y);
     }
-    expect(outlines.size).toBe(GROUPS.length);
+});
+
+test('groups change at once with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openSheet(page);
+    const copies = await sheet(page).evaluate((dialog) => {
+        dialog.querySelector<HTMLElement>('button[aria-label="Help"]')!.click();
+        return dialog.querySelectorAll('[inert] > *').length;
+    });
+    expect(copies).toBe(0);
+    await expect(sheet(page).getByRole('heading')).toHaveText('Help');
+    await expect(sheet(page).getByRole('heading')).toHaveCSS('opacity', '1');
 });
 
 test('the title and position animate when the page changes', async ({ page }) => {

@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEvent,
-} from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import localFont from 'next/font/local';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -30,10 +22,32 @@ const groupIcons = localFont({
   adjustFontFallback: false,
 });
 
+/** Matches --motion-default-effects. */
+const CROSSFADE = { duration: 200, easing: 'cubic-bezier(0.34, 0.8, 0.34, 1)' };
+
+/** Matches --motion-default-spatial. */
 const RESIZE = { duration: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' };
 
-const shapeOf = ({ shape }: DocsSection) =>
-  ({ '--shape': `url('/shapes/${shape}.svg')` }) as CSSProperties;
+/** Fades out a copy of an element that is about to be replaced. */
+const fadeOut = (element: HTMLElement, layer: HTMLElement) => {
+  const copy = element.cloneNode(true) as HTMLElement;
+  const rect = element.getBoundingClientRect();
+  const frame = layer.getBoundingClientRect();
+  const { opacity } = getComputedStyle(element);
+  copy.removeAttribute('id');
+  Object.assign(copy.style, {
+    position: 'absolute',
+    top: `${rect.top - frame.top}px`,
+    left: `${rect.left - frame.left}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+  });
+  layer.append(copy);
+  copy.scrollTop = element.scrollTop;
+  copy
+    .animate({ opacity: [opacity, '0'] }, { ...CROSSFADE, fill: 'forwards' })
+    .finished.then(() => copy.remove());
+};
 
 interface SwapTextProps {
   className: string;
@@ -91,6 +105,10 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
   const dialog = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pages = useRef<HTMLElement>(null);
+  const leaving = useRef<HTMLDivElement>(null);
   const [viewedId, setViewedId] = useState(current.id);
 
   const viewed = sections.find(({ id }) => id === viewedId)!;
@@ -111,13 +129,25 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
   };
 
   const view = (id: string) => {
-    const element = body.current!;
-    const from = element.getBoundingClientRect().top;
-    element.getAnimations().forEach((animation) => animation.cancel());
-    flushSync(() => setViewedId(id));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const offset = from - element.getBoundingClientRect().top;
-    element.animate({ translate: [`0 ${offset}px`, '0 0'] }, RESIZE);
+    if (id === viewedId) return;
+    const change = () => flushSync(() => setViewedId(id));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+
+    const content = [heading, pages];
+    content.forEach(({ current: element }) => fadeOut(element!, leaving.current!));
+
+    const moving = [body.current!, backdrop.current!];
+    const tops = () => moving.map((element) => element.getBoundingClientRect().top);
+    const before = tops();
+    moving.flatMap((element) => element.getAnimations()).forEach((animation) => animation.cancel());
+    change();
+    content.forEach(({ current: element }) => element!.animate({ opacity: [0, 1] }, CROSSFADE));
+    const after = tops();
+    const [offset, backdropOffset] = before.map((top, i) => top - after[i]);
+    // The backdrop is moved by the body too.
+    [offset, backdropOffset - offset].forEach((y, i) =>
+      moving[i].animate({ translate: [`0 ${y}px`, '0 0'] }, RESIZE)
+    );
   };
 
   useEffect(() => {
@@ -183,11 +213,15 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
               className={styles.cornerRight}
             />
             <div
-              key={`${viewed.id}-shape`}
               aria-hidden
               className={styles.backdrop}
-              style={shapeOf(viewed)}
-            />
+            >
+              <div
+                ref={backdrop}
+                className={styles.backdropShape}
+                data-shape={marked.shape}
+              />
+            </div>
             <div className={styles.head}>
               <span className={styles.fading}>
                 <span
@@ -205,6 +239,7 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
                 </span>
               </span>
               <h2
+                ref={heading}
                 key={viewed.id}
                 id={titleId}
                 className={styles.title}
@@ -213,6 +248,7 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
               </h2>
             </div>
             <nav
+              ref={pages}
               key={`${viewed.id}-pages`}
               className={styles.pages}
               aria-labelledby={titleId}
@@ -223,6 +259,12 @@ const Bar = ({ sections, current, path, away, visit }: BarProps) => {
                 showHeadings
               />
             </nav>
+            <div
+              ref={leaving}
+              className={styles.leaving}
+              aria-hidden
+              inert
+            />
           </div>
           <div
             role="group"
