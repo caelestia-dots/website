@@ -19,13 +19,13 @@ test('sidebar lists every page and marks the current one', async ({ page }) => {
     const links = sidebar(page).locator('a');
     await expect(links).toHaveCount(HREFS.length);
     expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(HREFS);
-    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Install']);
+    await expect(sidebar(page).locator('[aria-current="page"]')).toHaveText(['Installation']);
 });
 
 test('the sidebar opens the current group only', async ({ page }) => {
     await page.goto(INSTALL);
     await expect(sidebar(page).getByRole('link')).toHaveText([
-        'Install',
+        'Installation',
         'First steps',
         'Updating',
     ]);
@@ -40,9 +40,9 @@ test('groups in the sidebar fold on their own', async ({ page }) => {
     await page.goto(INSTALL);
     await fold(page, 'Help').click();
     await expect(sidebar(page).getByRole('link', { name: 'FAQ' })).toBeVisible();
-    await expect(sidebar(page).getByRole('link', { name: 'Install' })).toBeVisible();
+    await expect(sidebar(page).getByRole('link', { name: 'Installation' })).toBeVisible();
     await fold(page, 'Getting started').click();
-    await expect(sidebar(page).getByRole('link', { name: 'Install' })).toBeHidden();
+    await expect(sidebar(page).getByRole('link', { name: 'Installation' })).toBeHidden();
     await expect(sidebar(page).getByRole('link', { name: 'FAQ' })).toBeVisible();
 });
 
@@ -133,22 +133,22 @@ test('the article sits in the centre of the page', async ({ page }) => {
 test('heading links land clear of the nav and are marked', async ({ page }) => {
     await page.goto(INSTALL);
     await spaceOutHeadings(page);
-    await toc(page).getByRole('link', { name: 'Shell only' }).click();
-    await expect(page).toHaveURL(/#shell-only$/);
-    const heading = page.getByRole('heading', { name: 'Shell only' });
+    await toc(page).getByRole('link', { name: 'NixOS' }).click();
+    await expect(page).toHaveURL(/#nixos$/);
+    const heading = page.getByRole('heading', { name: 'NixOS' });
     await expect(heading).toBeInViewport();
     expect((await heading.boundingBox())!.y).toBeGreaterThan(76);
-    await expect(toc(page).locator('[aria-current="location"]')).toHaveText(['Shell only']);
+    await expect(toc(page).locator('[aria-current="location"]')).toHaveText(['NixOS']);
 });
 
 test('the first and last headings are marked at the ends of the page', async ({ page }) => {
     await page.goto(INSTALL);
     await spaceOutHeadings(page);
     const current = toc(page).locator('[aria-current="location"]');
-    await expect(current).toHaveText(['Full desktop']);
+    await expect(current).toHaveText(['Arch Linux']);
     await page.addStyleTag({ content: 'article h2:last-of-type { margin-bottom: 0 !important; }' });
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    await expect(current).toHaveText(['Start the shell']);
+    await expect(current).toHaveText(['NixOS']);
 });
 
 test('side columns stay in place while the article scrolls', async ({ page }) => {
@@ -270,7 +270,7 @@ for (const from of ['/', '/docs', UPDATING])
             .getByRole('navigation', { name: 'Main', exact: true })
             .getByRole('link', { name: 'Install' })
             .click();
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Install');
-        await expect(toc(page).locator('[aria-current="location"]')).toHaveText(['Full desktop']);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Installation');
+        await expect(toc(page).locator('[aria-current="location"]')).toHaveText(['Arch Linux']);
         expect(errors).toEqual([]);
     });

@@ -195,7 +195,7 @@ test('going back twice in a row lands on the right page', async ({ page }) => {
     await expect(page.locator('#hero')).toHaveCount(1);
     await settled(page);
     await page.locator('header a[href="/docs/getting-started/install"]').click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Install');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Installation');
     await settled(page);
     await page.evaluate(() => {
         history.back();

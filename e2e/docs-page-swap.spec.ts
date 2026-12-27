@@ -42,9 +42,9 @@ test('docs pages slide along the order of the sidebar and stay usable', async ({
     await page.goto('/docs');
     for (const [swap, target, direction, old] of [
         [`main a[href="${INSTALL}"]`, UPDATING, 1, 'Documentation'],
-        [UPDATING, UPDATING, 1, 'Install'],
+        [UPDATING, UPDATING, 1, 'Installation'],
         ['back', UPDATING, -1, 'Updating'],
-        ['header a[href="/docs"]', `main a[href="${INSTALL}"]`, -1, 'Install'],
+        ['header a[href="/docs"]', `main a[href="${INSTALL}"]`, -1, 'Installation'],
     ] as const) {
         const swapped = await swapDocs(page, swap, target);
         expect(swapped.transitions, swap).toBe(0);
@@ -161,7 +161,7 @@ test('the old page fades out where it was', async ({ page }) => {
     // Entering through home loads the styles of the sidebar last.
     await page.goto('/');
     await page.locator('header a[href="/docs"]').click();
-    await page.getByRole('main').getByRole('link', { name: 'Install', exact: true }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Installation', exact: true }).click();
     await expect(page.locator('main article')).toHaveCSS('opacity', '1');
     await expect(page.locator('main [inert] > *')).toHaveCount(0);
     const { before, leaving } = await page.evaluate(async () => {

@@ -61,7 +61,7 @@ test('only the first card and its first link stand out', async ({ page }) => {
                     .map((a) => a.textContent),
             primary
         );
-    expect(highlighted).toEqual(['Install']);
+    expect(highlighted).toEqual(['Installation']);
 });
 
 test('cards stack on a phone', async ({ page }) => {

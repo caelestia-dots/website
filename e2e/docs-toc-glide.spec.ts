@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const INSTALL = '/docs/getting-started/install';
-const LINK = 'nav[aria-labelledby="on-this-page"] a[href="#shell-only"]';
+const LINK = 'nav[aria-labelledby="on-this-page"] a[href="#nixos"]';
 
 /** Follows a heading link and samples the scroll each frame. */
 const scrollsOf = (page: Page) =>
@@ -17,7 +17,7 @@ const scrollsOf = (page: Page) =>
     }, LINK);
 
 const headingTop = (page: Page) =>
-    page.locator('article #shell-only').evaluate((heading) => heading.getBoundingClientRect().top);
+    page.locator('article #nixos').evaluate((heading) => heading.getBoundingClientRect().top);
 
 test('heading links glide to their heading', async ({ page }) => {
     await page.goto(INSTALL);
@@ -27,7 +27,7 @@ test('heading links glide to their heading', async ({ page }) => {
     expect(seen.filter((scroll) => scroll > 5 && scroll < end - 5).length).toBeGreaterThan(3);
     expect(seen).toEqual([...seen].sort((a, b) => a - b));
     expect(Math.abs((await headingTop(page)) - 108)).toBeLessThan(1);
-    await expect(page).toHaveURL(/#shell-only$/);
+    await expect(page).toHaveURL(/#nixos$/);
 });
 
 test('heading links jump when motion is reduced', async ({ page }) => {

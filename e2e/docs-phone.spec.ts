@@ -23,7 +23,7 @@ const settle = (page: Page) => page.waitForTimeout(700);
 
 test('the bar names the current page and its place in the group', async ({ page }) => {
     await page.goto(INSTALL);
-    await expect(bar(page)).toHaveText('Install Getting started · 1 of 3');
+    await expect(bar(page)).toHaveText('Installation Getting started · 1 of 3');
     await expect(bar(page)).toHaveAttribute('aria-expanded', 'false');
     await expect(sheet(page)).toBeHidden();
 });
@@ -207,7 +207,7 @@ test('a long group can be scrolled to its last page', async ({ page }) => {
 
 test('Escape closes the sheet and returns focus to the bar', async ({ page }) => {
     await openSheet(page);
-    await expect(sheet(page).getByRole('link', { name: 'Install' })).toBeFocused();
+    await expect(sheet(page).getByRole('link', { name: 'Installation' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(sheet(page)).toBeHidden();
     await expect(bar(page)).toBeFocused();
@@ -226,7 +226,7 @@ for (const [where, y] of [
 
 test('choosing the current page closes the sheet', async ({ page }) => {
     await openSheet(page);
-    await sheet(page).getByRole('link', { name: 'Install', exact: true }).click();
+    await sheet(page).getByRole('link', { name: 'Installation', exact: true }).click();
     await expect(sheet(page)).toBeHidden();
 });
 
@@ -284,14 +284,14 @@ test.describe('with touch', () => {
 test('the sheet lists the sections of the current page only', async ({ page }) => {
     await openSheet(page);
     const sections = sheet(page).locator('a[href^="#"]');
-    await expect(sections).toHaveText(['Full desktop', 'Shell only', 'Start the shell']);
+    await expect(sections).toHaveText(['Arch Linux', 'NixOS']);
     await sections.nth(1).click();
     await expect(sheet(page)).toBeHidden();
-    const heading = page.getByRole('heading', { name: 'Shell only' });
+    const heading = page.getByRole('heading', { name: 'NixOS' });
     await expect(heading).toBeInViewport();
     expect((await heading.boundingBox())!.y).toBeGreaterThan(76);
     await bar(page).click();
-    await expect(sheet(page).locator('[aria-current="location"]')).toHaveText(['Shell only']);
+    await expect(sheet(page).locator('[aria-current="location"]')).toHaveText(['NixOS']);
     await group(page, 'Configuring').click();
     await expect(sections).toHaveCount(0);
 });
