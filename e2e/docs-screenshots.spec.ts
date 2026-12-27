@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const PAGES = [
+    'taskbar',
+    'sidebar-notifications',
+    'background',
     'launcher',
     'dashboard',
     'utilities',

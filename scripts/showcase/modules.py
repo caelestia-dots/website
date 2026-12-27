@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Take the module card screenshots in the shell's current mode, light or dark."""
+"""Take the module screenshots in the shell's current mode, light or dark."""
 
 import argparse
 import json
@@ -21,6 +21,16 @@ CARD_HEIGHT = 369
 SETTLE = 1.5
 PARKED = (200, 700)
 GIF_IN_FRAME = 0.7
+VOLUME_ICON = (30, 912)
+TOP_GROUP = (1857, 97)
+NOTIFICATIONS = [
+    ("Calendar", "Lunch with Sam", "Tomorrow at 12:30 pm"),
+    ("Mail", "Your parcel is on its way", "It should arrive on Tuesday."),
+    ("Mail", "Weekly digest", "Five new posts from the blogs you follow."),
+    ("Music", "Download complete", "12 songs are ready to play offline."),
+    ("Caelestia", "Welcome to Caelestia", "Notifications stack up by app. Expand a group to read everything in full."),
+    ("Caelestia", "Screenshot saved", "Copied to the clipboard and saved to your Pictures folder, ready to share."),
+]
 
 
 @contextmanager
@@ -93,10 +103,43 @@ def session(_):
         yield 860, 260, 1060
 
 
-def hide_desktop_clock():
-    """Panels would cut it off. Goes inside hidden_tray, which restores the config."""
+@contextmanager
+def sidebar(inputs):
+    for app, title, body in NOTIFICATIONS:
+        run("notify-send", "-a", app, title, body)
+        time.sleep(0.4)
+    try:
+        with drawers("sidebar"):
+            inputs.glide(TOP_GROUP, 0.4)
+            inputs.click()
+            inputs.glide(PARKED, 0.4)
+            time.sleep(SETTLE)
+            yield 860, 0, 1060
+    finally:
+        shell("notifs", "clear")
+
+
+@contextmanager
+def taskbar(inputs):
+    inputs.glide(VOLUME_ICON, 0.4)
+    time.sleep(SETTLE)
+    yield 0, None, 1490
+
+
+@contextmanager
+def background(_):
+    set_desktop_clock({"enabled": True, "position": "bottom-right", "scale": 1.5})
+    try:
+        time.sleep(SETTLE)
+        yield 60, None, 1860
+    finally:
+        set_desktop_clock({"enabled": False})
+
+
+def set_desktop_clock(clock):
+    """Goes inside hidden_tray, which restores the config."""
     config = json.loads(MONITOR_CONFIG.read_text())
-    config.setdefault("background", {})["desktopClock"] = {"enabled": False}
+    config.setdefault("background", {})["desktopClock"] = clock
     MONITOR_CONFIG.write_text(json.dumps(config, indent=4))
 
 
@@ -147,6 +190,9 @@ SCENES = {
     "lock": (lock, 783),
     "screenshot": (screenshot, 880),
     "session": (session, 700),
+    "sidebar": (sidebar, 700),
+    "taskbar": (taskbar, 512),
+    "background": (background, 783),
 }
 
 
@@ -179,7 +225,8 @@ def main():
     RAW.mkdir(parents=True, exist_ok=True)
     mode = json.loads(run("caelestia", "-j", "scheme", "get"))["mode"]
     with hidden_tray():
-        hide_desktop_clock()
+        # Panels would cut it off.
+        set_desktop_clock({"enabled": False})
         with stage(), music(args.seek):
             inputs = Input()
             for name in args.modules or SCENES:
