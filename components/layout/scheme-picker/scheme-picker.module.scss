@@ -115,6 +115,15 @@
     background-color: var(--frame, var(--m3surface));
 }
 
+.content {
+    opacity: 0;
+    transition: opacity var(--motion-slow-effects);
+
+    [data-open='true'] > & {
+        opacity: 1;
+    }
+}
+
 .modes {
     display: flex;
     gap: 2px;

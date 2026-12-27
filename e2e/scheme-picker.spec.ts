@@ -68,6 +68,32 @@ test('highlights the button while open', async ({ page }) => {
     );
 });
 
+test('the content fades as the picker slides', async ({ page }) => {
+    await page.goto('/');
+    const content = page.locator('#scheme-drawer [data-blob-content]');
+    const middle = () =>
+        content.evaluate((element) => {
+            const [fade] = element.getAnimations();
+            fade.pause();
+            fade.currentTime = 60;
+            const { opacity } = getComputedStyle(element);
+            fade.finish();
+            return Number(opacity);
+        });
+    await expect(content).toHaveCSS('opacity', '0');
+    const toggle = await open(page);
+    const entering = await middle();
+    expect(entering).toBeGreaterThan(0);
+    expect(entering).toBeLessThan(1);
+    await expect(content).toHaveCSS('opacity', '1');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const leaving = await middle();
+    expect(leaving).toBeGreaterThan(0);
+    expect(leaving).toBeLessThan(1);
+    await expect(content).toHaveCSS('opacity', '0');
+});
+
 test('button and picker hold still past the hero', async ({ page }) => {
     await page.goto('/');
     await open(page);

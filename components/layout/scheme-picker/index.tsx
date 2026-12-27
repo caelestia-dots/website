@@ -99,7 +99,10 @@ export const SchemePicker = () => {
           fill="br"
           className={styles.drawerAbove}
         />
-        <div data-blob-content>
+        <div
+          className={styles.content}
+          data-blob-content
+        >
           <div
             className={styles.modes}
             role="group"

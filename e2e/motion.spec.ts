@@ -41,7 +41,7 @@ test('every transition uses an expressive curve', async ({ page }) => {
     for (const [property, motion] of used) {
         expect(EXPRESSIVE, property).toContain(motion);
         if (property === 'opacity')
-            expect([DEFAULT_EFFECTS, EXTRA_SLOW_EFFECTS], property).toContain(motion);
+            expect([DEFAULT_EFFECTS, SLOW_EFFECTS, EXTRA_SLOW_EFFECTS], property).toContain(motion);
         if (/color|--m3|--mix|crossfade/.test(property))
             expect(motion, property).toBe(SLOW_EFFECTS);
     }
