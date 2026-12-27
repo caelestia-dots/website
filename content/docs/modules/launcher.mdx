@@ -8,9 +8,9 @@ The launcher comes up from the bottom of the screen. There are a few ways to ope
 - Tap <kbd>Super</kbd> in the full Caelestia desktop.
 - Drag up from the middle of the bottom edge. Drag down to close it again.
 - Bind a key to the `caelestia:launcher` global shortcut.
-- Run `caelestia shell drawers toggle launcher`.
+- Run `caelestia shell ipc drawers toggle launcher`.
 
-Move through the results with the arrow keys, press <kbd>Enter</kbd> to choose one, or <kbd>Esc</kbd>
+Move through the results with the up and down arrow keys, press <kbd>Enter</kbd> to choose one, or <kbd>Esc</kbd>
 to close the launcher.
 
 ## Finding apps
@@ -275,7 +275,7 @@ a shell. Some commands are built in:
 
 - `["autocomplete", "calc"]` fills in the search box with `>calc`. It works with any text.
 - `["setMode", "dark"]` switches to dark mode, and `"light"` to light mode.
-- `["ipc", "nexus", "open"]` calls the shell, the same as running `caelestia shell nexus open`. Add any
+- `["ipc", "nexus", "open"]` calls the shell, the same as running `caelestia shell ipc nexus open`. Add any
   arguments to the end.
 - `["logout"]`, `["suspend"]`, `["suspendThenHibernate"]`, `["hibernate"]`, `["poweroff"]` and
   `["reboot"]` control your session.

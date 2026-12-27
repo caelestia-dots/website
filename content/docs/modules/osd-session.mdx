@@ -9,7 +9,8 @@ at the same time.
 ## OSD
 
 The on-screen display has a slider for volume and another for brightness. You can add one for the
-microphone too. It appears by itself whenever one of them changes, then hides again after a moment. It stays away while the utilities panel is open.
+microphone too. It appears by itself whenever one of them changes, then hides again after a
+moment. It stays away while the utilities panel is open.
 
 To open it yourself, move the pointer to the middle of the right edge. Drag a slider or scroll over
 it to change its value.
@@ -26,12 +27,12 @@ open it:
 - Drag left from the middle of the right edge. Drag right to close it again.
 - Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Delete</kbd> in the full Caelestia desktop.
 - Bind a key to the `caelestia:session` global shortcut.
-- Run `caelestia shell drawers toggle session`.
+- Run `caelestia shell ipc drawers toggle session`.
 
 Move between the buttons with the arrow keys, press <kbd>Enter</kbd> to choose one, or
 <kbd>Esc</kbd> to close the menu.
 
-This example lets the volume go up to 150%, adds the microphone slider and locks the screen instead of
+This example lets the sliders go up to 150%, adds the microphone slider and locks the screen instead of
 hibernating:
 
 ```json
@@ -104,7 +105,8 @@ How much one scroll step or press of a brightness key changes the brightness, wh
 <Setting name="services.maxVolume" type="number" default="1.0" globalOnly>
 
 The highest volume the shell will set, for speakers, the microphone and single apps. `1.0` is 100%.
-Go above it to amplify quiet audio, though it may distort.
+Go above it to amplify quiet audio, though it may distort. The volume keys in the full Caelestia
+desktop have their own limit of 100%, set by `volumeMax` in its Hyprland variables.
 
 </Setting>
 

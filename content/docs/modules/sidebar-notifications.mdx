@@ -13,11 +13,11 @@ The sidebar slides in from the right edge of the screen, with the
 - Drag left from the right edge, above or below the middle. Drag right to close it again.
 - Press <kbd>Super</kbd> + <kbd>N</kbd> in the full Caelestia desktop.
 - Bind a key to the `caelestia:sidebar` global shortcut.
-- Run `caelestia shell drawers toggle sidebar`.
+- Run `caelestia shell ipc drawers toggle sidebar`.
 
 Notifications are grouped by app. To clear all of them, click the button in the bottom corner, press
 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> in the full Caelestia desktop, or run
-`caelestia shell notifs clear`.
+`caelestia shell ipc notifs clear`.
 
 ## Notifications
 
@@ -33,7 +33,7 @@ popup does not time out while the pointer is over it.
 
 Popups are held back while the sidebar is open or do not disturb is on, but you can still find them in
 the sidebar. Turn do not disturb on and off from the utilities, with the `caelestia:toggleDnd` global
-shortcut, or by running `caelestia shell notifs toggleDnd`.
+shortcut, or by running `caelestia shell ipc notifs toggleDnd`.
 
 This example keeps popups for ten seconds, and opens the app when you click one:
 

@@ -9,7 +9,7 @@ The utilities panel sits in the bottom right corner of the screen. There are a f
 - Press <kbd>Super</kbd> + <kbd>K</kbd> in the full Caelestia desktop, which opens the launcher,
   dashboard and OSD with it.
 - Bind a key to the `caelestia:utilities` global shortcut.
-- Run `caelestia shell drawers toggle utilities`.
+- Run `caelestia shell ipc drawers toggle utilities`.
 
 It also opens below the [sidebar](/docs/modules/sidebar-notifications).
 
@@ -34,7 +34,7 @@ In the full Caelestia desktop, you can also start and stop with these keys:
 ## Quick toggles
 
 Buttons for Wi-Fi, Bluetooth, the microphone, game mode, playing wallpapers and do not disturb, plus
-one that opens [Nexus](/docs/modules/nexus). There is one for a VPN too, once you set one up.
+one that opens [Nexus](/docs/modules/nexus). There is one for a VPN too, which you turn on after setting one up.
 
 Game mode turns off animations, blur, shadows and gaps to give games more of your graphics card.
 
@@ -137,7 +137,8 @@ shown. With more than six, they split into two rows. The default is:
 >
 
 Which toggle this is. `settings` opens Nexus, `wallpaperPlaying` pauses and plays moving wallpapers,
-and `dnd` is do not disturb. `vpn` only appears once you add a provider to `utilities.vpn.provider`.
+and `dnd` is do not disturb. `vpn` is off by default, and also needs a provider in
+`utilities.vpn.provider`.
 
 </Setting>
 
@@ -153,7 +154,7 @@ Turn this off to hide a toggle while keeping its place in the list.
 
 <Setting name="utilities.maxToasts" type="integer" default="4">
 
-How many toasts are visible at once. The rest wait for their turn.
+How many toasts are visible at once. When there are more, the newest are shown.
 
 </Setting>
 
