@@ -80,6 +80,8 @@
 }
 
 .pages {
+    --row-inset: 28px;
+
     padding: 2px 0 8px;
     opacity: 0;
     transition: opacity var(--motion-default-effects);
