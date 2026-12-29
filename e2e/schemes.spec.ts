@@ -40,7 +40,7 @@ test('switches scheme and remembers it in both modes', async ({ page }) => {
         'aria-pressed',
         'true'
     );
-    await page.getByRole('button', { name: 'Light' }).click();
+    await page.getByRole('button', { name: 'Dark mode' }).click();
     await expect(body).toHaveCSS('background-color', CATPPUCCIN.light);
     await page.reload();
     await expect(body).toHaveCSS('background-color', CATPPUCCIN.light);
@@ -54,11 +54,11 @@ test('ignores a scheme it does not know', async ({ page }) => {
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 15, 15)');
 });
 
-test('every swatch shows its own scheme', async ({ page }) => {
+test('every planet shows its own scheme', async ({ page }) => {
     await page.goto('/');
-    const swatches = page.locator('#scheme-drawer [data-scheme]');
+    const planets = page.locator('#scheme-menu [data-scheme] > :first-child');
     const colours = () =>
-        swatches.evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundImage));
+        planets.evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundImage));
     const before = await colours();
     expect(new Set(before).size).toBe(SCHEMES.length);
     await pick(page, 'Gruvbox');
@@ -90,15 +90,105 @@ test('module pages follow a stored scheme', async ({ page }) => {
     await expect(shown.first()).toHaveCSS('opacity', '1');
 });
 
-for (const height of [1080, 420])
-    test(`every scheme can be reached in a ${height}px tall window`, async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height });
+const windows = [
+    { width: 1920, height: 1080 },
+    { width: 360, height: 740 },
+    { width: 844, height: 390 },
+];
+for (const size of windows)
+    test(`every planet fits a ${size.width}x${size.height} window`, async ({ page }) => {
+        await page.setViewportSize(size);
         await page.goto('/');
-        await pick(page, 'Tokyo Night');
-        await expect(page.locator('html')).toHaveAttribute('data-scheme', 'tokyonight');
-        await expect(page.getByRole('button', { name: 'Tokyo Night' })).toBeInViewport({
-            ratio: 1,
-        });
-        const drawer = (await page.locator('#scheme-drawer').boundingBox())!;
-        expect(drawer.y + drawer.height).toBeLessThanOrEqual(Math.min(height, 600));
+        await page.getByRole('button', { name: 'Colour scheme' }).click();
+        const planets = page.getByRole('group', { name: 'Scheme' }).getByRole('button');
+        await expect(planets).toHaveCount(SCHEMES.length);
+        await page.waitForTimeout(800);
+        const boxes = await planets.evaluateAll((all) =>
+            all.map((el) => {
+                const { left, top, right, bottom } = el.getBoundingClientRect();
+                return { left, top, right, bottom };
+            })
+        );
+        const navContentBottom = 58;
+        for (const { left, top, right, bottom } of boxes) {
+            expect(left).toBeGreaterThanOrEqual(0);
+            expect(top).toBeGreaterThanOrEqual(navContentBottom);
+            expect(right).toBeLessThanOrEqual(size.width);
+            expect(bottom).toBeLessThanOrEqual(size.height);
+        }
+        for (const planet of await planets.all()) await planet.click({ trial: true });
     });
+
+test('planets hold still when a scheme is picked', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Colour scheme' }).click();
+    await page.waitForTimeout(800);
+    const planets = page.getByRole('group', { name: 'Scheme' }).getByRole('button');
+    const boxes = () => planets.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
+    const before = await boxes();
+    await page.getByRole('button', { name: 'Gruvbox' }).click();
+    await page.waitForTimeout(600);
+    expect(await boxes()).toEqual(before);
+});
+
+test('planets line up at both ends of evenly spaced orbits', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Colour scheme' }).click();
+    await page.waitForTimeout(800);
+    const centre = async (name: string) => {
+        const planet = page.getByRole('button', { name, exact: true });
+        const { x, y, width } = (await planet.boundingBox())!;
+        return { x: x + width / 2, y: y + 22 };
+    };
+    const orbits = await Promise.all(
+        [
+            ['Dark mode', 'Caelestia'],
+            ['Catppuccin', 'Tokyo Night', 'Gruvbox'],
+            ['Rosé Pine', 'Solarized', 'Everforest', 'Dracula'],
+        ].map((names) => Promise.all(names.map(centre)))
+    );
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+    expect(spread(orbits.map((orbit) => orbit[0].x))).toBeLessThan(1);
+    expect(spread(orbits.map((orbit) => orbit.at(-1)!.y))).toBeLessThan(1);
+    for (const orbit of orbits) {
+        const steps = orbit
+            .slice(1)
+            .map(({ x, y }, i) => Math.hypot(x - orbit[i].x, y - orbit[i].y));
+        expect(spread(steps)).toBeLessThan(1);
+    }
+});
+
+for (const [width, name] of [
+    [1920, 'below the palette button to clear the nav'],
+    [2560, 'on the palette button when it fits beside the nav'],
+] as const)
+    test(`the orbit centres ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 1080 });
+        await page.goto('/');
+        const toggle = page.getByRole('button', { name: 'Colour scheme' });
+        await toggle.click();
+        await page.waitForTimeout(800);
+        const button = (await toggle.boundingBox())!;
+        const planet = (await page.getByRole('button', { name: 'Dracula' }).boundingBox())!;
+        const nav = (await page.getByRole('navigation').boundingBox())!;
+        const besideNav = planet.x > nav.x + nav.width;
+        expect(besideNav).toBe(width === 2560);
+        const drop = planet.y + 22 - (button.y + button.height / 2);
+        expect(drop).toBeCloseTo(besideNav ? 0 : 67, 0);
+        if (!besideNav) expect(planet.y).toBeGreaterThan(nav.y + nav.height);
+    });
+
+test('planets grow on hover and shrink on press', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Colour scheme' }).click();
+    await page.waitForTimeout(800);
+    const planet = page.getByRole('button', { name: 'Solarized' });
+    const body = planet.locator('[data-scheme]');
+    await expect(body).toHaveCSS('scale', '1');
+    await planet.hover();
+    await expect(body).toHaveCSS('scale', '1.08');
+    await page.mouse.down();
+    await expect(body).toHaveCSS('scale', '0.92');
+    await page.mouse.up();
+    await expect(body).toHaveCSS('scale', '1.242');
+});

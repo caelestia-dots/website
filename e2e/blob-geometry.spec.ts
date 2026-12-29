@@ -1,15 +1,7 @@
 import { expect, test } from '@playwright/test';
-import {
-    resolveScene,
-    RIGID,
-    swellHoldBack,
-    type Rect,
-    type Scene,
-} from '../components/ui/blob/geometry';
-import { isResting, restingSpring, stepSpring } from '../components/ui/blob/spring';
+import { resolveScene, type Rect, type Scene } from '../components/ui/blob/geometry';
 
-const FRAME_TIME = 1 / 60;
-const PICKER_SCALE = 0.000025;
+const BOX = { depth: 0, turn: 0 };
 
 const drawer = (x: number): Rect => ({ x, y: 76, width: 238, height: 130 });
 
@@ -22,8 +14,7 @@ const sceneWith = (rect: Rect, excludes: string[] = []): Scene => ({
             rect: { x: 1844, y: 8, width: 68, height: 68 },
             radii: [0, 0, 0, 30],
             join: 24,
-            stretch: 0,
-            deform: RIGID,
+            cookie: BOX,
             excludes,
         },
         {
@@ -31,8 +22,7 @@ const sceneWith = (rect: Rect, excludes: string[] = []): Scene => ({
             rect,
             radii: [24, 0, 0, 30],
             join: 24,
-            stretch: 0,
-            deform: RIGID,
+            cookie: BOX,
             excludes: [],
         },
     ],
@@ -52,30 +42,21 @@ test('excluded neighbours leave corners alone', () => {
     expect(tabCorner(reversed)).toBe(30);
 });
 
-test('stretches along its motion, then settles', () => {
-    let spring = restingSpring();
-    for (let i = 0; i < 6; i++) spring = stepSpring(spring, -1500, 0, FRAME_TIME, PICKER_SCALE);
-    expect(spring.deform.xx).toBeGreaterThan(1);
-    expect(spring.deform.yy).toBeLessThan(1);
-    expect(isResting(spring)).toBe(false);
-    for (let i = 0; i < 120; i++) spring = stepSpring(spring, 0, 0, FRAME_TIME, PICKER_SCALE);
-    expect(spring.deform).toEqual(RIGID);
-    expect(isResting(spring)).toBe(true);
-});
-
-test('ignores crawling and long frames', () => {
-    const rest = restingSpring();
-    expect(stepSpring(rest, 4, 0, FRAME_TIME, 1)).toEqual(rest);
-    expect(stepSpring(rest, 1500, 0, 0.5, 1)).toEqual(rest);
-});
-
-test('swell is held back only for shapes behind the border', () => {
-    const { frame, shapes } = sceneWith(drawer(1912));
-    const holdBackAt = (gap: number) =>
-        swellHoldBack({ ...shapes[1], rect: drawer(1912 + gap) }, frame);
-    expect(holdBackAt(-100)).toBe(0);
-    expect(holdBackAt(5)).toBe(0);
-    expect(holdBackAt(12)).toBeCloseTo(4.97, 1);
-    expect(holdBackAt(24)).toBeCloseTo(16.97, 1);
-    expect(swellHoldBack(shapes[0], frame)).toBe(0);
+test('a corner squares off only where a cookie meets it', () => {
+    const cornerBeside = (radius: number, turn: number) => {
+        const [x, y] = [1844, 76];
+        const scene = sceneWith({
+            x: x - 200 - radius,
+            y: y - radius,
+            width: 2 * radius,
+            height: 2 * radius,
+        });
+        scene.shapes[1].cookie = { depth: 0.06, turn };
+        return tabCorner(scene);
+    };
+    const towardsCorner = Math.PI / 2;
+    const halfAScallop = Math.PI / 9;
+    expect(cornerBeside(200, towardsCorner)).toBeCloseTo(0);
+    expect(cornerBeside(200, towardsCorner + halfAScallop)).toBe(30);
+    expect(cornerBeside(150, towardsCorner)).toBe(30);
 });

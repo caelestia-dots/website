@@ -1,0 +1,140 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+@use '../../docs/bar/shapes';
+@use './orbit';
+
+$circle: '100% 50%';
+
+@for $i from 1 to 120 {
+    $angle: $i * 3deg;
+    $circle: '#{$circle}, #{50% + 50% * math.cos($angle)} #{50% + 50% * math.sin($angle)}';
+}
+
+@property --lit {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+
+.planet {
+    --size: calc(44 * var(--unit));
+    --growth: 1;
+    --reaction: 1;
+
+    @include orbit.on-orbit(var(--size));
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(3 * var(--unit));
+    border-radius: calc(12 * var(--unit));
+    color: var(--m3onSurfaceVariant);
+    font-size: calc(12 * var(--unit));
+    line-height: calc(14 * var(--unit));
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+        --reaction: 1.08;
+    }
+
+    &:active {
+        --reaction: 0.92;
+    }
+
+    &[aria-pressed='true'] {
+        --growth: 1.15;
+
+        color: var(--m3onSurface);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--m3secondary);
+        outline-offset: 4px;
+    }
+}
+
+/* Clears the orbit line around the planet and its name. */
+.body::before,
+.label {
+    background-color: var(--sky);
+}
+
+.body {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    scale: calc(var(--growth) * var(--reaction));
+    transition: scale var(--motion-fast-spatial);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: calc(-5 * var(--unit));
+        border-radius: 50%;
+    }
+}
+
+.globe {
+    --lit: 0;
+
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(
+        circle calc(var(--size) * (0.5 + var(--lit))) at 34% 34%,
+        var(--m3primary) calc(100% - 0.5px),
+        var(--m3secondary) 100%
+    );
+    color: var(--m3onPrimary);
+    clip-path: polygon(#{$circle});
+    transition:
+        clip-path var(--motion-fast-spatial),
+        --lit var(--motion-slow-effects),
+        --m3primary var(--motion-slow-effects),
+        --m3onPrimary var(--motion-slow-effects),
+        --m3secondary var(--motion-slow-effects);
+
+    [aria-pressed='true'] & {
+        --lit: 1;
+
+        clip-path: string.unquote(map.get(shapes.$polygons, 'cookie-9'));
+    }
+}
+
+.check {
+    width: 50%;
+    height: 50%;
+    opacity: 0;
+    transition: opacity var(--motion-slow-effects);
+
+    [aria-pressed='true'] & {
+        opacity: 1;
+    }
+}
+
+.moon {
+    --diameter: calc(11 * var(--unit));
+
+    position: absolute;
+    top: calc(8% - var(--diameter) / 2);
+    left: calc(92% - var(--diameter) / 2);
+    width: var(--diameter);
+    height: var(--diameter);
+    border-radius: 50%;
+    background-color: var(--m3tertiary);
+    box-shadow: 0 0 0 calc(2.5 * var(--unit)) var(--sky);
+    transition: --m3tertiary var(--motion-slow-effects);
+}
+
+.label {
+    position: relative;
+    border-radius: calc(6 * var(--unit));
+    transition: translate var(--motion-fast-spatial);
+
+    [aria-pressed='true'] > & {
+        translate: 0 calc(4 * var(--unit));
+    }
+}

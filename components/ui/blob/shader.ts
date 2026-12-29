@@ -1,3 +1,5 @@
+import { COOKIE_SIDES } from './geometry';
+
 export const MAX_SHAPES = 8;
 
 export const VERTEX = `#version 300 es
@@ -19,10 +21,9 @@ uniform float uFrameRadius;
 uniform int uCount;
 uniform vec4 uRect[${MAX_SHAPES}];
 uniform vec4 uRadii[${MAX_SHAPES}];
-uniform vec4 uInverse[${MAX_SHAPES}];
+uniform vec2 uCookie[${MAX_SHAPES}];
 uniform float uJoin[${MAX_SHAPES}];
 uniform int uExclude[${MAX_SHAPES}];
-uniform float uHoldBack[${MAX_SHAPES}];
 
 out vec4 outColour;
 
@@ -35,12 +36,18 @@ float roundedBox(vec2 p, vec4 rect, vec4 radii) {
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
 }
 
-// inverse is the inverted stretch matrix (xx, xy, yy) and its smallest eigenvalue.
+// cookie is depth, turn. Mirrors cookieDistance in geometry.ts.
+float cookieShape(vec2 p, vec4 rect, vec2 cookie) {
+  p -= rect.xy;
+  float phase = ${COOKIE_SIDES}.0 * (atan(p.x, -p.y) - cookie.y);
+  float edge = 1.0 - cookie.x + cookie.x * cos(phase);
+  float slope = ${COOKIE_SIDES}.0 * cookie.x * sin(phase) / edge;
+  return (length(p) - rect.z * edge) / length(vec2(1.0, slope));
+}
+
 float shapeDistance(vec2 p, int i) {
-  vec4 inverse = uInverse[i];
-  vec2 centre = uRect[i].xy;
-  vec2 local = mat2(inverse.x, inverse.y, inverse.y, inverse.z) * (p - centre);
-  return roundedBox(centre + local, uRect[i], uRadii[i]) * inverse.w;
+  if (uCookie[i].x > 0.0) return cookieShape(p, uRect[i], uCookie[i]);
+  return roundedBox(p, uRect[i], uRadii[i]);
 }
 
 // Circular smooth minimum: the fillet is a true arc of radius k.
@@ -56,7 +63,7 @@ void main() {
   float d[${MAX_SHAPES}];
   for (int i = 0; i < uCount; i++) {
     d[i] = shapeDistance(p, i);
-    merged = min(merged, blend(d[i], frame + uHoldBack[i], uJoin[i]));
+    merged = min(merged, blend(d[i], frame, uJoin[i]));
   }
   for (int i = 0; i < uCount; i++) {
     for (int j = i + 1; j < uCount; j++) {

@@ -10,11 +10,9 @@ const open = async (page: Page) => {
 test('switches mode and remembers it', async ({ page }) => {
     await page.goto('/');
     await open(page);
-    const light = page.getByRole('button', { name: 'Light' });
-    const dark = page.getByRole('button', { name: 'Dark', exact: true });
+    const dark = page.getByRole('button', { name: 'Dark mode' });
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
-    await light.click();
-    await expect(light).toHaveAttribute('aria-pressed', 'true');
+    await dark.click();
     await expect(dark).toHaveAttribute('aria-pressed', 'false');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -24,16 +22,16 @@ test('follows the system until a mode is picked', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     await open(page);
-    await expect(page.getByRole('button', { name: 'Light' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
         'aria-pressed',
-        'true'
+        'false'
     );
 });
 
 test('keyboard use', async ({ page }) => {
     await page.goto('/');
     const toggle = page.getByRole('button', { name: 'Colour scheme' });
-    const focused = page.locator('#scheme-drawer :focus');
+    const focused = page.locator('#scheme-menu :focus');
     await toggle.focus();
     await page.keyboard.press('Tab');
     await expect(focused).toHaveCount(0);
@@ -68,9 +66,9 @@ test('highlights the button while open', async ({ page }) => {
     );
 });
 
-test('the content fades as the picker slides', async ({ page }) => {
+test('the planets fade as the menu opens', async ({ page }) => {
     await page.goto('/');
-    const content = page.locator('#scheme-drawer [data-blob-content]');
+    const content = page.getByTestId('scheme-sky');
     const middle = () =>
         content.evaluate((element) => {
             const [fade] = element.getAnimations();
@@ -98,11 +96,10 @@ test('button and picker hold still past the hero', async ({ page }) => {
     await page.goto('/');
     await open(page);
     await page.waitForTimeout(800);
-    await expect(page.locator('[data-blob-content]')).toHaveCSS('transform', 'none');
     const boxes = async () => [
         await page.getByRole('button', { name: 'Colour scheme' }).boundingBox(),
         await page.getByTestId('scheme-tab').boundingBox(),
-        await page.getByRole('button', { name: 'Dark', exact: true }).boundingBox(),
+        await page.getByRole('button', { name: 'Dark mode' }).boundingBox(),
     ];
     const resting = await boxes();
     expect(resting[1]).toMatchObject({ y: 0, height: 76 });
@@ -110,4 +107,26 @@ test('button and picker hold still past the hero', async ({ page }) => {
     await expect(page.locator('[data-past-hero]')).toHaveAttribute('data-past-hero', 'true');
     await page.waitForTimeout(600);
     expect(await boxes()).toEqual(resting);
+});
+
+test('pressing between the planets keeps the menu open', async ({ page }) => {
+    await page.goto('/');
+    const toggle = await open(page);
+    await page.waitForTimeout(800);
+    await page.mouse.click(1700, 200);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const beyondAScallop = [1570, 330] as const;
+    await page.mouse.click(...beyondAScallop);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('leaves the nav usable while open', async ({ page }) => {
+    await page.goto('/');
+    await open(page);
+    await page.waitForTimeout(800);
+    await page
+        .getByRole('navigation')
+        .getByRole('link', { name: 'Discord' })
+        .click({ trial: true });
+    await page.getByRole('navigation').getByRole('link', { name: 'GitHub' }).click({ trial: true });
 });

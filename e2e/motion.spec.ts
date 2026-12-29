@@ -67,10 +67,7 @@ test('switching mode fades every kind of colour', async ({ page }) => {
             mode: () => getComputedStyle(document.querySelector('[aria-pressed]')!).backgroundColor,
             footer: () => getComputedStyle(document.querySelector('footer a[class*=link]')!).color,
         };
-        const light = [...document.querySelectorAll('button')].find(
-            (b) => b.textContent === 'Light'
-        )!;
-        light.click();
+        document.querySelector<HTMLElement>('button[aria-label="Dark mode"]')!.click();
         const seen = Object.fromEntries(Object.keys(read).map((key) => [key, new Set<string>()]));
         const end = performance.now() + 600;
         while (performance.now() < end) {

@@ -70,9 +70,7 @@
   },
   "Scheme": {
     "toggle": "Colour scheme",
-    "mode": "Mode",
-    "light": "Light",
-    "dark": "Dark",
+    "darkMode": "Dark mode",
     "scheme": "Scheme",
     "caelestia": "Caelestia",
     "catppuccin": "Catppuccin",

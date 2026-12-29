@@ -1,0 +1,11 @@
+/* Places an element's centre on its orbit. It swings into place as the menu opens. */
+@mixin on-orbit($size) {
+    --distance: calc(var(--orbit) * var(--unit) * var(--opened));
+    --swung: calc(var(--angle) - (1 - var(--opened)) * 70deg);
+
+    position: absolute;
+    top: calc(#{$size} / -2);
+    left: 0;
+    translate: calc(-50% - var(--distance) * sin(var(--swung)))
+        calc(var(--distance) * cos(var(--swung)));
+}

@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import styles from './scheme-picker.module.scss';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
-import { setScheme, useScheme } from '@/components/ui/scheme/use-scheme';
+import { useScheme } from '@/components/ui/scheme/use-scheme';
 import { SCHEMES } from '@/lib/schemes';
+import { ORBIT_RADII } from './orbits';
+import { Planet } from './planet';
 
 const NAV_HEIGHT = 76;
 const MODES = ['light', 'dark'] as const;
@@ -28,7 +30,6 @@ export const SchemePicker = () => {
     () => true,
     () => false
   );
-  const activeMode = resolvedTheme === 'light' ? 'light' : 'dark';
 
   useEffect(() => {
     const hero = document.querySelector('#hero');
@@ -61,7 +62,6 @@ export const SchemePicker = () => {
   return (
     <div
       ref={root}
-      className={styles.picker}
       data-past-hero={pastHero}
     >
       <div
@@ -80,7 +80,7 @@ export const SchemePicker = () => {
           className={styles.toggle}
           aria-label={t('toggle')}
           aria-expanded={open}
-          aria-controls="scheme-drawer"
+          aria-controls="scheme-menu"
           onClick={() => setOpen(!open)}
         >
           <MaskIcon src="/icons/palette.svg" />
@@ -92,73 +92,62 @@ export const SchemePicker = () => {
         />
       </div>
       <div
-        id="scheme-drawer"
-        className={styles.drawer}
+        id="scheme-menu"
+        className={styles.menu}
         data-open={open}
         inert={!open}
-        data-blob-shape="drawer"
       >
-        <Corner
-          fill="br"
-          className={styles.drawerAbove}
+        <span
+          aria-hidden
+          className={styles.cookie}
+          data-blob-shape="cookie"
         />
         <div
-          className={styles.content}
-          data-blob-content
+          className={styles.sky}
+          data-testid="scheme-sky"
         >
           <div
-            className={styles.modes}
-            role="group"
-            aria-label={t('mode')}
+            aria-hidden
+            className={styles.lines}
           >
-            {MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={styles.mode}
-                aria-pressed={hydrated && mode === activeMode}
-                onClick={() => setTheme(mode)}
-              >
-                <MaskIcon
-                  src={`/icons/${mode}_mode.svg`}
-                  className={styles.modeIcon}
-                />
-                {t(mode)}
-                <Ripple />
-              </button>
+            {ORBIT_RADII.map((radius) => (
+              <span
+                key={radius}
+                className={styles.line}
+                style={{ '--orbit': radius } as CSSProperties}
+              />
             ))}
           </div>
+          <button
+            type="button"
+            className={styles.mode}
+            aria-label={t('darkMode')}
+            aria-pressed={hydrated && resolvedTheme !== 'light'}
+            onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
+          >
+            {MODES.map((mode) => (
+              <MaskIcon
+                key={mode}
+                src={`/icons/${mode}_mode-fill.svg`}
+                className={`${styles.modeIcon} ${styles[mode]}`}
+              />
+            ))}
+            <Ripple />
+          </button>
           <div
-            className={styles.schemes}
             role="group"
             aria-label={t('scheme')}
           >
             {SCHEMES.map((scheme) => (
-              <button
+              <Planet
                 key={scheme}
-                type="button"
-                className={styles.scheme}
-                aria-pressed={scheme === activeScheme}
-                onClick={() => setScheme(scheme)}
-              >
-                <span
-                  className={styles.swatch}
-                  data-scheme={scheme}
-                />
-                {t(scheme)}
-                <MaskIcon
-                  src="/icons/check.svg"
-                  className={styles.check}
-                />
-                <Ripple />
-              </button>
+                scheme={scheme}
+                label={t(scheme)}
+                picked={scheme === activeScheme}
+              />
             ))}
           </div>
         </div>
-        <Corner
-          fill="tr"
-          className={styles.drawerBelow}
-        />
       </div>
     </div>
   );

@@ -1,11 +1,4 @@
-import {
-    isExcluded,
-    resolveScene,
-    swellHoldBack,
-    type Rect,
-    type Scene,
-    type Shape,
-} from './geometry';
+import { isExcluded, resolveScene, type Rect, type Scene, type Shape } from './geometry';
 import { FRAGMENT, MAX_SHAPES, VERTEX } from './shader';
 
 export interface Renderer {
@@ -19,12 +12,6 @@ const centred = ({ x, y, width, height }: Rect) => [
     width / 2,
     height / 2,
 ];
-
-const invert = ({ deform: { xx, xy, yy } }: Shape) => {
-    const determinant = xx * yy - xy * xy;
-    const smallestEigenvalue = (xx + yy) / 2 - Math.hypot((xx - yy) / 2, xy);
-    return [yy / determinant, -xy / determinant, xx / determinant, smallestEigenvalue];
-};
 
 const excludeMask = (shape: Shape, shapes: Shape[]) =>
     shapes.reduce((mask, other, i) => (isExcluded(shape, other) ? mask | (1 << i) : mask), 0);
@@ -67,10 +54,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, drawFrame: boolean): R
         count: uniform('uCount'),
         rect: uniform('uRect'),
         radii: uniform('uRadii'),
-        inverse: uniform('uInverse'),
+        cookie: uniform('uCookie'),
         join: uniform('uJoin'),
         exclude: uniform('uExclude'),
-        holdBack: uniform('uHoldBack'),
     };
 
     return {
@@ -86,10 +72,6 @@ export const createRenderer = (canvas: HTMLCanvasElement, drawFrame: boolean): R
             gl.uniform4fv(uniforms.frame, centred(frame));
             gl.uniform1f(uniforms.frameRadius, frameRadius);
             gl.uniform1i(uniforms.count, shapes.length);
-            gl.uniform1fv(
-                uniforms.holdBack,
-                shapes.map((shape) => swellHoldBack(shape, frame))
-            );
             gl.uniform4fv(
                 uniforms.rect,
                 shapes.flatMap(({ rect }) => centred(rect))
@@ -98,7 +80,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, drawFrame: boolean): R
                 uniforms.radii,
                 shapes.flatMap(({ radii }) => radii)
             );
-            gl.uniform4fv(uniforms.inverse, shapes.flatMap(invert));
+            gl.uniform2fv(
+                uniforms.cookie,
+                shapes.flatMap(({ cookie }) => [cookie.depth, cookie.turn])
+            );
             gl.uniform1fv(
                 uniforms.join,
                 shapes.map(({ join }) => join)

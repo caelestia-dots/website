@@ -1,14 +1,21 @@
 @use '../../../app/controls';
 @use '../../../app/surfaces';
+@use './orbit';
 
-@property --slide {
+@property --opened {
     syntax: '<number>';
-    inherits: false;
+    inherits: true;
     initial-value: 0;
 }
 
+@property --cookie-turn {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
 .tab,
-.drawer {
+.menu {
     --inset: 18px;
     --join: 24px;
 }
@@ -58,8 +65,7 @@
 }
 
 .tabLeft,
-.tabBelow,
-.drawerBelow {
+.tabBelow {
     --radius: 24px;
 
     background-color: var(--frame, var(--m3surface));
@@ -72,50 +78,58 @@
     right: calc(100% - var(--overlap));
 }
 
-.tabBelow,
-.drawerBelow {
+.tabBelow {
     top: 100%;
     right: var(--edge);
 }
 
-/* Parked one join radius past the edge, where its blend with the border is flush.
-   A registered property keeps the slide on the main thread, in step with the canvas. */
-.drawer {
-    --bleed-right: 30px;
-    --stretch: 0.000025;
-    --slide: 1;
+/* The point everything orbits, far enough below the palette button to clear the nav.
+   A registered property keeps the growth on the main thread, in step with the canvas. */
+.menu {
+    --centre: calc(var(--inset) + 24px);
+    --drop: 67px;
+    --radius: min(332px, 100svh - 46px - var(--drop));
+    --unit: calc(var(--radius) / 332);
+    --sky: var(--frame, var(--m3surface));
 
     position: absolute;
-    top: 76px;
-    right: 0;
-    width: calc(198px + var(--inset));
-    padding: 8px var(--inset) 18px 18px;
-    border-radius: 24px 0 0 30px;
-    background-color: var(--frame, var(--m3surface));
-    translate: calc(var(--slide) * (100% + var(--join))) 0;
-    transition: --slide var(--motion-default-spatial);
+    top: calc(38px + var(--drop));
+    right: var(--centre);
+    transition: --opened var(--motion-default-spatial);
 
     &[data-open='true'] {
-        --slide: 0;
+        --opened: 1;
     }
 
-    &::after {
+    /* The strip the cookie shares with the top border, as in surfaces.under-border. */
+    &::before {
         content: '';
         position: absolute;
-        inset: 0 calc(-1 * var(--bleed-right)) -24px 100%;
-        background-color: var(--frame, var(--m3surface));
+        top: calc(-38px - var(--drop));
+        right: 0;
+        width: calc(0.8 * var(--radius) * var(--opened) - var(--drop));
+        height: 8px;
+        background-color: var(--sky);
     }
 }
 
-.drawerAbove {
-    --radius: 24px;
+/* Turned so a scallop points down the diagonal. Drawn by the canvas when it can. */
+.cookie {
+    --cookie-depth: 0.06;
+    --cookie-turn: calc(25deg - (1 - var(--opened)) * 60deg);
 
-    bottom: 100%;
-    left: 116px;
-    background-color: var(--frame, var(--m3surface));
+    position: absolute;
+    z-index: -1;
+    width: calc(2 * var(--radius) * var(--opened));
+    aspect-ratio: 1;
+    background-color: var(--sky);
+    mask: url('/shapes/cookie-9.svg') center / contain no-repeat;
+    translate: -50% -50%;
+    rotate: var(--cookie-turn);
+    pointer-events: none;
 }
 
-.content {
+.sky {
     opacity: 0;
     transition: opacity var(--motion-slow-effects);
 
@@ -124,116 +138,75 @@
     }
 }
 
-.modes {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 8px;
+/* Also catches presses between the planets. */
+.lines {
+    --top: calc(-22 * var(--unit));
+
+    position: absolute;
+    top: var(--top);
+    right: calc(-1 * var(--centre));
+    width: calc(var(--radius) + var(--centre));
+    height: calc(var(--radius) - var(--top));
+    border-bottom-left-radius: 100%;
+}
+
+.line {
+    position: absolute;
+    top: calc(-1 * var(--top));
+    right: var(--centre);
+    width: calc(var(--orbit) * var(--unit) * var(--opened));
+    aspect-ratio: 1;
+    border: solid var(--m3outlineVariant);
+    border-width: 0 0 1.5px 1.5px;
+    border-bottom-left-radius: 100%;
 }
 
 .mode {
     @include controls.state-layer;
 
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 40px;
-    border-radius: 20px 8px 8px 20px;
-    background-color: color-mix(in srgb, var(--m3primary) var(--mix), var(--m3secondaryContainer));
-    color: color-mix(in srgb, var(--m3onPrimary) var(--mix), var(--m3onSecondaryContainer));
-    font-size: 14px;
-    font-weight: 500;
+    --size: calc(44 * var(--unit));
+    --orbit: 75;
+    --angle: 0deg;
+
+    @include orbit.on-orbit(var(--size));
+
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: calc(var(--size) / 2);
+    background-color: var(--m3secondaryContainer);
+    color: var(--m3onSecondaryContainer);
     cursor: pointer;
-    transition:
-        border-radius var(--motion-fast-spatial),
-        --mix var(--motion-slow-effects);
+    transition: border-radius var(--motion-fast-spatial);
 
-    &:last-child {
-        border-radius: 8px 20px 20px 8px;
-    }
-
-    &[aria-pressed='true'] {
-        --mix: 100%;
-
-        border-radius: 20px;
+    &:active {
+        border-radius: calc(12 * var(--unit));
     }
 }
 
-.modeIcon,
-.check {
-    width: 20px;
-    height: 20px;
-}
-
-.schemes {
-    --above: 150px;
-
-    max-height: calc(100svh - var(--above));
-    border-radius: 22px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-}
-
-.scheme {
-    @include controls.state-layer;
-
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    height: 44px;
-    padding: 0 14px 0 8px;
-    border-radius: 22px;
-    background-color: color-mix(in srgb, var(--m3secondaryContainer) var(--mix), transparent);
-    color: color-mix(in srgb, var(--m3onSecondaryContainer) var(--mix), var(--m3onSurface));
-    font-size: 16px;
-    cursor: pointer;
-    transition: --mix var(--motion-slow-effects);
-
-    &[aria-pressed='true'] {
-        --mix: 100%;
-    }
-
-    &:focus-visible {
-        outline-offset: -3px;
-    }
-}
-
-.swatch {
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--m3outlineVariant);
-    border-radius: 14px;
-    background: linear-gradient(90deg, var(--m3surface) 50%, var(--m3primary) 50%);
-    transition:
-        --m3surface var(--motion-slow-effects),
-        --m3primary var(--motion-slow-effects),
-        --m3outlineVariant var(--motion-slow-effects);
-}
-
-.check {
-    margin-left: auto;
-    opacity: 0;
+.modeIcon {
+    grid-area: 1 / 1;
+    width: 60%;
+    height: 60%;
     transition: opacity var(--motion-slow-effects);
+}
 
-    [aria-pressed='true'] > & {
-        opacity: 1;
-    }
+.light,
+:global([data-theme='light']) .dark {
+    opacity: 0;
+}
+
+:global([data-theme='light']) .light {
+    opacity: 1;
 }
 
 :global([data-blob-ready]) {
-    /* The picker slides out from behind the border. */
-    .picker {
-        clip-path: inset(0 var(--edge) -100lvh 0);
-    }
-
     .tab {
         @include surfaces.under-border;
     }
 
-    .drawer {
+    .cookie {
         background-color: transparent;
     }
 
@@ -242,21 +215,26 @@
     }
 
     .tabLeft,
-    .tabBelow,
-    .drawerAbove,
-    .drawerBelow,
-    .drawer::after {
+    .tabBelow {
         visibility: hidden;
     }
 }
 
 @media (width < 900px) {
     .tab,
-    .drawer {
+    .menu {
         --inset: 20px;
     }
 
     .tabLeft {
         display: none;
+    }
+}
+
+/* Wide enough for the whole menu to fit beside the nav. */
+@media (width >= 2240px) {
+    .menu {
+        --centre: calc(var(--inset) + 20px);
+        --drop: 0px;
     }
 }

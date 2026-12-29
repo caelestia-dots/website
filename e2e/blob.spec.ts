@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pixels } from './pixels';
+import { pixels, type Point } from './pixels';
 
 const SURFACE = [10, 15, 15];
 const PROMPT = 'Scroll to explore';
@@ -98,24 +98,42 @@ test('closed picker leaves the border flush', async ({ page }) => {
     expect(border).toEqual(SURFACE);
 });
 
-test('open picker joins the button', async ({ page }) => {
+const cookieCentre = async (page: Page) => {
+    const cookie = page.locator('[data-blob-shape="cookie"]');
+    const { x, y, width, height } = (await cookie.boundingBox())!;
+    return [x + width / 2, y + height / 2];
+};
+
+test('open picker is a cookie', async ({ page }) => {
     await loadHeader(page);
     await openPicker(page);
-    const [join] = await pixels(page, [[1841, 73]]);
-    expect(join).toEqual(SURFACE);
+    const [x, y] = await cookieCentre(page);
+    const at = (degrees: number, radius: number): Point => [
+        x - radius * Math.sin((degrees * Math.PI) / 180),
+        y + radius * Math.cos((degrees * Math.PI) / 180),
+    ];
+    const samples = await pixels(page, [
+        at(45, 326),
+        at(45, 338),
+        at(25, 286),
+        at(25, 299),
+        at(65, 286),
+        at(65, 299),
+    ]);
+    const filled = samples.map((colour) => `${colour}` === `${SURFACE}`);
+    expect(filled).toEqual([true, false, true, false, true, false]);
 });
 
-test('open picker joins the nav when narrow', async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 900 });
+test('open picker joins the nav', async ({ page }) => {
     await loadHeader(page);
     await openPicker(page);
-    const { x, y } = (await page.locator('#scheme-drawer').boundingBox())!;
-    const [join, gap] = await pixels(page, [
-        [x - 3, y + 3],
-        [x - 12, y + 12],
+    const samples = await pixels(page, [
+        [1700, 40],
+        [1600, 80],
+        [1400, 80],
     ]);
-    expect(join).toEqual(SURFACE);
-    expect(gap).not.toEqual(SURFACE);
+    const filled = samples.map((colour) => `${colour}` === `${SURFACE}`);
+    expect(filled).toEqual([true, true, false]);
 });
 
 for (const scroll of [0, 200]) {
@@ -167,7 +185,7 @@ test('canvas fades in step with CSS', async ({ page }) => {
             main::after { content: ''; position: fixed; inset: 400px auto auto 400px; z-index: 99;
                 width: 20px; height: 20px; background: var(--m3surface) }`,
     });
-    await page.getByRole('button', { name: 'Light' }).click();
+    await page.getByRole('button', { name: 'Dark mode' }).click();
     await page.waitForTimeout(300);
     const [nav, border, swatch] = await pixels(page, [
         [900, 60],
@@ -182,118 +200,34 @@ test('canvas fades in step with CSS', async ({ page }) => {
         );
 });
 
-const recordStretch = (page: Page) =>
-    page.evaluate(() => {
-        const content = document.querySelector('#scheme-drawer [data-blob-content]')!;
-        const seen: string[] = [];
-        Object.assign(window, { stretches: seen });
-        const sample = () => {
-            seen.push(getComputedStyle(content).transform);
-            requestAnimationFrame(sample);
-        };
-        sample();
-    });
-
-const stretches = (page: Page) =>
-    page.evaluate(() => (window as unknown as { stretches: string[] }).stretches);
-
-const contentTransform = (page: Page) =>
-    page
-        .locator('#scheme-drawer [data-blob-content]')
-        .evaluate((e) => getComputedStyle(e).transform);
-
-/** Opens the picker with its slide tied to the paused page clock, not to real frames. */
-const openPickerOnClock = (page: Page) =>
-    page.getByRole('button', { name: 'Colour scheme' }).evaluate(async (button: HTMLElement) => {
-        button.click();
-        await Promise.resolve();
-        const slide = document
-            .querySelector('#scheme-drawer')!
-            .getAnimations()
-            .find((a) => (a as CSSTransition).transitionProperty === '--slide')!;
-        slide.pause();
-        const start = performance.now();
-        const follow = () => {
-            slide.currentTime = performance.now() - start;
-            if (slide.playState !== 'finished') requestAnimationFrame(follow);
-        };
-        follow();
-    });
-
-test('picker contents stretch as it moves, then settle', async ({ page }) => {
-    await page.clock.install();
-    await loadHeader(page);
-    await page.clock.pauseAt(Date.now() + 60_000);
-    await recordStretch(page);
-    await openPickerOnClock(page);
-    await page.clock.runFor(1500);
-    const matrices = (await stretches(page))
-        .filter((transform) => transform !== 'none')
-        .map((transform) => transform.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number));
-    expect(matrices.some(([a, , , d]) => a > 1.004 && d < 1)).toBe(true);
-    expect(await contentTransform(page)).toBe('none');
-});
-
 test('rapid toggling settles', async ({ page }) => {
     await loadHeader(page);
-    await recordStretch(page);
     for (let i = 0; i < 5; i++) {
         await togglePicker(page);
         await page.waitForTimeout(80);
     }
-    expect((await stretches(page)).some((transform) => transform !== 'none')).toBe(true);
-    await expect.poll(() => contentTransform(page)).toBe('none');
-    const drawer = page.locator('#scheme-drawer');
     await expect
-        .poll(async () => {
-            const { x, width } = (await drawer.boundingBox())!;
-            return x + width;
-        })
-        .toBe(1920);
+        .poll(async () => (await page.locator('[data-blob-shape="cookie"]').boundingBox())!.width)
+        .toBeGreaterThan(640);
+    await page.waitForTimeout(500);
+    const [x, y] = await cookieCentre(page);
+    const [inside] = await pixels(page, [[x - 200, y + 200]]);
+    expect(inside).toEqual(SURFACE);
 });
 
-test('settles after a stalled frame', async ({ page }) => {
-    await loadHeader(page);
-    await togglePicker(page);
-    await page.waitForTimeout(100);
-    await page.evaluate(() => {
-        const end = performance.now() + 400;
-        while (performance.now() < end);
-    });
-    await expect.poll(() => contentTransform(page)).toBe('none');
-});
-
-const stillMoves: [string, (page: Page) => Promise<unknown>][] = [
-    ['resizing', (page) => page.setViewportSize({ width: 800, height: 900 })],
-    ['scrolling', (page) => page.evaluate(() => scrollTo(0, 1200))],
-];
-for (const [name, move] of stillMoves) {
-    test(`${name} never stretches`, async ({ page }) => {
-        await loadHeader(page);
-        await openPicker(page);
-        await expect.poll(() => contentTransform(page)).toBe('none');
-        await recordStretch(page);
-        await move(page);
-        await page.waitForTimeout(800);
-        expect(new Set(await stretches(page))).toEqual(new Set(['none']));
-    });
-}
-
-test('reduced motion joins without stretching', async ({ page }) => {
+test('reduced motion still draws the cookie', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await loadHeader(page);
     await page.waitForTimeout(1000);
-    await recordStretch(page);
-    const join = async () => (await pixels(page, [[1841, 73]]))[0];
+    const join = async () => (await pixels(page, [[1700, 40]]))[0];
     await openPicker(page);
     expect(await join()).toEqual(SURFACE);
-    await page.getByRole('button', { name: 'Light' }).click();
+    await page.getByRole('button', { name: 'Dark mode' }).click();
     await page.waitForTimeout(1000);
     expect(await join()).toEqual([246, 250, 249]);
     await togglePicker(page);
     await page.waitForTimeout(1000);
     expect(await join()).not.toEqual([246, 250, 249]);
-    expect(new Set(await stretches(page))).toEqual(new Set(['none']));
 });
 
 test('leaves forced colours to CSS', async ({ page }) => {
@@ -328,36 +262,6 @@ test('falls back when WebGL is lost', async ({ page }) => {
     await ready(page, 'header');
     const [filled] = await pixels(page, [[900, 60]]);
     expect(filled).toEqual(SURFACE);
-});
-
-const parkPicker = async (page: Page, gap: number) => {
-    await page.locator('#scheme-drawer').evaluate((drawer: HTMLElement, gap) => {
-        drawer.style.transition = 'none';
-        drawer.style.setProperty('--slide', `${(208 + gap) / 240}`);
-        document.dispatchEvent(new Event('transitionrun'));
-    }, gap);
-    await page.waitForTimeout(1000);
-};
-
-test('border stays flush until the picker is about to emerge', async ({ page }) => {
-    await loadHeader(page);
-    await page.addStyleTag({
-        content: HIDE_ARTWORK,
-    });
-    const isBorder = async () => {
-        const row = await pixels(page, [
-            [1908, 141],
-            [1911, 141],
-            [1912, 141],
-        ]);
-        return row.map((colour) => `${colour}` === `${SURFACE}`);
-    };
-    for (const gap of [20, 14, 11]) {
-        await parkPicker(page, gap);
-        expect(await isBorder(), `${gap}px behind`).toEqual([false, false, true]);
-    }
-    await parkPicker(page, 2);
-    expect(await isBorder()).toEqual([true, true, true]);
 });
 
 for (const scroll of [0, 4, 200]) {

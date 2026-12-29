@@ -1,4 +1,4 @@
-import { RIGID, type Radii, type Rect, type Scene, type Shape } from './geometry';
+import { type Radii, type Rect, type Scene, type Shape } from './geometry';
 
 export const READY = 'data-blob-ready';
 
@@ -18,6 +18,14 @@ const measureRect = (element: Element, origin: DOMRect): Rect => {
     };
 };
 
+/** A turned element measures wider than it is, but keeps its centre. */
+const unturned = ({ x, y, width, height }: Rect, size: number): Rect => ({
+    x: x + (width - size) / 2,
+    y: y + (height - size) / 2,
+    width: size,
+    height: size,
+});
+
 const measureShape = (element: HTMLElement, origin: DOMRect): Shape => {
     const style = getComputedStyle(element);
     const rect = measureRect(element, origin);
@@ -27,13 +35,16 @@ const measureShape = (element: HTMLElement, origin: DOMRect): Shape => {
         length(style.borderBottomRightRadius),
         length(style.borderBottomLeftRadius),
     ];
+    const cookie = {
+        depth: length(style.getPropertyValue('--cookie-depth')),
+        turn: (length(style.getPropertyValue('--cookie-turn')) * Math.PI) / 180,
+    };
     return {
         name: element.dataset.blobShape!,
-        rect: { ...rect, width: rect.width + length(style.getPropertyValue('--bleed-right')) },
+        rect: cookie.depth ? unturned(rect, length(style.width)) : rect,
         radii,
         join: length(style.getPropertyValue('--join')),
-        stretch: length(style.getPropertyValue('--stretch')),
-        deform: RIGID,
+        cookie,
         excludes: element.dataset.blobExclude?.split(' ') ?? [],
     };
 };

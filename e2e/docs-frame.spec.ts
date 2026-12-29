@@ -40,7 +40,7 @@ test('scheme picker works without a hero', async ({ page }) => {
     page.on('pageerror', (error) => errors.push(error));
     await page.goto(PAGE);
     await page.getByRole('button', { name: 'Colour scheme' }).click();
-    await page.getByRole('button', { name: 'Light' }).click();
+    await page.getByRole('button', { name: 'Dark mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(errors).toEqual([]);
 });

@@ -1,6 +1,5 @@
 import { measureScene, READY } from './measure';
 import { createRenderer } from './renderer';
-import { createStretcher } from './stretch';
 
 const MAX_DPR = 2;
 const IDLE_FRAMES = 10;
@@ -13,7 +12,6 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     if (!renderer) return () => {};
 
     const forcedColours = matchMedia('(forced-colors: active)');
-    const stretcher = createStretcher(root);
     let request = 0;
     let unchangedFrames = 0;
     let drawn = '';
@@ -21,7 +19,6 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
     const showFallback = () => {
         drawn = '';
         root.removeAttribute(READY);
-        stretcher.reset(measureScene(root, canvas));
     };
 
     const render = () => {
@@ -34,8 +31,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
         const width = Math.round(canvas.clientWidth * dpr);
         const height = Math.round(canvas.clientHeight * dpr);
         const resized = canvas.width !== width || canvas.height !== height;
-        if (resized) stretcher.forget();
-        const scene = stretcher.stretch(measureScene(root, canvas));
+        const scene = measureScene(root, canvas);
         const { color } = getComputedStyle(canvas);
         const state = JSON.stringify([width, height, dpr, color, scene]);
         if (state === drawn) return false;
@@ -48,9 +44,7 @@ export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {
 
     const tick = () => {
         unchangedFrames = render() ? 0 : unchangedFrames + 1;
-        const settled = unchangedFrames >= IDLE_FRAMES && stretcher.isResting();
-        request = settled ? 0 : requestAnimationFrame(tick);
-        if (settled) stretcher.forget();
+        request = unchangedFrames >= IDLE_FRAMES ? 0 : requestAnimationFrame(tick);
     };
 
     const wake = () => {

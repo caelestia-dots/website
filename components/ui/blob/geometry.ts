@@ -7,19 +7,21 @@ export interface Rect {
 
 export type Radii = [tl: number, tr: number, br: number, bl: number];
 
-export interface Deform {
-    xx: number;
-    xy: number;
-    yy: number;
+/** A 9-sided cookie as wide as the shape's rect, with one scallop at the top before turning. */
+export interface Cookie {
+    /** How far the scallops cut in, as a fraction of the radius. 0 draws a rounded box instead. */
+    depth: number;
+    turn: number;
 }
+
+export const COOKIE_SIDES = 9;
 
 export interface Shape {
     name: string;
     rect: Rect;
     radii: Radii;
     join: number;
-    stretch: number;
-    deform: Deform;
+    cookie: Cookie;
     excludes: string[];
 }
 
@@ -28,8 +30,6 @@ export interface Scene {
     frameRadius: number;
     shapes: Shape[];
 }
-
-export const RIGID: Deform = { xx: 1, xy: 0, yy: 1 };
 
 export const isExcluded = (a: Shape, b: Shape) =>
     a.excludes.includes(b.name) || b.excludes.includes(a.name);
@@ -45,17 +45,21 @@ const boxDistance = (x: number, y: number, { x: left, y: top, width, height }: R
     return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
 };
 
+const cookieDistance = (x: number, y: number, { rect, cookie: { depth, turn } }: Shape) => {
+    const dx = x - rect.x - rect.width / 2;
+    const dy = y - rect.y - rect.height / 2;
+    const phase = COOKIE_SIDES * (Math.atan2(dx, -dy) - turn);
+    const edge = 1 - depth + depth * Math.cos(phase);
+    const slope = (COOKIE_SIDES * depth * Math.sin(phase)) / edge;
+    return (Math.hypot(dx, dy) - (rect.width / 2) * edge) / Math.hypot(1, slope);
+};
+
+const shapeDistance = (x: number, y: number, shape: Shape) =>
+    shape.cookie.depth ? cookieDistance(x, y, shape) : boxDistance(x, y, shape.rect);
+
 /** 0 at a neighbour's edge, rising to 1 one join radius outside or inside it. */
 const cornerFillFactor = (distance: number, join: number) =>
     join > 0 ? Math.max(smoothstep(0, join, distance), smoothstep(0, join, -distance)) : 1;
-
-/** How far a shape behind the right border blends as if that border had receded, to limit swell. */
-export const swellHoldBack = ({ rect, join, deform: { xx, xy } }: Shape, frame: Rect) => {
-    const halfWidth = (Math.abs(xx) * rect.width + Math.abs(xy) * rect.height) / 2;
-    const depth = rect.x + rect.width / 2 - halfWidth - frame.x - frame.width;
-    const onset = (join * (2 - Math.SQRT2)) / 2;
-    return Math.max(depth - onset, 0);
-};
 
 const corners = ({ x, y, width, height }: Rect) => [
     [x, y],
@@ -68,7 +72,7 @@ const fillCorners = (shape: Shape, neighbours: Shape[]): Shape => ({
     ...shape,
     radii: corners(shape.rect).map(([x, y], i) => {
         const factors = neighbours.map((other) =>
-            cornerFillFactor(boxDistance(x, y, other.rect), Math.min(shape.join, other.join))
+            cornerFillFactor(shapeDistance(x, y, other), Math.min(shape.join, other.join))
         );
         return shape.radii[i] * Math.min(1, ...factors);
     }) as Radii,
