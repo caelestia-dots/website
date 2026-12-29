@@ -4,7 +4,6 @@ export const SCHEMES = [
     'dracula',
     'everforest',
     'gruvbox',
-    'onedark',
     'rosepine',
     'solarized',
     'tokyonight',

@@ -12,7 +12,6 @@ SCHEMES = {
     "dracula": ("default/dark", "default/light"),
     "everforest": ("medium/dark", "medium/light"),
     "gruvbox": ("medium/dark", "medium/light"),
-    "onedark": ("default/dark", "default/light"),
     "rosepine": ("main/dark", "dawn/light"),
     "solarized": ("default/dark", "default/light"),
     "tokyonight": ("night/dark", "day/light"),
