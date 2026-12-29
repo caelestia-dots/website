@@ -57,6 +57,30 @@ test('docs pages slide along the order of the sidebar and stay usable', async ({
     }
 });
 
+test('links in the text of a docs page swap it too', async ({ page }) => {
+    await page.goto('/docs/modules/taskbar');
+    const launcher = 'main article a[href="/docs/modules/launcher"]';
+    const { opacity, leaving } = await swapDocs(page, launcher, UPDATING);
+    expect(opacity).toBeLessThan(1);
+    expect(leaving).toEqual(['Taskbar']);
+});
+
+test('links to a heading of another docs page glide to it', async ({ page }) => {
+    const heading = '/docs/modules/osd-session#session';
+    const headingTop = () =>
+        page.locator('#session').evaluate((title) => title.getBoundingClientRect().top);
+    await page.goto(heading);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    const expected = await headingTop();
+
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        await page.emulateMedia({ reducedMotion });
+        await page.goto('/docs/modules/taskbar');
+        await glideOf(page, `main article a[href="${heading}"]`);
+        expect(Math.abs((await headingTop()) - expected), reducedMotion).toBeLessThan(2);
+    }
+});
+
 test('the first docs page does not animate in', async ({ page }) => {
     await page.addInitScript(() => {
         document.addEventListener('transitionrun', ({ target }) => {

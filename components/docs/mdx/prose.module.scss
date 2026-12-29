@@ -8,7 +8,7 @@
     h3 {
         color: var(--m3onSurface);
         font-weight: 400;
-        scroll-margin-top: 108px;
+        scroll-margin-top: calc(108px + var(--swap-offset, 0px));
     }
 
     h2 {

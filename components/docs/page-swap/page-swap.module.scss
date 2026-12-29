@@ -1,12 +1,21 @@
+/* Links to a heading scroll before the page slides in, so headings add this to their margin. */
+@property --swap-offset {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .content[data-direction] [data-swap] {
         transition:
             opacity var(--motion-slow-effects) 200ms,
-            translate var(--motion-slow-effects) 200ms;
+            translate var(--motion-slow-effects) 200ms,
+            --swap-offset 0s 200ms;
 
         @starting-style {
             opacity: 0;
             translate: 0 var(--offset);
+            --swap-offset: var(--offset);
         }
     }
 }
