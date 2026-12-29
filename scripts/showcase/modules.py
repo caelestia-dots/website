@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Take the module screenshots in the shell's current mode, light or dark."""
+"""Take the module screenshots in each scheme given, named by its mode, light or dark."""
 
 import argparse
 import json
@@ -7,22 +7,24 @@ import signal
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
 from showcase import (
-    BESIDE_LOCK, MONITOR_CONFIG, OUT as CLIPS, SCALE, Input, dispatch, hidden_tray, monitor, music,
-    nexus_window, preflight, run, shell, stage, wait_for_lock,
+    BESIDE_LOCK, MONITOR_CONFIG, OUT as CLIPS, SCALE, Input, active_player, apply_theme, dispatch, hidden_tray, monitor,
+    music, nexus_window, parse_scheme, preflight, run, seek_to, shell, stage, themed, wait_for_lock,
 )
+from staging import staged_shell
 
 RAW = CLIPS.parent / "modules"
 OUT = Path(__file__).resolve().parents[2] / "public/images/modules"
 CARD_HEIGHT = 369
-SETTLE = 1.5
+SETTLE = 0.8
+THEME_SETTLE = 2
+TRACK_POINT = 0.6
 PARKED = (200, 700)
-GIF_IN_FRAME = 0.7
 VOLUME_ICON = (30, 912)
-TOP_GROUP = (1857, 97)
 NOTIFICATIONS = [
     ("Calendar", "Lunch with Sam", "Tomorrow at 12:30 pm"),
     ("Mail", "Your parcel is on its way", "It should arrive on Tuesday."),
@@ -53,6 +55,10 @@ def nexus_open():
         shell("nexus", "open")
         time.sleep(SETTLE)
         window, mon = nexus_window(), monitor()
+        # Hyprland keeps the colours of the user's own scheme.
+        address = f"address:{window['address']}"
+        for prop, value in (("border_size", 0), ("no_shadow", 1)):
+            dispatch(f'window.set_prop({{ prop = "{prop}", value = "{value}", window = "{address}" }})')
         yield window["at"][0] - mon["x"], window["at"][1] - mon["y"], *window["size"]
     finally:
         if window := nexus_window():
@@ -80,7 +86,6 @@ def utilities(_):
 @contextmanager
 def dashboard(_):
     with drawers("dashboard"):
-        time.sleep(GIF_IN_FRAME)
         yield 170, 0, 1630
 
 
@@ -90,7 +95,7 @@ def lock(inputs):
     try:
         shell("lock", "lock")
         wait_for_lock(True)
-        time.sleep(2)
+        time.sleep(1)
         yield 60, 115, 1800
     finally:
         shell("lock", "unlock")
@@ -104,16 +109,12 @@ def session(_):
 
 
 @contextmanager
-def sidebar(inputs):
+def sidebar(_):
     for app, title, body in NOTIFICATIONS:
-        run("notify-send", "-a", app, title, body)
+        run("notify-send", "-a", app, "-h", "boolean:x-showcase:true", title, body)
         time.sleep(0.4)
     try:
         with drawers("sidebar"):
-            inputs.glide(TOP_GROUP, 0.4)
-            inputs.click()
-            inputs.glide(PARKED, 0.4)
-            time.sleep(SETTLE)
             yield 860, 0, 1060
     finally:
         shell("notifs", "clear")
@@ -196,41 +197,66 @@ SCENES = {
 }
 
 
-def capture(name, mode, inputs):
+def scheme_folder(root, scheme):
+    """The website reads the default scheme's images straight from the root."""
+    folder = root if scheme == "caelestia" else root / scheme
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def track_point():
+    return TRACK_POINT * float(active_player("length"))
+
+
+def cue_track(title):
+    if active_player("trackTitle") != title:
+        raise RuntimeError(f"The track changed; play {title} again")
+    seek_to(track_point())
+
+
+def capture(name, scheme, inputs):
+    """Returns the crop still to be made."""
     scene, card_width = SCENES[name]
-    raw = RAW / f"{name}-{mode}.png"
-    final = OUT / f"{name}-{mode}.webp"
+    folder, _, mode = scheme
+    raw = scheme_folder(RAW, folder) / f"{name}-{mode}.png"
+    final = scheme_folder(OUT, folder) / f"{name}-{mode}.webp"
     inputs.place(*PARKED)
     inputs.nudge()
-    with scene(inputs) as (x, y, width):
+    with scene(inputs) as (left, top, width):
         run("caelestia", "screenshot", "screen", "-q", "-s", str(raw))
     height = width * CARD_HEIGHT / card_width
-    if y is None:
-        y = 1080 - height
-    crop = ":".join(str(round(side * SCALE)) for side in (width, height, x, y))
-    run("ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", f"crop={crop}", "-quality", "90", str(final))
-    print(final)
-    time.sleep(1)
+    if top is None:
+        top = 1080 - height
+    crop = ":".join(str(round(side * SCALE)) for side in (width, height, left, top))
+    return lambda: run("ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", f"crop={crop}", "-quality", "90",
+                       str(final))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("modules", nargs="*", metavar="module", help=f"redo only these: {', '.join(SCENES)}")
-    parser.add_argument("--seek", type=float, help="track position in seconds")
+    parser.add_argument("schemes", nargs="+", type=parse_scheme, metavar="scheme",
+                        help="name/flavour/mode, such as catppuccin/mocha/dark")
+    parser.add_argument("--only", nargs="+", choices=SCENES, default=SCENES, help="redo only these modules")
     args = parser.parse_args()
-    if unknown := set(args.modules) - set(SCENES):
-        parser.error(f"unknown module: {', '.join(unknown)}")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     preflight()
-    RAW.mkdir(parents=True, exist_ok=True)
-    mode = json.loads(run("caelestia", "-j", "scheme", "get"))["mode"]
-    with hidden_tray():
+    title = active_player("trackTitle")
+    cue_track(title)
+    with ThreadPoolExecutor(2) as pool, staged_shell() as launch, hidden_tray(), themed(args.schemes[0]):
         # Panels would cut it off.
         set_desktop_clock({"enabled": False})
-        with stage(), music(args.seek):
+        with stage(launch), music(track_point()):
             inputs = Input()
-            for name in args.modules or SCENES:
-                capture(name, mode, inputs)
+            crops = []
+            for scheme in args.schemes:
+                apply_theme(scheme)
+                time.sleep(THEME_SETTLE)
+                for name in args.only:
+                    cue_track(title)
+                    crops.append(pool.submit(capture(name, scheme, inputs)))
+                print("/".join(scheme), flush=True)
+    for crop in crops:
+        crop.result()
 
 
 if __name__ == "__main__":

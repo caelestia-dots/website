@@ -1,0 +1,589 @@
+--- a/components/ScreenState.qml
++++ b/components/ScreenState.qml
+@@ -14,5 +14,5 @@ PersistentProperties {
+ 
+     // Dashboard state
+     property int dashboardTab
+-    property date dashboardDate: new Date()
++    property date dashboardDate: new Date(2026, 11, 29, 10, 9)
+ }
+--- a/components/controls/CircularProgress.qml
++++ b/components/controls/CircularProgress.qml
+@@ -85,7 +85,7 @@ Item {
+         Anim on waveProgress {
+             id: waveProgAnim
+ 
+-            running: true
++            running: false
+             paused: root.wavePaused || wave.amplitudeMultiplier === 0
+             from: 0
+             to: 1
+--- a/components/widgets/CoverArt.qml
++++ b/components/widgets/CoverArt.qml
+@@ -46,7 +46,7 @@ Item {
+             color: Qt.alpha(root.fallbackColour, 1)
+ 
+             Anim on rotation {
+-                running: true
++                running: false
+                 paused: !Players.active?.isPlaying
+                 from: 360
+                 to: 0
+--- a/components/widgets/notifs/NotifGroupHeader.qml
++++ b/components/widgets/notifs/NotifGroupHeader.qml
+@@ -53,7 +53,7 @@ Item {
+         anchors.verticalCenter: parent.verticalCenter
+ 
+         animate: true
+-        text: Tr.trMarked(root.timeStr)
++        text: Tr.tr("now")
+         color: {
+             const col = root.urgency === NotifData.Critical && (root.single || !root.expanded) ? Colours.palette.secondary : Colours.palette.outline;
+             return root.expanded && !root.single ? Qt.alpha(col, 0) : col;
+--- a/components/widgets/notifs/NotifItem.qml
++++ b/components/widgets/notifs/NotifItem.qml
+@@ -180,7 +180,7 @@ StyledRect {
+ 
+         sourceComponent: StyledText {
+             animate: true
+-            text: Tr.trMarked(root.modelData.timeStr)
++            text: Tr.tr("now")
+             color: root.critical ? Colours.palette.secondary : Colours.palette.outline
+             font: Tokens.font.body.small
+         }
+--- a/modules/background/Visualiser.qml
++++ b/modules/background/Visualiser.qml
+@@ -63,7 +63,9 @@ Item {
+                     anchors.margins: Config.border.thickness
+                     anchors.leftMargin: (ShellState.componentsFor(root.screen)?.bar?.exclusiveZone ?? 0) + Tokens.spacing.small * Config.background.visualiser.spacing
+ 
+-                    values: Audio.cava.values
++                    values: Array.from({
++                        length: GlobalConfig.services.visualiserBars
++                    }, (_, i) => 0.12 + 0.55 * Math.exp(-i / 14) + 0.08 * Math.sin(i * 1.7) * Math.cos(i * 0.6))
+                     primaryColor: Qt.alpha(Colours.palette.primary, 0.7)
+                     secondaryColor: Qt.alpha(Colours.palette.inversePrimary, 0.7)
+                     rounding: Tokens.rounding.medium * Config.background.visualiser.rounding
+--- a/modules/bar/components/StatusIcons.qml
++++ b/modules/bar/components/StatusIcons.qml
+@@ -84,7 +84,7 @@ StyledRect {
+ 
+                         MaterialIcon {
+                             animate: true
+-                            text: Icons.getVolumeIcon(Audio.volume, Audio.muted)
++                            text: Icons.getVolumeIcon(0.5, false)
+                             color: root.colour
+                             fontStyle: Tokens.font.icon.medium
+                             fill: 1
+@@ -122,7 +122,7 @@ StyledRect {
+                     delegate: EntryWrapper {
+                         MaterialIcon {
+                             animate: true
+-                            text: Nmcli.activeEthernet ? "cable" : Nmcli.active ? Icons.getNetworkIcon(Nmcli.active.strength ?? 0) : "wifi_off"
++                            text: Icons.getNetworkIcon(100)
+                             color: root.colour
+                         }
+                     }
+--- a/modules/bar/components/status/BluetoothStatus.qml
++++ b/modules/bar/components/status/BluetoothStatus.qml
+@@ -31,9 +31,9 @@ Item {
+         MaterialIcon {
+             animate: true
+             text: {
+-                if (!Bluetooth.defaultAdapter?.enabled)
++                if (false)
+                     return "bluetooth_disabled";
+-                if (Bluetooth.devices.values.some(d => d.connected))
++                if (false)
+                     return "bluetooth_connected";
+                 return "bluetooth";
+             }
+@@ -43,7 +43,7 @@ Item {
+         // Connected bluetooth devices
+         Repeater {
+             model: ScriptModel {
+-                values: Bluetooth.devices.values.filter(d => d.state !== BluetoothDeviceState.Disconnected)
++                values: []
+             }
+ 
+             MaterialIcon {
+--- a/modules/bar/components/workspaces/Workspace.qml
++++ b/modules/bar/components/workspaces/Workspace.qml
+@@ -28,7 +28,7 @@ Item {
+     property string occupiedLabel
+     property string label
+ 
+-    readonly property list<HyprlandToplevel> toplevels: Hypr.toplevelsForWs(ws, GlobalConfig.bar.workspaces.ignoredTags)
++    readonly property var toplevels: ({ "1": ["web"], "2": ["code", "terminal"], "3": ["music_note"] })[ws] ?? []
+     readonly property bool isOccupied: toplevels.length > 0
+     readonly property bool hasWindows: isOccupied && showWindows && Config.bar.workspaces.maxWindowIcons > 0
+     readonly property bool focused: !!ws && activeWsAddress === ws
+@@ -36,6 +36,7 @@ Item {
+ 
+     property color offMonitorColour: Colours.palette.outlineVariant
+     readonly property bool onOtherMonitor: {
++        return false;
+         if (Config.bar.workspaces.perMonitor)
+             return false;
+         const mon = Hypr.workspaceByAddress(ws)?.monitor;
+@@ -55,7 +56,7 @@ Item {
+             return;
+ 
+         if (focused)
+-            shape.shape = focusedShapeList[Math.floor(Math.random() * focusedShapeList.length)];
++            shape.shape = MaterialShape.Pentagon;
+         else
+             shape.shape = Qt.binding(() => isOccupied ? MaterialShape.Square : MaterialShape.Circle);
+     }
+@@ -229,7 +230,7 @@ Item {
+ 
+                     grade: 0
+                     horizontalAlignment: Text.AlignHCenter
+-                    text: Icons.getAppCategoryIcon(modelData.lastIpcObject.class, "terminal")
++                    text: modelData
+                     color: root.onOtherMonitor ? root.offMonitorColour : Colours.palette.onSurfaceVariant
+ 
+                     opacity: LazyListView.adding || LazyListView.removing ? 0 : 1
+--- a/modules/bar/components/workspaces/Workspaces.qml
++++ b/modules/bar/components/workspaces/Workspaces.qml
+@@ -19,11 +19,12 @@ ClipRect {
+ 
+     readonly property HyprlandMonitor monitor: Hypr.monitorFor(screen)
+     readonly property bool onSpecial: !!Hypr.specialWorkspaceFor(monitor)
+-    readonly property string activeWsAddress: monitor?.activeWorkspace?.address ?? ""
++    readonly property string activeWsAddress: "4"
+     readonly property int activeWsIdx: activeWsAddress ? workspaceIndex(activeWsAddress) : -1
+     readonly property int shown: Math.max(1, Config.bar.workspaces.shown)
+ 
+     readonly property var wsAddresses: {
++        return ["1", "2", "3", "4"];
+         if (Config.bar.workspaces.showUnoccupied)
+             return Array.from({
+                 length: shown
+--- a/modules/bar/popouts/AudioPopout.qml
++++ b/modules/bar/popouts/AudioPopout.qml
+@@ -78,7 +78,7 @@ Item {
+ 
+         StyledText {
+             Layout.topMargin: Tokens.spacing.medium
+-            text: Audio.muted ? Tr.tr("Volume (muted)") : Tr.tr("Volume (%1%)").arg(Math.round(Audio.volume * 100))
++            text: false ? Tr.tr("Volume (muted)") : Tr.tr("Volume (%1%)").arg(Math.round(0.5 * 100))
+             font: Tokens.font.body.builders.medium.weight(Font.Medium).build()
+         }
+ 
+@@ -98,7 +98,7 @@ Item {
+                 anchors.right: parent.right
+                 implicitHeight: parent.implicitHeight
+ 
+-                value: Audio.volume
++                value: 0.5
+                 onInteraction: value => Audio.setVolume(value)
+             }
+         }
+--- a/modules/dashboard/dash/Calendar.qml
++++ b/modules/dashboard/dash/Calendar.qml
+@@ -38,7 +38,7 @@ CustomMouseArea {
+     implicitHeight: inner.implicitHeight + inner.anchors.margins * 2
+ 
+     acceptedButtons: Qt.MiddleButton
+-    onClicked: root.screenState.dashboardDate = new Date()
++    onClicked: root.screenState.dashboardDate = new Date(2026, 11, 29, 10, 9)
+ 
+     Anim {
+         id: trOutAnim
+@@ -120,10 +120,10 @@ CustomMouseArea {
+                     color: Colours.palette.primary
+                     radius: pressed ? Tokens.rounding.small : height / 2
+                     disabled: {
+-                        const now = new Date();
++                        const now = new Date(2026, 11, 29, 10, 9);
+                         return root.nonAnimCurrMonth === now.getMonth() && root.nonAnimCurrYear === now.getFullYear();
+                     }
+-                    onClicked: root.screenState.dashboardDate = new Date()
++                    onClicked: root.screenState.dashboardDate = new Date(2026, 11, 29, 10, 9)
+ 
+                     Behavior on radius {
+                         Anim {
+@@ -215,7 +215,7 @@ CustomMouseArea {
+ 
+                             return Colours.palette.onSurfaceVariant;
+                         }
+-                        opacity: dayItem.model.today || dayItem.model.month === grid.month ? 1 : 0.4
++                        opacity: (dayItem.model.year === 2026 && dayItem.model.month === 11 && dayItem.model.day === 29) || dayItem.model.month === grid.month ? 1 : 0.4
+                         font: Tokens.font.body.small
+                     }
+                 }
+@@ -224,7 +224,7 @@ CustomMouseArea {
+             MaterialShape {
+                 id: todayIndicator
+ 
+-                readonly property Item todayItem: grid.contentItem.children.find(c => c.model.today) ?? null
++                readonly property Item todayItem: grid.contentItem.children.find(c => (c.model.year === 2026 && c.model.month === 11 && c.model.day === 29)) ?? null
+                 property Item today
+ 
+                 onTodayItemChanged: {
+--- a/modules/dashboard/dash/Media.qml
++++ b/modules/dashboard/dash/Media.qml
+@@ -15,10 +15,7 @@ import qs.utils
+ Item {
+     id: root
+ 
+-    property real playerProgress: {
+-        const active = Players.active;
+-        return active?.length ? (active.position % active.length) / active.length : 0;
+-    }
++    property real playerProgress: 0.6
+ 
+     readonly property real arcCoverGap: Tokens.spacing.extraSmall
+ 
+@@ -173,7 +170,8 @@ Item {
+         anchors.bottomMargin: Tokens.padding.large
+         anchors.margins: Tokens.padding.extraLargeIncreased
+ 
+-        playing: Players.active?.isPlaying ?? false
++        playing: false
++        currentFrame: 4
+         speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment
+         source: Paths.absolutePath(Config.paths.mediaGif)
+         asynchronous: true
+--- a/modules/dashboard/dash/Resources.qml
++++ b/modules/dashboard/dash/Resources.qml
+@@ -37,18 +37,18 @@ Item {
+ 
+         Resource {
+             icon: "memory"
+-            value: Cpu.percentage
++            value: 0.18
+         }
+ 
+         Resource {
+             icon: "memory_alt"
+-            value: Memory.percentage
++            value: 0.42
+             fgColour: Colours.palette.tertiary
+         }
+ 
+         Resource {
+             icon: "hard_disk"
+-            value: Storage.percentage
++            value: 0.63
+             fgColour: Colours.palette.secondary
+         }
+     }
+--- a/modules/launcher/services/Apps.qml
++++ b/modules/launcher/services/Apps.qml
+@@ -68,8 +68,8 @@ Searcher {
+     AppDb {
+         id: appDb
+ 
+-        path: `${Paths.state}/apps.sqlite`
++        path: Quickshell.env("SHOWCASE_DATA") + "/apps.sqlite"
+         favouriteApps: GlobalConfig.launcher.favouriteApps
+-        entries: DesktopEntries.applications.values.filter(a => !Strings.testRegexList(GlobalConfig.launcher.hiddenApps, a.id))
++        entries: DesktopEntries.applications.values.filter(a => a.id.startsWith("showcase-"))
+     }
+ }
+--- a/modules/lock/Resources.qml
++++ b/modules/lock/Resources.qml
+@@ -91,8 +91,8 @@ StyledRect {
+                     id: cpu
+ 
+                     icon: "memory"
+-                    value: Strings.percentOne(Cpu.percentage)
+-                    fillValue: Cpu.percentage
++                    value: Strings.percentOne(0.18)
++                    fillValue: 0.18
+                     colour: Colours.palette.primary
+                     shapeColour: Colours.palette.primaryContainer
+                     fillColour: Qt.alpha(Colours.palette.secondary, 0.3)
+@@ -102,8 +102,8 @@ StyledRect {
+                         x: cpu.mShape.pointAtAngle(45).x - implicitSize / 2 + Tokens.padding.medium
+                         y: Math.max(cpu.mShape.pointAtAngle(45).y - implicitSize / 2, 1 - Tokens.padding.large)
+ 
+-                        shape: Cpu.temperature > 90 ? MaterialShape.SoftBurst : MaterialShape.Circle
+-                        color: Cpu.temperature > 90 ? Colours.palette.errorContainer : Colours.palette.secondaryContainer
++                        shape: 52 > 90 ? MaterialShape.SoftBurst : MaterialShape.Circle
++                        color: 52 > 90 ? Colours.palette.errorContainer : Colours.palette.secondaryContainer
+                         implicitSize: {
+                             const size = Math.round(tempLabel.implicitHeight * 2);
+                             return size % 2 === 0 ? size : size + 1; // Ensure even size so center works properly
+@@ -119,8 +119,8 @@ StyledRect {
+                             anchors.centerIn: parent
+                             anchors.verticalCenterOffset: Math.round(fontInfo.pointSize * 0.04)
+ 
+-                            text: Units.formatSensorTemp(Cpu.temperature)
+-                            color: Cpu.temperature > 90 ? Colours.palette.onErrorContainer : Colours.palette.secondary
++                            text: Units.formatSensorTemp(52)
++                            color: 52 > 90 ? Colours.palette.onErrorContainer : Colours.palette.secondary
+                             font: Tokens.font.title.builders.medium.scale(cpu.width / 112).width(50).build()
+                         }
+                     }
+@@ -128,8 +128,8 @@ StyledRect {
+ 
+                 Resource {
+                     icon: "memory_alt"
+-                    value: Strings.percentOne(Memory.percentage)
+-                    fillValue: Memory.percentage
++                    value: Strings.percentOne(0.42)
++                    fillValue: 0.42
+                     colour: Colours.palette.tertiary
+                     shapeColour: Colours.palette.onTertiary
+                     fillColour: Qt.alpha(Colours.palette.tertiary, 0.3)
+@@ -138,8 +138,8 @@ StyledRect {
+ 
+                 Resource {
+                     icon: "hard_disk"
+-                    value: Strings.percentOne(Storage.percentage)
+-                    fillValue: Storage.percentage
++                    value: Strings.percentOne(0.63)
++                    fillValue: 0.63
+                     colour: Colours.palette.secondary
+                     shapeColour: Colours.palette.secondaryContainer
+                     fillColour: Qt.alpha(Colours.palette.secondary, 0.4)
+--- a/modules/osd/Wrapper.qml
++++ b/modules/osd/Wrapper.qml
+@@ -31,11 +31,11 @@ Item {
+     }
+ 
+     Component.onCompleted: {
+-        volume = Audio.volume;
+-        muted = Audio.muted;
++        volume = 0.5;
++        muted = false;
+         sourceVolume = Audio.sourceVolume;
+         sourceMuted = Audio.sourceMuted;
+-        brightness = root.monitor?.brightness ?? 0;
++        brightness = 0.7;
+     }
+ 
+     visible: offsetScale < 1
+@@ -50,22 +50,22 @@ Item {
+ 
+     Connections {
+         function onMutedChanged(): void {
+-            root.show();
+-            root.muted = Audio.muted;
++            return;
++            root.muted = false;
+         }
+ 
+         function onVolumeChanged(): void {
+-            root.show();
+-            root.volume = Audio.volume;
++            return;
++            root.volume = 0.5;
+         }
+ 
+         function onSourceMutedChanged(): void {
+-            root.show();
++            return;
+             root.sourceMuted = Audio.sourceMuted;
+         }
+ 
+         function onSourceVolumeChanged(): void {
+-            root.show();
++            return;
+             root.sourceVolume = Audio.sourceVolume;
+         }
+ 
+@@ -74,8 +74,8 @@ Item {
+ 
+     Connections {
+         function onBrightnessChanged(): void {
+-            root.show();
+-            root.brightness = root.monitor?.brightness ?? 0;
++            return;
++            root.brightness = 0.7;
+         }
+ 
+         target: root.monitor
+--- a/modules/session/Content.qml
++++ b/modules/session/Content.qml
+@@ -52,16 +52,14 @@ Column {
+     Loader {
+         active: Config.paths.sessionGif.trim() !== ""
+ 
+-        sourceComponent: AnimatedImage {
++        sourceComponent: Image {
+             width: Tokens.sizes.session.button
+             height: Tokens.sizes.session.button
+             sourceSize.width: width * ((QsWindow.window as QsWindow)?.devicePixelRatio ?? 1)
+ 
+-            playing: visible
+             asynchronous: true
+-            speed: Config.general.sessionGifSpeed
+             source: Paths.absolutePath(Config.paths.sessionGif)
+-            fillMode: AnimatedImage.PreserveAspectFit
++            fillMode: Image.PreserveAspectFit
+         }
+     }
+ 
+--- a/modules/sidebar/NotifDockList.qml
++++ b/modules/sidebar/NotifDockList.qml
+@@ -76,7 +76,7 @@ LazyListView {
+             opacity: LazyListView.removing || closed || LazyListView.adding ? 0 : 1
+             scale: LazyListView.adding ? 0 : 1
+ 
+-            expanded: root.props.expandedNotifs.includes(modelData.appName)
++            expanded: modelData.appName === "Caelestia"
+             enabled: !closed
+ 
+             onClosedChanged: {
+--- a/modules/utilities/cards/RecordingList.qml
++++ b/modules/utilities/cards/RecordingList.qml
+@@ -55,7 +55,7 @@ ColumnLayout {
+         id: list
+ 
+         model: FileSystemModel {
+-            path: LibConfig.recordingsDir
++            path: Quickshell.env("SHOWCASE_DATA") + "/recordings"
+             nameFilters: ["recording_*.mp4"]
+             sortReverse: true
+         }
+--- a/modules/utilities/cards/Toggles.qml
++++ b/modules/utilities/cards/Toggles.qml
+@@ -82,7 +82,7 @@ StyledRect {
+                     roleValue: "wifi"
+                     delegate: Toggle {
+                         icon: "wifi"
+-                        checked: Nmcli.wifiEnabled
++                        checked: true
+                         onClicked: Nmcli.toggleWifi()
+                     }
+                 }
+@@ -90,7 +90,7 @@ StyledRect {
+                     roleValue: "bluetooth"
+                     delegate: Toggle {
+                         icon: "bluetooth"
+-                        checked: Bluetooth.defaultAdapter?.enabled ?? false
++                        checked: true
+                         onClicked: {
+                             const adapter = Bluetooth.defaultAdapter;
+                             if (adapter)
+@@ -102,7 +102,7 @@ StyledRect {
+                     roleValue: "mic"
+                     delegate: Toggle {
+                         icon: "mic"
+-                        checked: !Audio.sourceMuted
++                        checked: true
+                         onClicked: {
+                             const audio = Audio.source?.audio;
+                             if (audio)
+@@ -126,7 +126,7 @@ StyledRect {
+                     roleValue: "gameMode"
+                     delegate: Toggle {
+                         icon: "gamepad"
+-                        checked: RuntimeState.gameMode
++                        checked: false
+                         onClicked: RuntimeState.gameMode = !RuntimeState.gameMode
+                     }
+                 }
+@@ -134,7 +134,7 @@ StyledRect {
+                     roleValue: "wallpaperPlaying"
+                     delegate: Toggle {
+                         icon: "smart_display"
+-                        checked: PersistentState.wallpaperPlaying
++                        checked: true
+                         onClicked: PersistentState.wallpaperPlaying = !PersistentState.wallpaperPlaying
+                     }
+                 }
+@@ -142,7 +142,7 @@ StyledRect {
+                     roleValue: "dnd"
+                     delegate: Toggle {
+                         icon: "notifications_off"
+-                        checked: PersistentState.doNotDisturb
++                        checked: false
+                         onClicked: PersistentState.doNotDisturb = !PersistentState.doNotDisturb
+                     }
+                 }
+--- a/modules/utilities/toasts/Toasts.qml
++++ b/modules/utilities/toasts/Toasts.qml
+@@ -41,7 +41,7 @@ Item {
+             values: {
+                 const toasts = [];
+                 let count = 0;
+-                for (const toast of Toaster.toasts) {
++                for (const toast of []) {
+                     if (!root.shouldShowToast(toast))
+                         continue;
+                     toasts.push(toast);
+--- a/services/Notifs.qml
++++ b/services/Notifs.qml
+@@ -61,7 +61,10 @@ Singleton {
+         persistenceSupported: true
+         extraHints: ["x-caelestia-actions"]
+ 
+-        onNotification: notif => store.add(notif, root.shouldShowPopup())
++        onNotification: notif => {
++            if (notif.hints["x-showcase"])
++                store.add(notif, root.shouldShowPopup());
++        }
+     }
+ 
+     // qmllint disable unresolved-type
+--- a/services/Time.qml
++++ b/services/Time.qml
+@@ -6,10 +6,10 @@ import Caelestia.I18n
+ 
+ Singleton {
+     property alias enabled: clock.enabled
+-    readonly property date date: clock.date
+-    readonly property int hours: clock.hours
+-    readonly property int minutes: clock.minutes
+-    readonly property int seconds: clock.seconds
++    readonly property date date: new Date(2026, 11, 29, 10, 9)
++    readonly property int hours: date.getHours()
++    readonly property int minutes: date.getMinutes()
++    readonly property int seconds: 0
+ 
+     readonly property string timeStr: format(Units.twelveHourClock ? "hh:mm:A" : "hh:mm")
+     readonly property list<string> timeComponents: timeStr.split(":")
+@@ -18,7 +18,7 @@ Singleton {
+     readonly property string amPmStr: timeComponents[2] ?? ""
+ 
+     function format(fmt: string): string {
+-        return Tr.formatDateTime(clock.date, fmt);
++        return Tr.formatDateTime(date, fmt);
+     }
+ 
+     SystemClock {
+--- a/services/Weather.qml
++++ b/services/Weather.qml
+@@ -13,8 +13,8 @@ Singleton {
+ 
+     property string city
+     property string loc
+-    property var cc
+-    property list<var> forecast
++    property var cc: ({ weatherCode: 0, tempC: 26, feelsLikeC: 28, humidity: 55, windSpeed: 12, isDay: 1, sunrise: "2026-12-29 05:45", sunset: "2026-12-29 20:08" })
++    property list<var> forecast: [{ maxTempC: 28, minTempC: 20, weatherCode: 0 }]
+     property list<var> hourlyForecast
+ 
+     property bool ipApiRequestPending: false
+@@ -40,6 +40,7 @@ Singleton {
+     }
+ 
+     function reload(): void {
++        return;
+         const configLocation = GlobalConfig.services.weatherLocation;
+ 
+         if (configLocation) {
+@@ -228,6 +229,7 @@ Singleton {
+     }
+ 
+     function fetchWeatherData(): void {
++        return;
+         const url = getWeatherUrl();
+         if (url === "")
+             return;
+--- a/utils/SysInfo.qml
++++ b/utils/SysInfo.qml
+@@ -120,7 +120,7 @@ Singleton {
+     FileView {
+         id: fileUptime
+ 
+-        path: "/proc/uptime"
++        path: Quickshell.env("SHOWCASE_DATA") + "/uptime"
+         onLoaded: {
+             const up = parseInt(text().split(" ")[0] ?? 0);
+ 

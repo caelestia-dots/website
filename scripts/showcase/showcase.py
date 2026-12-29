@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import signal
 import socket
@@ -43,8 +44,30 @@ HYPR_SOCKET = (
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "caelestia"
 MONITOR_CONFIG = CONFIG / "monitors" / MONITOR / "shell.json"
-CONFIG_BACKUP = MONITOR_CONFIG.with_name("shell.json.showcase-backup")
+THEME_CONFIG = CONFIG / "config.json"
+THEME_TARGETS = (
+    "terminal", "hypr", "discord", "spicetify", "pandora", "fuzzel", "btop", "nvtop", "htop", "gtk", "qt", "warp",
+    "chromium", "zed", "cava",
+)
 WALLPAPER = Path.home() / "Pictures/Wallpapers/landscapes/pink-clouds.jpg"
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "caelestia"
+SCHEME_STATE = STATE / "scheme.json"
+WALLPAPER_STATE = STATE / "wallpaper/path.txt"
+# Which shell to talk to, as qs arguments.
+INSTANCE = ["-c", "caelestia"]
+MWAVE = Path(__file__).with_name("mwave.svg")
+MWAVE_FILLS = {
+    "#031719": "surfaceContainerLow",
+    "#0A282A": "surfaceContainerHighest",
+    "#062223": "surfaceContainerHigh",
+    "#0E383A": "secondaryContainer",
+    "#003737": "onPrimary",
+    "#004F50": "primaryContainer",
+    "#1D5A5B": "onPrimaryFixedVariant",
+    "#80D4D5": "primary",
+    "white": "inverseSurface",
+}
+MWAVE_LIGHT_WAVE = "#67A9AA"
 LYRICS_CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "caelestia/lyrics"
 YDOTOOL_SOCKET = os.environ.get("YDOTOOL_SOCKET", f"{os.environ['XDG_RUNTIME_DIR']}/.ydotool_socket")
 EV_SYN, EV_KEY, EV_REL, REL_X = 0, 1, 2, 0
@@ -80,7 +103,7 @@ def dispatch(call):
 
 
 def shell(*args):
-    return run("caelestia", "shell", "ipc", *args)
+    return run("qs", *INSTANCE, "ipc", "call", *args)
 
 
 def active_player(prop):
@@ -97,35 +120,52 @@ def clear_lyrics_cache():
         file.unlink()
 
 
-def restore_config():
-    if CONFIG_BACKUP.exists():
-        CONFIG_BACKUP.replace(MONITOR_CONFIG)
+@contextmanager
+def restored(config):
+    """A backup left by a killed run is put back first."""
+    backup = config.with_name(f"{config.name}.showcase-backup")
+    if backup.exists():
+        backup.replace(config)
+    shutil.copy2(config, backup)
+    try:
+        yield
+    finally:
+        backup.replace(config)
+
+
+@contextmanager
+def only_shell_themed():
+    with restored(THEME_CONFIG):
+        config = json.loads(THEME_CONFIG.read_text())
+        config["theme"] = {"targets": dict.fromkeys(THEME_TARGETS, False)}
+        THEME_CONFIG.write_text(json.dumps(config, indent=4))
+        yield
 
 
 @contextmanager
 def hidden_tray():
-    restore_config()
-    config = json.loads(MONITOR_CONFIG.read_text())
-    bar = config.setdefault("bar", {})
-    entries = bar.get("entries") or json.loads((CONFIG / "shell.json").read_text())["bar"]["entries"]
-    bar["entries"] = [e | {"enabled": False} if e["id"] == "tray" else e for e in entries]
-    shutil.copy2(MONITOR_CONFIG, CONFIG_BACKUP)
-    try:
+    with restored(MONITOR_CONFIG):
+        config = json.loads(MONITOR_CONFIG.read_text())
+        bar = config.setdefault("bar", {})
+        entries = bar.get("entries") or json.loads((CONFIG / "shell.json").read_text())["bar"]["entries"]
+        bar["entries"] = [e | {"enabled": False} if e["id"] == "tray" else e for e in entries]
         MONITOR_CONFIG.write_text(json.dumps(config, indent=4))
         yield
-    finally:
-        restore_config()
 
 
 def restart_shell():
     # The detached shell would hold captured pipes open, so discard output instead.
     subprocess.run(["caelestia", "shell", "restart", "-d"], check=True, timeout=30,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    wait_for_shell()
+    time.sleep(STARTUP_TOASTS)
+
+
+def wait_for_shell():
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         try:
             if shell("drawers", "isOpen", "dashboard") == "0" and active_player("isPlaying") in ("true", "false"):
-                time.sleep(STARTUP_TOASTS)
                 return
         except subprocess.CalledProcessError:
             pass
@@ -216,7 +256,7 @@ class Input:
 
 
 @contextmanager
-def stage():
+def stage(launch=restart_shell):
     cursor = query("cursorpos")
     focused = next(m for m in query("monitors") if m["focused"])
     before = monitor()
@@ -227,7 +267,7 @@ def stage():
             dispatch(f'workspace.toggle_special("{special}")')
         dispatch(f'focus({{ workspace = "{WORKSPACE}" }})')
         clear_lyrics_cache()
-        restart_shell()
+        launch()
         shell("notifs", "clear")
         now = monitor()
         if now["activeWorkspace"]["id"] != WORKSPACE or now["specialWorkspace"]["name"]:
@@ -379,18 +419,68 @@ def wallpaper(inputs):
     time.sleep(0.5)
 
 
+def parse_scheme(text):
+    schemes = json.loads(run("caelestia", "-j", "scheme", "list"))["schemes"]
+    available = {(s["name"], f["name"], mode) for s in schemes for f in s["flavours"] for mode in f["modes"]}
+    scheme = tuple(text.split("/"))
+    if scheme not in available:
+        raise argparse.ArgumentTypeError(f"no such scheme: {text} (see caelestia scheme list)")
+    return scheme
+
+
+def set_scheme(*scheme):
+    for option, value in zip(("name", "flavour", "mode"), scheme):
+        run("caelestia", "scheme", "set", f"--{option}", value)
+
+
+def mix(a, b, amount):
+    return bytes(round(x * amount + y * (1 - amount)) for x, y in zip(bytes.fromhex(a), bytes.fromhex(b))).hex()
+
+
+def recolour_mwave(colours):
+    fills = {fill: colours[name] for fill, name in MWAVE_FILLS.items()}
+    fills[MWAVE_LIGHT_WAVE] = mix(colours["primary"], colours["onPrimary"], 0.75)
+    pattern = f'fill="({"|".join(fills)})"'
+    return re.sub(pattern, lambda match: f'fill="#{fills[match[1]]}"', MWAVE.read_text())
+
+
+def apply_theme(scheme):
+    set_scheme(*scheme)
+    OUT.mkdir(parents=True, exist_ok=True)
+    recoloured = OUT / f"mwave-{'-'.join(scheme)}.svg"
+    recoloured.write_text(recolour_mwave(json.loads(SCHEME_STATE.read_text())["colours"]))
+    run("caelestia", "wallpaper", "set", "--no-smart", str(recoloured))
+
+
+def read_theme():
+    return {path: path.read_bytes() for path in (SCHEME_STATE, WALLPAPER_STATE)}
+
+
+def write_theme(theme):
+    """The shell follows these files."""
+    for path, content in theme.items():
+        replacement = path.with_name(f"{path.name}.showcase")
+        replacement.write_bytes(content)
+        replacement.replace(path)
+
+
+@contextmanager
+def themed(scheme):
+    before = read_theme()
+    with only_shell_themed():
+        try:
+            apply_theme(scheme)
+            yield
+        finally:
+            write_theme(before)
+
+
 @contextmanager
 def dynamic_scheme():
-    path = json.loads(run("caelestia", "-j", "wallpaper", "get"))["path"]
-    scheme = json.loads(run("caelestia", "-j", "scheme", "get"))
-    try:
-        run("caelestia", "scheme", "set", "-n", "dynamic")
-        run("caelestia", "wallpaper", "set", str(WALLPAPER))
-        yield
-    finally:
-        run("caelestia", "wallpaper", "set", "--no-smart", path)
-        for option in ("name", "flavour", "mode"):
-            run("caelestia", "scheme", "set", f"--{option}", scheme[option])
+    """Goes inside themed, which restores the scheme and wallpaper."""
+    run("caelestia", "scheme", "set", "-n", "dynamic")
+    run("caelestia", "wallpaper", "set", str(WALLPAPER))
+    yield
 
 
 def notify(title, body):
@@ -472,6 +562,7 @@ SCENES = {
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("scene", choices=SCENES)
+    parser.add_argument("scheme", type=parse_scheme, help="name/flavour/mode, such as catppuccin/mocha/dark")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--seek", type=float, help="track position in seconds")
     args = parser.parse_args()
@@ -480,7 +571,7 @@ def main():
     if args.check:
         return
     scene, start, setup = SCENES[args.scene]
-    with hidden_tray(), setup(), stage(), music(args.seek):
+    with hidden_tray(), themed(args.scheme), setup(), stage(), music(args.seek):
         inputs = Input()
         check_hover(inputs)
         inputs.glide(start, 0.3)
