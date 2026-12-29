@@ -7,6 +7,8 @@ import { useTheme } from 'next-themes';
 import { Corner } from '@/components/ui/corner';
 import { MaskIcon } from '@/components/ui/mask-icon';
 import { Ripple } from '@/components/ui/ripple';
+import { setScheme, useScheme } from '@/components/ui/scheme/use-scheme';
+import { SCHEMES } from '@/lib/schemes';
 
 const NAV_HEIGHT = 76;
 const MODES = ['light', 'dark'] as const;
@@ -16,6 +18,7 @@ const subscribeToNothing = () => () => {};
 export const SchemePicker = () => {
   const t = useTranslations('Scheme');
   const { resolvedTheme, setTheme } = useTheme();
+  const activeScheme = useScheme();
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -125,13 +128,31 @@ export const SchemePicker = () => {
               </button>
             ))}
           </div>
-          <div className={styles.scheme}>
-            <span className={styles.swatch} />
-            {t('caelestia')}
-            <MaskIcon
-              src="/icons/check.svg"
-              className={styles.check}
-            />
+          <div
+            className={styles.schemes}
+            role="group"
+            aria-label={t('scheme')}
+          >
+            {SCHEMES.map((scheme) => (
+              <button
+                key={scheme}
+                type="button"
+                className={styles.scheme}
+                aria-pressed={scheme === activeScheme}
+                onClick={() => setScheme(scheme)}
+              >
+                <span
+                  className={styles.swatch}
+                  data-scheme={scheme}
+                />
+                {t(scheme)}
+                <MaskIcon
+                  src="/icons/check.svg"
+                  className={styles.check}
+                />
+                <Ripple />
+              </button>
+            ))}
           </div>
         </div>
         <Corner

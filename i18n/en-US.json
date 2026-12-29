@@ -73,7 +73,16 @@
     "mode": "Mode",
     "light": "Light",
     "dark": "Dark",
-    "caelestia": "Caelestia"
+    "scheme": "Scheme",
+    "caelestia": "Caelestia",
+    "catppuccin": "Catppuccin",
+    "dracula": "Dracula",
+    "everforest": "Everforest",
+    "gruvbox": "Gruvbox",
+    "onedark": "One Dark",
+    "rosepine": "Rosé Pine",
+    "solarized": "Solarized",
+    "tokyonight": "Tokyo Night"
   },
   "Footer": {
     "install": "Install",

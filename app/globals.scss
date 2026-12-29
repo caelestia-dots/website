@@ -2,7 +2,8 @@
 @use './motion';
 @use './palette';
 
-:root {
+:root,
+[data-scheme='caelestia'] {
     --m3background: #0a0f0f;
     --m3onBackground: #dce8e6;
     --m3surface: #0a0f0f;
@@ -125,7 +126,8 @@
     --m3onSuccessContainer: #d1e9d6;
 }
 
-[data-theme='light'] {
+[data-theme='light'],
+[data-theme='light'] [data-scheme='caelestia'] {
     --m3background: #f6faf9;
     --m3onBackground: #2a3433;
     --m3surface: #f6faf9;

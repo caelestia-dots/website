@@ -4,7 +4,7 @@ import { createStretcher } from './stretch';
 
 const MAX_DPR = 2;
 const IDLE_FRAMES = 10;
-const STATE_ATTRIBUTES = ['data-open', 'data-past-hero', 'data-theme'];
+const STATE_ATTRIBUTES = ['data-open', 'data-past-hero', 'data-theme', 'data-scheme'];
 
 /** Keeps a canvas drawn to match the blobs in its root. Returns a cleanup. */
 export const mountSurface = (canvas: HTMLCanvasElement, drawFrame: boolean) => {

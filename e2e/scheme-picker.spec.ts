@@ -11,7 +11,7 @@ test('switches mode and remembers it', async ({ page }) => {
     await page.goto('/');
     await open(page);
     const light = page.getByRole('button', { name: 'Light' });
-    const dark = page.getByRole('button', { name: 'Dark' });
+    const dark = page.getByRole('button', { name: 'Dark', exact: true });
     await expect(dark).toHaveAttribute('aria-pressed', 'true');
     await light.click();
     await expect(light).toHaveAttribute('aria-pressed', 'true');
@@ -102,7 +102,7 @@ test('button and picker hold still past the hero', async ({ page }) => {
     const boxes = async () => [
         await page.getByRole('button', { name: 'Colour scheme' }).boundingBox(),
         await page.getByTestId('scheme-tab').boundingBox(),
-        await page.getByRole('button', { name: 'Dark' }).boundingBox(),
+        await page.getByRole('button', { name: 'Dark', exact: true }).boundingBox(),
     ];
     const resting = await boxes();
     expect(resting[1]).toMatchObject({ y: 0, height: 76 });

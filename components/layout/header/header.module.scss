@@ -10,6 +10,7 @@
 
 .header {
     --border-top: 8px;
+    --canvas-height: 600px;
 
     position: sticky;
     top: 0;
@@ -31,8 +32,8 @@
 
     /* Firefox leaves elements without a height out of view transitions. */
     :global(:root:active-view-transition) & {
-        height: 320px;
-        margin-bottom: -320px;
+        height: var(--canvas-height);
+        margin-bottom: calc(-1 * var(--canvas-height));
     }
 }
 
@@ -40,14 +41,14 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 320px;
+    height: var(--canvas-height);
 }
 
 .frame {
     position: absolute;
     top: var(--border-top);
     inset-inline: var(--edge);
-    height: calc(600px - var(--border-top));
+    height: calc(var(--canvas-height) + 280px - var(--border-top));
     pointer-events: none;
 }
 

@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import styles from './modules.module.scss';
 import { MaskIcon } from '@/components/ui/mask-icon';
+import { ModuleImage } from '@/components/ui/module-image';
 import { Ripple } from '@/components/ui/ripple';
 import { fadeOrder } from '@/components/ui/scroll-fade/order';
 
@@ -13,8 +13,6 @@ export interface Module {
   maxWidth?: number;
   anchor?: 'left' | 'right';
 }
-
-const MODES = ['dark', 'light'] as const;
 
 interface ModuleCardProps extends Module {
   href: string;
@@ -43,18 +41,13 @@ export const ModuleCard = ({
     data-fade="content"
   >
     <div className={styles.preview}>
-      {MODES.map((mode) => (
-        <Image
-          key={mode}
-          src={`/images/modules/${id}-${mode}.webp`}
-          alt=""
-          fill
-          sizes={`(width < 800px) 100vw, ${maxWidth ?? 1050}px`}
-          className={styles.image}
-          style={{ objectPosition: anchor }}
-          data-mode={mode}
-        />
-      ))}
+      <ModuleImage
+        name={id}
+        fill
+        sizes={`(width < 800px) 100vw, ${maxWidth ?? 1050}px`}
+        className={styles.image}
+        style={{ objectPosition: anchor }}
+      />
     </div>
     <div className={styles.info}>
       <span className={styles.badge}>

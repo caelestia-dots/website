@@ -4,8 +4,10 @@ import { Google_Sans_Flex } from 'next/font/google';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider } from 'next-themes';
+import { SchemeScript } from '@/components/ui/scheme/scheme-script';
 
 import './globals.scss';
+import './schemes.scss';
 
 // import { Theme } from 'shiki/textmate';
 
@@ -59,6 +61,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className={`${caskaydiaCove.variable} ${googleSansFlex.variable} antialiased`}>
+        <SchemeScript />
         <ThemeProvider>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
         </ThemeProvider>

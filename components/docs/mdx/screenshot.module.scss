@@ -10,23 +10,4 @@
     grid-area: 1 / 1;
     width: 100%;
     height: auto;
-    object-fit: cover;
-    transition: opacity var(--motion-slow-effects);
-
-    /* Adds up to a solid image throughout the crossfade. */
-    mix-blend-mode: plus-lighter;
-
-    &[data-mode='light'] {
-        opacity: 0;
-    }
-}
-
-:global([data-theme='light']) .image {
-    &[data-mode='light'] {
-        opacity: 1;
-    }
-
-    &[data-mode='dark'] {
-        opacity: 0;
-    }
 }

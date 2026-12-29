@@ -100,6 +100,6 @@ test('switching modes crossfades the previews', async ({ page }) => {
     expect(frames.some(([, light]) => light > 0 && light < 1)).toBe(true);
     for (const [dark, light] of frames) expect(dark + light).toBeCloseTo(1, 3);
 
-    await page.getByRole('button', { name: 'Dark' }).click();
+    await page.getByRole('button', { name: 'Dark', exact: true }).click();
     await expect.poll(opacities).toEqual([1, 0]);
 });

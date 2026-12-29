@@ -18,7 +18,7 @@ const BUTTONS: Record<string, (page: Page) => Locator> = {
     documentation: (page) => page.locator('#hero a').nth(1),
     'scheme toggle': (page) => page.getByRole('button', { name: 'Colour scheme' }),
     'light mode': (page) => page.getByRole('button', { name: 'Light' }),
-    'dark mode': (page) => page.getByRole('button', { name: 'Dark' }),
+    'dark mode': (page) => page.getByRole('button', { name: 'Dark', exact: true }),
     'all modules': (page) => page.getByRole('link', { name: 'All modules' }),
     'carousel control': (page) => page.getByRole('button', { name: /^(play|pause)/i }),
 };

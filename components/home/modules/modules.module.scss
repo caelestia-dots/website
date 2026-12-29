@@ -68,32 +68,14 @@
     isolation: isolate;
 }
 
-.image {
-    object-fit: cover;
+.preview .image {
     scale: 1.02;
     transition:
         scale var(--motion-slow-effects),
         opacity var(--motion-slow-effects);
-
-    /* Adds up to a solid image throughout the crossfade. */
-    mix-blend-mode: plus-lighter;
-
-    &[data-mode='light'] {
-        opacity: 0;
-    }
 }
 
-:global([data-theme='light']) .image {
-    &[data-mode='light'] {
-        opacity: 1;
-    }
-
-    &[data-mode='dark'] {
-        opacity: 0;
-    }
-}
-
-.card:hover .image {
+.card:hover .preview .image {
     scale: 1.1;
 }
 
